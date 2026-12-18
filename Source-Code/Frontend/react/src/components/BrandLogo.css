@@ -1,0 +1,84 @@
+/* ==========================================================================
+   BrandLogo Component Styles
+   ========================================================================== */
+
+.vm-brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  font-family: var(--vm-font-heading);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.vm-brand-logo__mark-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--vm-white);
+  border: 2px solid var(--vm-sand);
+  padding: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: transform var(--vm-transition);
+}
+
+.vm-brand-logo:hover .vm-brand-logo__mark-wrap {
+  transform: scale(1.04);
+}
+
+.vm-brand-logo__img {
+  object-fit: contain;
+}
+
+.vm-brand-logo--sm .vm-brand-logo__img {
+  width: 24px;
+  height: 24px;
+}
+
+.vm-brand-logo--md .vm-brand-logo__img {
+  width: 30px;
+  height: 30px;
+}
+
+.vm-brand-logo--lg .vm-brand-logo__img {
+  width: 36px;
+  height: 36px;
+}
+
+.vm-brand-logo__text {
+  font-size: 1.25rem;
+  white-space: nowrap;
+}
+
+.vm-brand-logo--sm .vm-brand-logo__text {
+  font-size: 1.08rem;
+}
+
+/* Light variant (on dark #0f1e3f navbar/footer) */
+.vm-brand-logo--light .vm-brand-logo__text {
+  color: var(--vm-white);
+}
+
+.vm-brand-logo--light .vm-brand-logo__accent {
+  color: var(--vm-sand);
+}
+
+/* Dark variant (on light surfaces) */
+.vm-brand-logo--dark .vm-brand-logo__text {
+  color: var(--vm-navy-dark);
+}
+
+.vm-brand-logo--dark .vm-brand-logo__accent {
+  color: var(--vm-bronze);
+}
+
+@media (max-width: 374.98px) {
+  .vm-brand-logo__text {
+    font-size: 1.08rem;
+  }
+}

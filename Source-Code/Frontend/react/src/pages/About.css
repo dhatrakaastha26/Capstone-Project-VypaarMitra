@@ -1,0 +1,84 @@
+/* ==========================================================================
+   About Page Styles
+   ========================================================================== */
+
+.vm-about__lead {
+  font-size: 1.06rem;
+  font-weight: 500;
+  color: var(--vm-navy-dark);
+  line-height: 1.65;
+  margin-bottom: 1rem;
+}
+
+.vm-about__body {
+  font-size: 0.96rem;
+  color: var(--vm-text-muted);
+  line-height: 1.7;
+}
+
+.vm-about__img-wrap {
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+.vm-about__img {
+  width: 100%;
+  border-radius: var(--vm-radius-lg);
+  box-shadow: var(--vm-shadow-md);
+}
+
+.vm-about__heading-wrap {
+  max-width: 660px;
+}
+
+.vm-about__pillar-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--vm-radius-sm);
+  background-color: var(--vm-navy-dark);
+  color: var(--vm-sand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+
+/* ---------- FAQ Accordion ---------- */
+.vm-about__accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.vm-about__accordion-item {
+  border: 1px solid var(--vm-border) !important;
+  border-radius: var(--vm-radius-md) !important;
+  overflow: hidden;
+  box-shadow: var(--vm-shadow-sm);
+}
+
+.vm-about__accordion-item .accordion-button {
+  font-family: var(--vm-font-heading);
+  font-weight: 700;
+  color: var(--vm-navy-dark);
+  background-color: var(--vm-white);
+  padding: 1.1rem 1.35rem;
+  box-shadow: none !important;
+}
+
+.vm-about__accordion-item .accordion-button:not(.collapsed) {
+  background-color: var(--vm-navy-dark);
+  color: var(--vm-sand);
+}
+
+.vm-about__accordion-item .accordion-button:not(.collapsed)::after {
+  filter: brightness(0) invert(1);
+}
+
+.vm-about__accordion-body {
+  background-color: var(--vm-surface);
+  color: var(--vm-text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.65;
+  padding: 1.15rem 1.35rem;
+}

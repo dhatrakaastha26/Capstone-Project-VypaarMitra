@@ -1,0 +1,247 @@
+/* ==========================================================================
+   Help Centre Page Styles
+   ========================================================================== */
+
+/* ---------- Hero & Search ---------- */
+.vm-help__hero {
+  background: linear-gradient(135deg, var(--vm-navy-dark) 0%, var(--vm-navy) 100%);
+  color: var(--vm-white);
+  padding: 4rem 0 3.75rem;
+  border-bottom: 3px solid var(--vm-sand);
+}
+
+.vm-help__hero-inner {
+  max-width: 720px;
+}
+
+.vm-help__hero-title {
+  color: var(--vm-white);
+  font-size: clamp(2rem, 3.4vw, 2.85rem);
+  margin-bottom: 0.75rem;
+}
+
+.vm-help__hero-desc {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 1.06rem;
+  max-width: 580px;
+}
+
+.vm-help__search-wrap {
+  max-width: 560px;
+}
+
+.vm-help__search-group {
+  border-radius: var(--vm-radius-pill);
+  overflow: hidden;
+  box-shadow: var(--vm-shadow-md);
+}
+
+.vm-help__search-icon {
+  background-color: var(--vm-sand);
+  color: var(--vm-navy-dark);
+  border: none;
+  padding-left: 1.15rem;
+  padding-right: 0.9rem;
+}
+
+.vm-help__search-input {
+  border: none;
+  padding: 0.82rem 1rem;
+  font-size: 0.96rem;
+}
+
+.vm-help__clear-btn {
+  border: none;
+  font-weight: 600;
+  color: var(--vm-navy-dark);
+  padding-right: 1.15rem;
+}
+
+/* ---------- Browse Categories Grid ---------- */
+.vm-help__heading-wrap {
+  max-width: 680px;
+}
+
+.vm-help__cat-icon,
+.vm-help__res-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--vm-radius-sm);
+  background-color: var(--vm-navy-dark);
+  color: var(--vm-sand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.vm-help__cat-summary,
+.vm-help__res-desc {
+  font-size: 0.92rem;
+  color: var(--vm-text-muted);
+  line-height: 1.6;
+}
+
+.vm-help__topics-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: var(--vm-bronze);
+}
+
+.vm-help__topic-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  color: var(--vm-text-secondary);
+}
+
+.vm-help__topic-list li {
+  display: flex;
+  align-items: flex-start;
+}
+
+.vm-help__topic-list i {
+  color: var(--vm-bronze);
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+}
+
+.vm-help__empty-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background-color: var(--vm-surface-alt);
+  color: var(--vm-navy-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+}
+
+/* ---------- FAQ Accordion ---------- */
+.vm-help__accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.vm-help__accordion-item {
+  border: 1px solid var(--vm-border) !important;
+  border-radius: var(--vm-radius-md) !important;
+  overflow: hidden;
+  box-shadow: var(--vm-shadow-sm);
+}
+
+.vm-help__accordion-item .accordion-button {
+  font-family: var(--vm-font-heading);
+  font-weight: 700;
+  color: var(--vm-navy-dark);
+  background-color: var(--vm-white);
+  padding: 1.05rem 1.25rem;
+  box-shadow: none !important;
+}
+
+.vm-help__accordion-item .accordion-button:not(.collapsed) {
+  background-color: var(--vm-navy-dark);
+  color: var(--vm-sand);
+}
+
+.vm-help__accordion-item .accordion-button:not(.collapsed)::after {
+  filter: brightness(0) invert(1);
+}
+
+.vm-help__accordion-body {
+  background-color: var(--vm-surface);
+  color: var(--vm-text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.65;
+  padding: 1.1rem 1.25rem;
+}
+
+/* ---------- Bottom CTA ---------- */
+.vm-help__bottom-cta {
+  background: linear-gradient(135deg, var(--vm-navy-dark) 0%, var(--vm-navy) 100%);
+  border-radius: var(--vm-radius-lg);
+  padding: 2.35rem;
+  border: 1px solid rgba(205, 170, 128, 0.35);
+  box-shadow: var(--vm-shadow-md);
+}
+
+.vm-help__bottom-title {
+  color: var(--vm-white);
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+}
+
+.vm-help__bottom-desc {
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 0.98rem;
+}
+
+/* ---------- Guide Reader Modal ---------- */
+.vm-help__modal {
+  border-radius: var(--vm-radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--vm-border-gold);
+}
+
+.vm-help__modal-header {
+  background-color: var(--vm-navy-dark);
+  border-bottom: 2px solid var(--vm-sand);
+  padding: 1.25rem 1.5rem;
+}
+
+.vm-help__modal-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--vm-radius-sm);
+  background-color: var(--vm-sand);
+  color: var(--vm-navy-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.vm-help__modal-summary {
+  color: var(--vm-text-secondary);
+  font-size: 1rem;
+}
+
+.vm-help__modal-steps-heading {
+  color: var(--vm-navy-dark);
+}
+
+.vm-help__modal-steps {
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  color: var(--vm-text-secondary);
+  font-size: 0.95rem;
+}
+
+.vm-help__modal-tip {
+  background-color: var(--vm-surface-alt);
+  border: 1px solid var(--vm-border-gold);
+  border-radius: var(--vm-radius-sm);
+  color: var(--vm-navy-dark);
+  font-size: 0.92rem;
+}
+
+@media (max-width: 575.98px) {
+  .vm-help__hero {
+    padding: 3rem 0 2.75rem;
+  }
+
+  .vm-help__bottom-cta {
+    padding: 1.65rem;
+  }
+}

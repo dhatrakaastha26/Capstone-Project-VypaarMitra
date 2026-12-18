@@ -1,0 +1,144 @@
+/* ==========================================================================
+   Home Page Styles
+   ========================================================================== */
+
+/* ---------- Hero Section ---------- */
+.vm-hero {
+  background: linear-gradient(135deg, var(--vm-navy-dark) 0%, var(--vm-navy) 100%);
+  color: var(--vm-white);
+  padding: 4.5rem 0 4.75rem;
+  border-bottom: 3px solid var(--vm-sand);
+}
+
+.vm-hero__title {
+  color: var(--vm-white);
+  font-size: clamp(2.2rem, 4.2vw, 3.45rem);
+  font-weight: 800;
+  line-height: 1.12;
+  margin-bottom: 0.45rem;
+}
+
+.vm-hero__subtitle {
+  color: var(--vm-sand);
+  font-size: clamp(1.35rem, 2.5vw, 2rem);
+  font-weight: 700;
+  line-height: 1.25;
+  margin-bottom: 1.15rem;
+}
+
+.vm-hero__description {
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 1.05rem;
+  line-height: 1.7;
+  max-width: 540px;
+}
+
+.vm-hero__cta-primary,
+.vm-hero__cta-secondary {
+  padding: 0.78rem 1.85rem;
+  font-size: 1rem;
+}
+
+.vm-hero__trust {
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.vm-hero__trust i {
+  color: var(--vm-sand);
+}
+
+.vm-hero__visual-wrap {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.vm-hero__visual {
+  width: 100%;
+  border-radius: var(--vm-radius-lg);
+  box-shadow: var(--vm-shadow-lg);
+}
+
+/* ---------- Pillars & Workflow Cards ---------- */
+.vm-home__heading-wrap {
+  max-width: 680px;
+}
+
+.vm-pillar-card__icon {
+  width: 50px;
+  height: 50px;
+  border-radius: var(--vm-radius-sm);
+  background-color: var(--vm-surface-alt);
+  border: 1px solid var(--vm-border-gold);
+  color: var(--vm-navy-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+}
+
+.vm-pillar-card__text {
+  font-size: 0.94rem;
+  color: var(--vm-text-muted);
+  line-height: 1.65;
+}
+
+.vm-step-card {
+  background-color: var(--vm-white);
+  border: 1px solid var(--vm-border);
+  border-top: 4px solid var(--vm-bronze);
+  border-radius: var(--vm-radius-md);
+  padding: 1.75rem;
+  box-shadow: var(--vm-shadow-sm);
+}
+
+.vm-step-card__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--vm-navy-dark);
+  color: var(--vm-sand);
+  font-family: var(--vm-font-heading);
+  font-weight: 800;
+  font-size: 0.92rem;
+}
+
+.vm-step-card__text {
+  font-size: 0.94rem;
+  color: var(--vm-text-muted);
+}
+
+/* ---------- Bottom CTA Banner ---------- */
+.vm-cta-banner {
+  background: linear-gradient(135deg, var(--vm-navy-dark) 0%, var(--vm-navy) 100%);
+  border-radius: var(--vm-radius-lg);
+  padding: 2.5rem;
+  border: 1px solid rgba(205, 170, 128, 0.35);
+  box-shadow: var(--vm-shadow-md);
+}
+
+.vm-cta-banner__title {
+  color: var(--vm-white);
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+}
+
+.vm-cta-banner__subtitle {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.98rem;
+}
+
+/* ---------- Responsive Design ---------- */
+@media (max-width: 991.98px) {
+  .vm-hero {
+    padding: 3.25rem 0 3.5rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .vm-cta-banner {
+    padding: 1.75rem;
+  }
+}

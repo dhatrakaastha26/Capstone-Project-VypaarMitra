@@ -1,0 +1,79 @@
+/* ==========================================================================
+   Footer Component Styles
+   ========================================================================== */
+
+.vm-footer {
+  background-color: var(--vm-navy-dark);
+  color: var(--vm-text-on-dark-muted);
+  padding: 3.75rem 0 1.75rem;
+  border-top: 3px solid var(--vm-sand);
+}
+
+.vm-footer__top {
+  border-bottom: 1px solid rgba(205, 170, 128, 0.22);
+}
+
+.vm-footer__tagline {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.8);
+  max-width: 340px;
+}
+
+.vm-footer__motto {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--vm-sand);
+}
+
+.vm-footer__heading {
+  color: var(--vm-sand);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 1rem;
+}
+
+.vm-footer__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.vm-footer__link {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.92rem;
+  display: inline-block;
+  transition: color var(--vm-transition), padding-left var(--vm-transition);
+}
+
+.vm-footer__link:hover {
+  color: var(--vm-sand);
+  padding-left: 4px;
+}
+
+.vm-footer__bottom {
+  padding-top: 1.5rem;
+  font-size: 0.86rem;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.vm-footer__meta-link {
+  color: var(--vm-sand);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.vm-footer__meta-link:hover {
+  color: var(--vm-white);
+}
+
+@media (max-width: 575.98px) {
+  .vm-footer {
+    padding: 2.75rem 0 1.5rem;
+  }
+}

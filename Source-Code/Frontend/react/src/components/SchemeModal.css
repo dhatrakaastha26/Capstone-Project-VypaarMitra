@@ -1,0 +1,100 @@
+/* ==========================================================================
+   SchemeModal Component Styles
+   ========================================================================== */
+
+.vm-scheme-modal {
+  border: 1px solid var(--vm-border-gold);
+  border-radius: var(--vm-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--vm-shadow-lg);
+}
+
+.vm-scheme-modal__header {
+  background-color: var(--vm-navy-dark);
+  color: var(--vm-white);
+  border-bottom: 2px solid var(--vm-sand);
+  padding: 1.5rem 1.75rem;
+  align-items: flex-start;
+}
+
+.vm-scheme-modal__title {
+  color: var(--vm-white);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.vm-scheme-modal__ministry {
+  color: var(--vm-sand);
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-top: 0.2rem;
+}
+
+.vm-scheme-modal__summary {
+  color: var(--vm-text-secondary);
+  font-size: 0.98rem;
+  line-height: 1.65;
+}
+
+.vm-scheme-modal__metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.85rem;
+}
+
+.vm-scheme-modal__metric {
+  background-color: var(--vm-surface);
+  border: 1px solid var(--vm-border);
+  border-radius: var(--vm-radius-sm);
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.vm-scheme-modal__metric span {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--vm-text-muted);
+  font-weight: 600;
+}
+
+.vm-scheme-modal__metric strong {
+  font-size: 0.94rem;
+  color: var(--vm-navy-dark);
+}
+
+.vm-scheme-modal__section-title {
+  font-size: 1rem;
+  color: var(--vm-navy-dark);
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+}
+
+.vm-scheme-modal__section-title i {
+  color: var(--vm-bronze);
+}
+
+.vm-scheme-modal__list {
+  padding-left: 1.15rem;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+  color: var(--vm-text-secondary);
+}
+
+.vm-scheme-modal__footer {
+  background-color: var(--vm-surface);
+  border-top: 1px solid var(--vm-border);
+  padding: 1rem 1.5rem;
+}
+
+@media (max-width: 767.98px) {
+  .vm-scheme-modal__metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

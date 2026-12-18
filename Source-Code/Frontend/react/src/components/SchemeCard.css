@@ -1,0 +1,86 @@
+/* ==========================================================================
+   SchemeCard Component Styles
+   ========================================================================== */
+
+.vm-scheme-card {
+  border-radius: var(--vm-radius-md);
+}
+
+.vm-scheme-card__bookmark {
+  color: var(--vm-navy);
+  padding: 0.25rem 0.45rem;
+  font-size: 1.15rem;
+  border-radius: var(--vm-radius-sm);
+  line-height: 1;
+  transition: all var(--vm-transition);
+}
+
+.vm-scheme-card__bookmark:hover {
+  background-color: var(--vm-surface-alt);
+  color: var(--vm-navy-dark);
+}
+
+.vm-scheme-card__bookmark.is-saved {
+  color: var(--vm-bronze);
+}
+
+.vm-scheme-card__title {
+  color: var(--vm-navy-dark);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.vm-scheme-card__ministry {
+  font-size: 0.84rem;
+  color: var(--vm-bronze);
+  font-weight: 600;
+}
+
+.vm-scheme-card__summary {
+  font-size: 0.92rem;
+  color: var(--vm-text-muted);
+  line-height: 1.6;
+}
+
+.vm-scheme-card__facts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  background-color: var(--vm-surface);
+  border: 1px solid var(--vm-border);
+  border-radius: var(--vm-radius-sm);
+  padding: 0.75rem;
+}
+
+.vm-scheme-card__fact {
+  display: flex;
+  flex-direction: column;
+}
+
+.vm-scheme-card__fact-label {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--vm-text-muted);
+  font-weight: 600;
+}
+
+.vm-scheme-card__fact-value {
+  font-size: 0.88rem;
+  color: var(--vm-navy-dark);
+}
+
+.vm-scheme-card__footer {
+  border-color: var(--vm-border) !important;
+}
+
+.vm-scheme-card__collateral {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--vm-navy);
+}
+
+.vm-scheme-card__btn {
+  padding: 0.42rem 0.95rem;
+  font-size: 0.84rem;
+}

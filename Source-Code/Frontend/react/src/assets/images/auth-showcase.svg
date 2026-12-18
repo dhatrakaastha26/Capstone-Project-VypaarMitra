@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 320" fill="none" role="img" aria-label="VypaarMitra Business Portal Visual">
+  <rect x="16" y="16" width="388" height="288" rx="22" fill="#213a56" stroke="#cdaa80" stroke-opacity="0.4" stroke-width="2" />
+  <rect x="44" y="48" width="332" height="164" rx="14" fill="#0f1e3f" />
+  <rect x="68" y="76" width="124" height="12" rx="6" fill="#cdaa80" />
+  <rect x="68" y="102" width="204" height="8" rx="4" fill="#ffffff" fill-opacity="0.8" />
+  <rect x="68" y="122" width="164" height="8" rx="4" fill="#ffffff" fill-opacity="0.45" />
+  <rect x="68" y="156" width="96" height="28" rx="14" fill="#cdaa80" />
+  <circle cx="318" cy="130" r="34" fill="#213a56" stroke="#997953" stroke-width="2.5" />
+  <path d="M304 134L314 144L334 120" stroke="#cdaa80" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+
+  <rect x="44" y="232" width="156" height="44" rx="12" fill="#ffffff" fill-opacity="0.1" />
+  <circle cx="68" cy="254" r="10" fill="#cdaa80" />
+  <rect x="88" y="248" width="88" height="10" rx="5" fill="#ffffff" />
+
+  <rect x="220" y="232" width="156" height="44" rx="12" fill="#ffffff" fill-opacity="0.1" />
+  <circle cx="244" cy="254" r="10" fill="#997953" />
+  <rect x="264" y="248" width="88" height="10" rx="5" fill="#cdaa80" />
+</svg>

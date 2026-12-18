@@ -1,0 +1,348 @@
+/* ==========================================================================
+   VypaarMitra Global Design System
+   Exact Colour Palette:
+   - Deep Navy:      #0f1e3f
+   - Slate Navy:     #213a56
+   - Champagne Gold: #cdaa80
+   - Muted Bronze:   #997953
+   - Clean Neutrals: #ffffff & subtle palette-derived tints for readability
+   ========================================================================== */
+
+:root {
+  /* Core Brand Palette */
+  --vm-navy-dark: #0f1e3f;
+  --vm-navy: #213a56;
+  --vm-sand: #cdaa80;
+  --vm-bronze: #997953;
+
+  /* Surface & Text Tokens derived strictly from palette + white */
+  --vm-white: #ffffff;
+  --vm-surface: #faf8f5;
+  --vm-surface-alt: #f3ede4;
+  --vm-surface-card: #ffffff;
+  --vm-text-primary: #0f1e3f;
+  --vm-text-secondary: #213a56;
+  --vm-text-muted: rgba(33, 58, 86, 0.76);
+  --vm-text-on-dark: #ffffff;
+  --vm-text-on-dark-muted: rgba(255, 255, 255, 0.82);
+
+  /* Borders & Focus */
+  --vm-border: rgba(33, 58, 86, 0.14);
+  --vm-border-strong: rgba(33, 58, 86, 0.28);
+  --vm-border-gold: rgba(205, 170, 128, 0.55);
+
+  /* Typography */
+  --vm-font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --vm-font-body: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Radii */
+  --vm-radius-sm: 8px;
+  --vm-radius-md: 14px;
+  --vm-radius-lg: 20px;
+  --vm-radius-pill: 999px;
+
+  /* Shadows */
+  --vm-shadow-sm: 0 4px 14px rgba(15, 30, 63, 0.06);
+  --vm-shadow-md: 0 12px 28px rgba(15, 30, 63, 0.1);
+  --vm-shadow-lg: 0 20px 44px rgba(15, 30, 63, 0.16);
+
+  /* Transitions */
+  --vm-transition: 0.22s ease;
+
+  /* Bootstrap CSS Variable Overrides for seamless component alignment */
+  --bs-primary: #0f1e3f;
+  --bs-secondary: #213a56;
+  --bs-body-font-family: var(--vm-font-body);
+  --bs-body-color: var(--vm-text-primary);
+  --bs-body-bg: var(--vm-surface);
+  --bs-border-color: var(--vm-border);
+  --bs-link-color: #213a56;
+  --bs-link-hover-color: #997953;
+}
+
+/* ---------- Base & Resets ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--vm-font-body);
+  color: var(--vm-text-primary);
+  background-color: var(--vm-surface);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--vm-font-heading);
+  color: var(--vm-navy-dark);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+a {
+  text-decoration: none;
+  transition: color var(--vm-transition);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ---------- App Shell Layout ---------- */
+.vm-app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+
+.vm-main-content {
+  flex: 1 0 auto;
+  min-width: 0;
+}
+
+/* ---------- Shared Section & Container Utilities ---------- */
+.vm-section {
+  padding: 4.5rem 0;
+}
+
+.vm-section-sm {
+  padding: 3rem 0;
+}
+
+.vm-section-light {
+  background-color: var(--vm-surface);
+}
+
+.vm-section-white {
+  background-color: var(--vm-white);
+}
+
+.vm-section-navy {
+  background-color: var(--vm-navy-dark);
+  color: var(--vm-text-on-dark);
+}
+
+.vm-section-navy h1,
+.vm-section-navy h2,
+.vm-section-navy h3,
+.vm-section-navy h4 {
+  color: var(--vm-text-on-dark);
+}
+
+.vm-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--vm-bronze);
+  background-color: var(--vm-surface-alt);
+  border: 1px solid var(--vm-border-gold);
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--vm-radius-pill);
+  margin-bottom: 1rem;
+}
+
+.vm-eyebrow-dark {
+  background-color: rgba(205, 170, 128, 0.14);
+  color: var(--vm-sand);
+  border-color: rgba(205, 170, 128, 0.4);
+}
+
+.vm-section-title {
+  font-size: clamp(1.75rem, 2.8vw, 2.45rem);
+  line-height: 1.2;
+  margin-bottom: 0.75rem;
+}
+
+.vm-section-subtitle {
+  font-size: 1.05rem;
+  color: var(--vm-text-muted);
+  max-width: 640px;
+}
+
+/* ---------- Consistent Button System ---------- */
+.btn-vm-primary {
+  background-color: var(--vm-navy-dark);
+  color: var(--vm-white);
+  border: 1.5px solid var(--vm-navy-dark);
+  border-radius: var(--vm-radius-pill);
+  padding: 0.65rem 1.5rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all var(--vm-transition);
+}
+
+.btn-vm-primary:hover,
+.btn-vm-primary:focus-visible {
+  background-color: var(--vm-navy);
+  border-color: var(--vm-navy);
+  color: var(--vm-white);
+  transform: translateY(-1px);
+  box-shadow: var(--vm-shadow-sm);
+}
+
+.btn-vm-gold {
+  background-color: var(--vm-sand);
+  color: var(--vm-navy-dark);
+  border: 1.5px solid var(--vm-sand);
+  border-radius: var(--vm-radius-pill);
+  padding: 0.65rem 1.5rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all var(--vm-transition);
+}
+
+.btn-vm-gold:hover,
+.btn-vm-gold:focus-visible {
+  background-color: var(--vm-bronze);
+  border-color: var(--vm-bronze);
+  color: var(--vm-white);
+  transform: translateY(-1px);
+  box-shadow: var(--vm-shadow-sm);
+}
+
+.btn-vm-outline-dark {
+  background-color: transparent;
+  color: var(--vm-navy-dark);
+  border: 1.5px solid var(--vm-navy-dark);
+  border-radius: var(--vm-radius-pill);
+  padding: 0.65rem 1.5rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all var(--vm-transition);
+}
+
+.btn-vm-outline-dark:hover,
+.btn-vm-outline-dark:focus-visible {
+  background-color: var(--vm-navy-dark);
+  color: var(--vm-white);
+}
+
+.btn-vm-outline-light {
+  background-color: transparent;
+  color: var(--vm-white);
+  border: 1.5px solid var(--vm-sand);
+  border-radius: var(--vm-radius-pill);
+  padding: 0.65rem 1.5rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all var(--vm-transition);
+}
+
+.btn-vm-outline-light:hover,
+.btn-vm-outline-light:focus-visible {
+  background-color: var(--vm-sand);
+  color: var(--vm-navy-dark);
+}
+
+/* ---------- Shared Card & Form Controls ---------- */
+.vm-card {
+  background-color: var(--vm-surface-card);
+  border: 1px solid var(--vm-border);
+  border-radius: var(--vm-radius-md);
+  box-shadow: var(--vm-shadow-sm);
+  transition: transform var(--vm-transition), box-shadow var(--vm-transition), border-color var(--vm-transition);
+}
+
+.vm-card:hover {
+  border-color: var(--vm-border-gold);
+  box-shadow: var(--vm-shadow-md);
+}
+
+.vm-badge-gold {
+  background-color: var(--vm-surface-alt);
+  color: var(--vm-navy-dark);
+  border: 1px solid var(--vm-border-gold);
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--vm-radius-pill);
+  font-size: 0.78rem;
+}
+
+.vm-badge-navy {
+  background-color: var(--vm-navy-dark);
+  color: var(--vm-sand);
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--vm-radius-pill);
+  font-size: 0.78rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--vm-bronze);
+  box-shadow: 0 0 0 0.2rem rgba(205, 170, 128, 0.28);
+}
+
+/* ---------- Responsive Breakpoints (320px - 1440px+) ---------- */
+@media (min-width: 1440px) {
+  .container {
+    max-width: 1320px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .container {
+    max-width: 1380px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .vm-section {
+    padding: 2.75rem 0;
+  }
+
+  .btn-vm-primary,
+  .btn-vm-gold,
+  .btn-vm-outline-dark,
+  .btn-vm-outline-light {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 374.98px) {
+  .vm-section-title {
+    font-size: 1.5rem;
+  }
+
+  .vm-eyebrow {
+    font-size: 0.72rem;
+    padding: 0.3rem 0.7rem;
+  }
+}

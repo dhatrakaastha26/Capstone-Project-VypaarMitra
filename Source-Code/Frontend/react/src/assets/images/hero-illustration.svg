@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 460" fill="none" role="img" aria-label="Business growth and decision analytics illustration">
+  <!-- Backdrop frame -->
+  <rect x="24" y="24" width="552" height="412" rx="28" fill="#213a56" stroke="#cdaa80" stroke-opacity="0.35" stroke-width="2" />
+  <!-- Subtle grid accent -->
+  <circle cx="490" cy="96" r="72" fill="#0f1e3f" fill-opacity="0.55" />
+  <circle cx="110" cy="368" r="56" fill="#997953" fill-opacity="0.22" />
+
+  <!-- Main analytics card -->
+  <rect x="64" y="64" width="380" height="268" rx="20" fill="#ffffff" />
+  <rect x="64" y="64" width="380" height="54" rx="20" fill="#0f1e3f" />
+  <rect x="64" y="98" width="380" height="20" fill="#0f1e3f" />
+
+  <!-- Card header indicators -->
+  <circle cx="92" cy="91" r="6" fill="#cdaa80" />
+  <circle cx="112" cy="91" r="6" fill="#997953" />
+  <rect x="136" y="85" width="132" height="12" rx="6" fill="#213a56" />
+  <rect x="332" y="82" width="88" height="18" rx="9" fill="#cdaa80" />
+
+  <!-- Bar chart columns -->
+  <rect x="96" y="242" width="34" height="58" rx="8" fill="#213a56" fill-opacity="0.25" />
+  <rect x="148" y="214" width="34" height="86" rx="8" fill="#213a56" fill-opacity="0.5" />
+  <rect x="200" y="188" width="34" height="112" rx="8" fill="#213a56" />
+  <rect x="252" y="164" width="34" height="136" rx="8" fill="#997953" />
+  <rect x="304" y="142" width="34" height="158" rx="8" fill="#cdaa80" />
+  <rect x="356" y="128" width="34" height="172" rx="8" fill="#0f1e3f" />
+
+  <!-- Trend trajectory line -->
+  <path d="M113 226L165 198L217 174L269 148L321 128L373 112" stroke="#997953" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="113" cy="226" r="5.5" fill="#ffffff" stroke="#0f1e3f" stroke-width="3" />
+  <circle cx="217" cy="174" r="5.5" fill="#ffffff" stroke="#0f1e3f" stroke-width="3" />
+  <circle cx="321" cy="128" r="5.5" fill="#ffffff" stroke="#997953" stroke-width="3" />
+  <circle cx="373" cy="112" r="6.5" fill="#cdaa80" stroke="#0f1e3f" stroke-width="3" />
+
+  <!-- Floating Scheme Match Badge -->
+  <rect x="326" y="246" width="214" height="148" rx="18" fill="#0f1e3f" stroke="#cdaa80" stroke-width="2" />
+  <rect x="348" y="270" width="96" height="12" rx="6" fill="#cdaa80" />
+  <rect x="348" y="294" width="166" height="10" rx="5" fill="#ffffff" fill-opacity="0.85" />
+  <rect x="348" y="314" width="136" height="10" rx="5" fill="#ffffff" fill-opacity="0.45" />
+  <rect x="348" y="344" width="110" height="28" rx="14" fill="#cdaa80" />
+  <rect x="468" y="344" width="48" height="28" rx="14" fill="#213a56" />
+
+  <!-- Bottom Readiness Strip -->
+  <rect x="64" y="352" width="236" height="44" rx="14" fill="#cdaa80" />
+  <circle cx="90" cy="374" r="10" fill="#0f1e3f" />
+  <rect x="112" y="366" width="116" height="8" rx="4" fill="#0f1e3f" />
+  <rect x="112" y="380" width="84" height="6" rx="3" fill="#213a56" />
+</svg>

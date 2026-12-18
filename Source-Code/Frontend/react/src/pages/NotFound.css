@@ -1,0 +1,24 @@
+/* ==========================================================================
+   NotFound (404) Page Styles
+   ========================================================================== */
+
+.vm-notfound {
+  background-color: var(--vm-surface);
+}
+
+.vm-notfound__card {
+  max-width: 560px;
+  background-color: var(--vm-white);
+  border: 1px solid var(--vm-border);
+  border-radius: var(--vm-radius-lg);
+  box-shadow: var(--vm-shadow-md);
+}
+
+.vm-notfound__title {
+  font-size: 1.85rem;
+  color: var(--vm-navy-dark);
+}
+
+.vm-notfound__text {
+  color: var(--vm-text-muted);
+}

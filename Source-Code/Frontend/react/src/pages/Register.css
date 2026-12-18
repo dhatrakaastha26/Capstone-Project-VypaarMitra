@@ -1,0 +1,65 @@
+/* ==========================================================================
+   Register Page Styles
+   ========================================================================== */
+
+.vm-register {
+  padding: 3.5rem 0;
+}
+
+.vm-register__shell {
+  border-radius: var(--vm-radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--vm-border);
+  box-shadow: var(--vm-shadow-lg);
+  background-color: var(--vm-white);
+}
+
+.vm-register__visual-panel {
+  background: linear-gradient(155deg, var(--vm-navy-dark) 0%, var(--vm-navy) 100%);
+  color: var(--vm-white);
+}
+
+.vm-register__panel-title {
+  color: var(--vm-white);
+  font-size: 1.65rem;
+  line-height: 1.25;
+}
+
+.vm-register__panel-text {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.94rem;
+  margin-top: 0.75rem;
+}
+
+.vm-register__illustration {
+  border-radius: var(--vm-radius-md);
+}
+
+.vm-register__form-wrap {
+  max-width: 500px;
+}
+
+.vm-register__error-alert {
+  background-color: var(--vm-surface-alt);
+  border-color: var(--vm-bronze);
+  color: var(--vm-navy-dark);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.vm-register__link {
+  color: var(--vm-navy-dark);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--vm-bronze);
+}
+
+.vm-register__link:hover {
+  color: var(--vm-bronze);
+}
+
+@media (max-width: 767.98px) {
+  .vm-register {
+    padding: 2rem 0;
+  }
+}

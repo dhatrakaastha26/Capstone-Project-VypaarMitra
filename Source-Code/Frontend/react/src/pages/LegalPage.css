@@ -1,0 +1,17 @@
+/* ==========================================================================
+   Legal Pages (Privacy Policy & Terms & Conditions) Styles
+   ========================================================================== */
+
+.vm-legal__card {
+  max-width: 820px;
+}
+
+.vm-legal__block h2 {
+  color: var(--vm-navy-dark);
+}
+
+.vm-legal__body {
+  color: var(--vm-text-secondary);
+  line-height: 1.7;
+  font-size: 0.96rem;
+}

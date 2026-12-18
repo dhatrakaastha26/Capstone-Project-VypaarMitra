@@ -1,0 +1,142 @@
+/* ==========================================================================
+   Navbar Component Styles
+   ========================================================================== */
+
+.vm-navbar {
+  background-color: var(--vm-navy-dark);
+  border-bottom: 1px solid rgba(205, 170, 128, 0.25);
+  padding: 0.78rem 0;
+  box-shadow: 0 6px 20px rgba(15, 30, 63, 0.14);
+}
+
+.vm-navbar__toggle {
+  border: 1px solid rgba(205, 170, 128, 0.45);
+  color: var(--vm-sand);
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--vm-radius-sm);
+  font-size: 1.25rem;
+}
+
+.vm-navbar__toggle:focus {
+  box-shadow: 0 0 0 0.2rem rgba(205, 170, 128, 0.25);
+}
+
+/* Navigation Links */
+.vm-navbar__link {
+  color: rgba(255, 255, 255, 0.86) !important;
+  font-weight: 500;
+  font-size: 0.95rem;
+  padding: 0.5rem 0.95rem !important;
+  border-radius: var(--vm-radius-pill);
+  position: relative;
+  white-space: nowrap;
+  transition: all var(--vm-transition);
+}
+
+.vm-navbar__link:hover {
+  color: var(--vm-sand) !important;
+  background-color: rgba(33, 58, 86, 0.65);
+}
+
+.vm-navbar__link.active {
+  color: var(--vm-navy-dark) !important;
+  background-color: var(--vm-sand);
+  font-weight: 700;
+}
+
+/* Globe Language Selector */
+.vm-navbar__lang-btn {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--vm-navy);
+  border: 1px solid rgba(205, 170, 128, 0.45);
+  color: var(--vm-white);
+  border-radius: var(--vm-radius-pill);
+  padding: 0.44rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.vm-navbar__lang-btn:hover,
+.vm-navbar__lang-btn:focus,
+.vm-navbar__lang-btn:active {
+  background-color: var(--vm-navy) !important;
+  border-color: var(--vm-sand) !important;
+  color: var(--vm-sand) !important;
+}
+
+/* User Authenticated Dropdown Button */
+.vm-navbar__user-btn {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--vm-sand) !important;
+  border: 1px solid var(--vm-sand) !important;
+  color: var(--vm-navy-dark) !important;
+  border-radius: var(--vm-radius-pill);
+  padding: 0.45rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.vm-navbar__user-btn:hover,
+.vm-navbar__user-btn:focus {
+  background-color: var(--vm-bronze) !important;
+  border-color: var(--vm-bronze) !important;
+  color: var(--vm-white) !important;
+}
+
+.vm-navbar__login-btn {
+  padding: 0.46rem 1.25rem;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+/* Dropdown Menu */
+.vm-navbar__dropdown-menu {
+  background-color: var(--vm-white);
+  border: 1px solid var(--vm-border);
+  border-radius: var(--vm-radius-md);
+  box-shadow: var(--vm-shadow-md);
+  padding: 0.45rem;
+  min-width: 175px;
+}
+
+.vm-navbar__dropdown-item {
+  border-radius: var(--vm-radius-sm);
+  color: var(--vm-navy-dark) !important;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.5rem 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.vm-navbar__dropdown-item:hover,
+.vm-navbar__dropdown-item:focus {
+  background-color: var(--vm-surface-alt) !important;
+  color: var(--vm-navy-dark) !important;
+}
+
+.vm-navbar__dropdown-item.active,
+.vm-navbar__dropdown-item:active {
+  background-color: var(--vm-navy-dark) !important;
+  color: var(--vm-sand) !important;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 991.98px) {
+  .vm-navbar__nav {
+    padding-top: 0.85rem;
+    gap: 0.35rem;
+  }
+
+  .vm-navbar__link {
+    border-radius: var(--vm-radius-sm);
+    padding: 0.65rem 0.95rem !important;
+  }
+
+  .vm-navbar__actions {
+    padding-bottom: 0.5rem;
+  }
+}
