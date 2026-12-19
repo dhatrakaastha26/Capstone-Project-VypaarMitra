@@ -40,7 +40,7 @@ function Navbar() {
       <Container>
         {/* Brand Logo (Left) */}
         <BsNavbar.Brand as="div" className="p-0 m-0">
-          <BrandLogo variant="light" size="md" />
+          <BrandLogo variant="light" size="lg" />
         </BsNavbar.Brand>
 
         {/* Mobile Hamburger Toggle */}
@@ -54,7 +54,7 @@ function Navbar() {
 
         <BsNavbar.Collapse id="vm-primary-navbar">
           {/* Navigation Links */}
-          <Nav className="ms-auto align-items-lg-center gap-lg-1 vm-navbar__nav">
+          <Nav className="ms-auto align-items-lg-center gap-lg-3 vm-navbar__nav">
             <Nav.Link
               as={NavLink}
               to="/"

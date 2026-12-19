@@ -32,7 +32,13 @@
 }
 
 .vm-auth__illustration {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
   border-radius: var(--vm-radius-md);
+  border: 1px solid rgba(205, 170, 128, 0.25);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
 }
 
 .vm-auth__form-wrap {

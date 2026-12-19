@@ -2,6 +2,23 @@
    About Page Styles
    ========================================================================== */
 
+/* ---------- Mission Hero Band (Large, Crisp Image Integration) ---------- */
+.vm-about__mission {
+  background-color: var(--vm-surface);
+  border-bottom: 1px solid var(--vm-border);
+  overflow-x: clip;
+  padding: 4rem 0;
+}
+
+.vm-about__mission-container {
+  max-width: 1480px;
+}
+
+.vm-about__mission-content {
+  position: relative;
+  z-index: 2;
+}
+
 .vm-about__lead {
   font-size: 1.06rem;
   font-weight: 500;
@@ -17,14 +34,51 @@
 }
 
 .vm-about__img-wrap {
-  max-width: 540px;
+  width: 100%;
+  max-width: 100%;
   margin: 0 auto;
 }
 
 .vm-about__img {
+  display: block;
   width: 100%;
-  border-radius: var(--vm-radius-lg);
-  box-shadow: var(--vm-shadow-md);
+  height: auto;
+  min-height: 400px;
+  object-fit: cover;
+  object-position: center;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  filter: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+@media (min-width: 1200px) {
+  .vm-about__mission {
+    padding: 4.5rem 0;
+  }
+
+  .vm-about__img {
+    min-height: 520px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .vm-about__mission {
+    padding: 3.25rem 0;
+  }
+
+  .vm-about__img {
+    min-height: auto;
+    height: auto;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .vm-about__mission {
+    padding: 2.5rem 0;
+  }
 }
 
 .vm-about__heading-wrap {

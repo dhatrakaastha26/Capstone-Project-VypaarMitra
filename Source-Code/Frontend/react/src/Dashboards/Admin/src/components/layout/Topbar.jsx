@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Dropdown } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { useAdminData } from '../../context/AdminDataContext';
@@ -34,6 +34,13 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile, onRequestLogout })
 
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
+  const blurTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (blurTimerRef.current) clearTimeout(blurTimerRef.current);
+    };
+  }, []);
 
   const displayName = adminProfile.name?.trim() || 'Administrator';
   const initials = adminProfile.name?.trim()
@@ -54,13 +61,17 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile, onRequestLogout })
       bizMatches: businesses
         .filter(
           (b) =>
-            b.name.toLowerCase().includes(q) ||
-            b.district.toLowerCase().includes(q) ||
-            b.category.toLowerCase().includes(q)
+            (b.name || '').toLowerCase().includes(q) ||
+            (b.district || '').toLowerCase().includes(q) ||
+            (b.category || '').toLowerCase().includes(q)
         )
         .slice(0, 3),
       userMatches: users
-        .filter((u) => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q))
+        .filter(
+          (u) =>
+            (u.name || '').toLowerCase().includes(q) ||
+            (u.email || '').toLowerCase().includes(q)
+        )
         .slice(0, 3),
     };
   }, [query, businesses, users]);
@@ -110,7 +121,10 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile, onRequestLogout })
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => setSearchFocused(true)}
-            onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
+            onBlur={() => {
+              if (blurTimerRef.current) clearTimeout(blurTimerRef.current);
+              blurTimerRef.current = setTimeout(() => setSearchFocused(false), 180);
+            }}
             aria-label="Global admin search"
           />
 

@@ -1,6 +1,6 @@
 import { Accordion, Col, Container, Row } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import aboutMissionImg from '../assets/images/about-mission.svg';
+import aboutMissionImg from '../assets/images/about-mission-v2.jpg';
 import PageHeader from '../components/PageHeader';
 import { useLanguage } from '../hooks/usePortalContext';
 import './About.css';
@@ -26,10 +26,10 @@ function About() {
       />
 
       {/* ================= MISSION & VISUAL ================= */}
-      <section className="vm-section vm-section-white">
-        <Container>
-          <Row className="align-items-center gy-5">
-            <Col lg={6}>
+      <section className="vm-section vm-about__mission">
+        <Container className="vm-about__mission-container">
+          <Row className="align-items-center gy-4 gy-lg-0 gx-lg-5">
+            <Col lg={5} xl={4} className="vm-about__mission-content">
               <span className="vm-eyebrow">{t.about.missionEyebrow}</span>
               <h2 className="vm-section-title">{t.about.missionTitle}</h2>
               <p className="vm-about__lead">{t.about.missionLead}</p>
@@ -45,7 +45,7 @@ function About() {
               </div>
             </Col>
 
-            <Col lg={6}>
+            <Col lg={7} xl={8}>
               <div className="vm-about__img-wrap">
                 <img
                   src={aboutMissionImg}

@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Col, Container, Row } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import heroIllustration from '../assets/images/hero-illustration.svg';
 import SchemeCard from '../components/SchemeCard';
 import SchemeModal from '../components/SchemeModal';
 import { getLocalizedSchemes } from '../data/schemesData';
@@ -30,8 +29,8 @@ function Home() {
       {/* ================= HERO SECTION (Wireframe Match) ================= */}
       <section className="vm-hero">
         <Container>
-          <Row className="align-items-center gy-5">
-            <Col lg={6}>
+          <Row className="align-items-center">
+            <Col lg={7} xl={6}>
               <span className="vm-eyebrow vm-eyebrow-dark">
                 <i className="bi bi-stars"></i>
                 <span>{t.home.eyebrow}</span>
@@ -63,16 +62,6 @@ function Home() {
                   <i className="bi bi-check-circle-fill me-2"></i>
                   {t.home.trust2}
                 </span>
-              </div>
-            </Col>
-
-            <Col lg={6}>
-              <div className="vm-hero__visual-wrap">
-                <img
-                  src={heroIllustration}
-                  alt={t.home.heroAlt}
-                  className="vm-hero__visual"
-                />
               </div>
             </Col>
           </Row>

@@ -28,11 +28,11 @@ function BusinessManagement() {
     return businesses.filter((biz) => {
       const matchesQuery =
         !q ||
-        biz.name.toLowerCase().includes(q) ||
-        biz.category.toLowerCase().includes(q) ||
-        biz.village.toLowerCase().includes(q) ||
-        biz.district.toLowerCase().includes(q) ||
-        biz.ownerName.toLowerCase().includes(q);
+        (biz.name || '').toLowerCase().includes(q) ||
+        (biz.category || '').toLowerCase().includes(q) ||
+        (biz.village || '').toLowerCase().includes(q) ||
+        (biz.district || '').toLowerCase().includes(q) ||
+        (biz.ownerName || '').toLowerCase().includes(q);
       const matchesCat = categoryFilter === 'All' || biz.category === categoryFilter;
       const matchesStatus = statusFilter === 'All' || biz.status === statusFilter;
       return matchesQuery && matchesCat && matchesStatus;
@@ -256,7 +256,7 @@ function BusinessManagement() {
             <div>
               <p className="adm-detail-label mb-2">Submitted Documents</p>
               <div className="adm-biz-doc-list">
-                {viewBiz.documents.map((doc) => (
+                {(viewBiz.documents || []).map((doc) => (
                   <span key={doc} className="adm-biz-doc-pill">
                     <i className="bi bi-file-earmark-check me-1 text-success" />
                     {doc}
@@ -354,7 +354,7 @@ function BusinessManagement() {
                   <Form.Control
                     type="number"
                     min="1"
-                    value={editForm.employees || 1}
+                    value={editForm.employees ?? 1}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, employees: e.target.value }))}
                   />
                 </Form.Group>

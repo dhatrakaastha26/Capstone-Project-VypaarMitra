@@ -13,6 +13,15 @@
   border-bottom: 1px solid rgba(205, 170, 128, 0.22);
 }
 
+.vm-footer__brand .vm-brand-logo__img {
+  width: 62px;
+  height: 62px;
+}
+
+.vm-footer__brand .vm-brand-logo__text {
+  font-size: 1.75rem;
+}
+
 .vm-footer__tagline {
   font-size: 0.92rem;
   line-height: 1.65;

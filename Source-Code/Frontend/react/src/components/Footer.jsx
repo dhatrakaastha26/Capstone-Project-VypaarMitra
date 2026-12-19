@@ -17,7 +17,9 @@ function Footer() {
         <Row className="gy-4 pb-4 vm-footer__top">
           {/* Column 1: VyapaarMitra Brand */}
           <Col lg={4} md={6}>
-            <BrandLogo variant="light" size="md" />
+            <div className="vm-footer__brand">
+              <BrandLogo variant="light" size="lg" />
+            </div>
             <p className="vm-footer__tagline mt-3 mb-2">{t.footer.description}</p>
             <p className="vm-footer__motto mb-0">
               <i className="bi bi-stars me-2"></i>

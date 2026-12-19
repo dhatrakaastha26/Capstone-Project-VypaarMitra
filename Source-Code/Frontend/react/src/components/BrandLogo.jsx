@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
-import logoMark from '../assets/images/vyapaarmitra-logo.png';
+import logoMark from '../assets/images/vyapaarmitra-logo-v2.jpg';
 import './BrandLogo.css';
 
 /**
- * Replaceable BrandLogo component used consistently across Navbar, Footer, and Auth pages.
- * Swap `src/assets/images/vyapaarmitra-logo.png` (or pass `customSrc`) to replace the logo globally.
+ * Single-source BrandLogo component used consistently across Navbar, Footer, and Auth pages.
+ * Swap `src/assets/images/vyapaarmitra-logo-v2.jpg` (or pass `customSrc`) to replace the logo globally.
  */
 function BrandLogo({ variant = 'light', size = 'md', customSrc = null, to = '/' }) {
   const src = customSrc || logoMark;

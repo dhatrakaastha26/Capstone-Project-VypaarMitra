@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert, Button, Col, Container, Form, Row } from 'react-bootstrap';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import authShowcaseImg from '../assets/images/auth-showcase.svg';
+import authShowcaseImg from '../assets/images/auth-registration.jpg';
 import BrandLogo from '../components/BrandLogo';
 import { BUSINESS_STAGE_KEYS, STAGE_LABELS } from '../data/schemesData';
 import { useAppData, useLanguage } from '../hooks/usePortalContext';

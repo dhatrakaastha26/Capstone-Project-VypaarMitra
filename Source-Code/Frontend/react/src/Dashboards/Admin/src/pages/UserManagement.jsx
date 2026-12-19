@@ -26,11 +26,11 @@ function UserManagement() {
     return users.filter((u) => {
       const matchesQuery =
         !q ||
-        u.name.toLowerCase().includes(q) ||
-        u.email.toLowerCase().includes(q) ||
-        u.village.toLowerCase().includes(q) ||
-        u.district.toLowerCase().includes(q) ||
-        u.id.toLowerCase().includes(q);
+        (u.name || '').toLowerCase().includes(q) ||
+        (u.email || '').toLowerCase().includes(q) ||
+        (u.village || '').toLowerCase().includes(q) ||
+        (u.district || '').toLowerCase().includes(q) ||
+        (u.id || '').toLowerCase().includes(q);
       const matchesStatus = statusFilter === 'All' || u.status === statusFilter;
       const matchesRole = roleFilter === 'All' || u.role === roleFilter;
       return matchesQuery && matchesStatus && matchesRole;
@@ -38,12 +38,14 @@ function UserManagement() {
   }, [users, search, statusFilter, roleFilter]);
 
   const getInitials = (name) =>
-    name
-      .split(' ')
+    String(name || '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
       .map((part) => part[0])
       .join('')
       .slice(0, 2)
-      .toUpperCase();
+      .toUpperCase() || 'U';
 
   const handleConfirmToggle = () => {
     if (confirmTarget) {

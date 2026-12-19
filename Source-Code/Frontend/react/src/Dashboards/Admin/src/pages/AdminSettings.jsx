@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Button, Col, Form, Row } from 'react-bootstrap';
 import PageHeader from '../components/common/PageHeader';
 import { useAdminData } from '../context/AdminDataContext';
@@ -33,6 +33,20 @@ function AdminSettings() {
 
   // Account settings state
   const [settingsForm, setSettingsForm] = useState(adminSettings);
+
+  useEffect(() => {
+    setProfileForm({
+      name: adminProfile.name,
+      email: adminProfile.email,
+      phone: adminProfile.phone,
+      designation: adminProfile.designation,
+      jurisdiction: adminProfile.jurisdiction,
+    });
+  }, [adminProfile]);
+
+  useEffect(() => {
+    setSettingsForm(adminSettings);
+  }, [adminSettings]);
 
   const displayName = adminProfile.name?.trim() || 'Administrator';
   const initials = profileForm.name?.trim()

@@ -147,7 +147,7 @@ function BusinessVerification() {
                     </td>
                     <td>
                       <span className="badge bg-light text-dark border">
-                        {biz.documents.length} files
+                        {(biz.documents || []).length} files
                       </span>
                     </td>
                     <td className="text-nowrap">{biz.registeredDate}</td>
@@ -237,7 +237,7 @@ function BusinessVerification() {
             <div className="mb-3">
               <p className="adm-detail-label mb-2">Submitted Verification Documents</p>
               <div className="d-flex flex-column gap-2">
-                {inspectBiz.documents.map((doc) => (
+                {(inspectBiz.documents || []).map((doc) => (
                   <div key={doc} className="adm-doc-check">
                     <span>
                       <i className="bi bi-file-earmark-text me-2 text-secondary" />
