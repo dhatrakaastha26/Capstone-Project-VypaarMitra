@@ -1,0 +1,56 @@
+/* CategoryDistributionChart styles */
+.adm-cat-dist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.adm-cat-dist__chart {
+  width: 100%;
+  height: 220px;
+}
+
+.adm-cat-dist__legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem 0.9rem;
+}
+
+.adm-cat-dist__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--adm-text-secondary);
+}
+
+.adm-cat-dist__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.adm-cat-dist__swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.adm-cat-dist__count {
+  font-weight: 600;
+  color: var(--adm-navy-dark);
+}
+
+@media (max-width: 575.98px) {
+  .adm-cat-dist__legend {
+    grid-template-columns: 1fr;
+  }
+}

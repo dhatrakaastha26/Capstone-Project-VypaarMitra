@@ -1,0 +1,12 @@
+/* ReportsAnalytics page styles */
+.adm-report-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.adm-usage-chart {
+  width: 100%;
+  height: 270px;
+}

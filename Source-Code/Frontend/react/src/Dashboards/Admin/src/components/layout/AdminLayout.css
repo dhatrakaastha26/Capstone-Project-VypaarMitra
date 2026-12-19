@@ -1,0 +1,55 @@
+/* AdminLayout shell styles */
+.adm-shell {
+  min-height: 100vh;
+  background-color: var(--adm-bg);
+}
+
+.adm-main-area {
+  margin-left: var(--adm-sidebar-width);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.2s ease;
+}
+
+.adm-main-area--collapsed {
+  margin-left: var(--adm-sidebar-collapsed);
+}
+
+.adm-content {
+  flex: 1 1 auto;
+  padding: 1.5rem;
+  max-width: 1480px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.adm-footer {
+  padding: 0.9rem 1.5rem;
+  border-top: 1px solid var(--adm-border);
+  background-color: var(--adm-surface);
+  font-size: 0.78rem;
+  color: var(--adm-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (max-width: 991.98px) {
+  .adm-main-area,
+  .adm-main-area--collapsed {
+    margin-left: 0;
+  }
+
+  .adm-content {
+    padding: 1.15rem 1rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .adm-content {
+    padding: 1rem 0.75rem;
+  }
+}

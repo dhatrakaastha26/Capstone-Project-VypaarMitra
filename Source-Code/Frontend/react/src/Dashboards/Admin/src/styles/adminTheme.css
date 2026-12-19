@@ -1,0 +1,334 @@
+/* ==========================================================================
+   Admin Dashboard — Shared Design Tokens & Utility Classes
+   Primary Brand Shades:
+   - Deep Navy Family:      #162948 (base), #0f1c33 (darker), #223d66 (medium), #355687 (light)
+   - Champagne Gold Family: #cdaa80 (base), #be9768 (hover), #9c7a50 (deep), #dfc5a4 (light)
+   ========================================================================== */
+
+:root {
+  /* Navy Shades (#162948 family) */
+  --adm-navy-darker: #0f1c33;
+  --adm-navy-dark: #162948;
+  --adm-navy: #223d66;
+  --adm-navy-light: #355687;
+  --adm-navy-soft: #e9eef5;
+  --adm-navy-tint: #f3f6fa;
+
+  /* Gold Shades (#CDAA80 family) */
+  --adm-gold: #cdaa80;
+  --adm-gold-hover: #be9768;
+  --adm-gold-deep: #9c7a50;
+  --adm-gold-light: #dfc5a4;
+  --adm-gold-soft: #f7f1e8;
+
+  /* Backwards-compatible alias */
+  --adm-bronze: var(--adm-gold-deep);
+
+  /* Surfaces & Borders */
+  --adm-bg: #f3f5f9;
+  --adm-surface: #ffffff;
+  --adm-surface-muted: #f7f8fb;
+  --adm-border: #dfe5ee;
+  --adm-border-strong: #c5cedc;
+  --adm-border-gold: rgba(205, 170, 128, 0.55);
+
+  /* Text */
+  --adm-text-primary: #162948;
+  --adm-text-secondary: #3b4f6b;
+  --adm-text-muted: #64748b;
+  --adm-text-on-dark: #f8fafc;
+  --adm-text-on-dark-muted: rgba(248, 250, 252, 0.76);
+
+  /* Semantic Status Colors */
+  --adm-success: #15803d;
+  --adm-success-bg: #ecfdf3;
+  --adm-success-border: #bbf7d0;
+
+  --adm-warning: #9c6216;
+  --adm-warning-bg: #fbf4ea;
+  --adm-warning-border: #e7cca5;
+
+  --adm-danger: #b91c1c;
+  --adm-danger-bg: #fef2f2;
+  --adm-danger-border: #fecaca;
+
+  --adm-info: #223d66;
+  --adm-info-bg: #edf2f8;
+  --adm-info-border: #c3d0e3;
+
+  /* Layout Dimensions */
+  --adm-sidebar-width: 260px;
+  --adm-sidebar-collapsed: 74px;
+  --adm-topbar-height: 64px;
+
+  /* Radii & Shadows */
+  --adm-radius-sm: 6px;
+  --adm-radius-md: 10px;
+  --adm-radius-lg: 12px;
+  --adm-shadow-xs: 0 1px 2px rgba(22, 41, 72, 0.06);
+  --adm-shadow-sm: 0 2px 8px rgba(22, 41, 72, 0.09);
+  --adm-shadow-md: 0 8px 22px rgba(22, 41, 72, 0.14);
+
+  /* Default system font stack for initial development */
+  --adm-font: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+
+  /* Bootstrap alignment overrides */
+  --bs-primary: #162948;
+  --bs-secondary: #223d66;
+  --bs-body-font-family: var(--adm-font);
+  --bs-body-color: var(--adm-text-primary);
+  --bs-body-bg: var(--adm-bg);
+  --bs-border-color: var(--adm-border);
+  --bs-link-color: #162948;
+  --bs-link-hover-color: #9c7a50;
+}
+
+/* Google Material Symbols alignment helper */
+.material-symbols-rounded {
+  font-family: 'Material Symbols Rounded';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* Consistent SaaS Card Surface */
+.adm-panel {
+  background-color: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius-lg);
+  box-shadow: var(--adm-shadow-xs);
+}
+
+.adm-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--adm-border);
+}
+
+.adm-panel-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--adm-navy-dark);
+  margin: 0;
+}
+
+.adm-panel-subtitle {
+  font-size: 0.82rem;
+  color: var(--adm-text-muted);
+  margin: 0.15rem 0 0;
+}
+
+.adm-panel-body {
+  padding: 1.25rem;
+}
+
+/* Clean SaaS Table Styling */
+.adm-table {
+  margin-bottom: 0;
+  font-size: 0.875rem;
+  vertical-align: middle;
+}
+
+.adm-table thead th {
+  background-color: var(--adm-navy-tint);
+  color: var(--adm-navy);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--adm-border);
+  padding: 0.75rem 1rem;
+  white-space: nowrap;
+}
+
+.adm-table tbody td {
+  padding: 0.85rem 1rem;
+  color: var(--adm-text-primary);
+  border-bottom: 1px solid var(--adm-border);
+}
+
+.adm-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.adm-table tbody tr:hover {
+  background-color: var(--adm-navy-tint);
+}
+
+/* Brand Action Buttons */
+.adm-btn-primary {
+  background-color: var(--adm-navy-dark);
+  border-color: var(--adm-navy-dark);
+  color: #ffffff;
+  font-weight: 500;
+  font-size: 0.875rem;
+  border-radius: var(--adm-radius-sm);
+  padding: 0.45rem 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.adm-btn-primary:hover,
+.adm-btn-primary:focus-visible {
+  background-color: var(--adm-navy);
+  border-color: var(--adm-navy);
+  color: #ffffff;
+}
+
+.adm-btn-gold {
+  background-color: var(--adm-gold);
+  border-color: var(--adm-gold);
+  color: var(--adm-navy-dark);
+  font-weight: 600;
+  font-size: 0.875rem;
+  border-radius: var(--adm-radius-sm);
+  padding: 0.45rem 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.adm-btn-gold:hover,
+.adm-btn-gold:focus-visible {
+  background-color: var(--adm-gold-hover);
+  border-color: var(--adm-gold-hover);
+  color: var(--adm-navy-dark);
+}
+
+.adm-btn-outline {
+  background-color: var(--adm-surface);
+  border: 1px solid var(--adm-border-strong);
+  color: var(--adm-navy-dark);
+  font-weight: 500;
+  font-size: 0.875rem;
+  border-radius: var(--adm-radius-sm);
+  padding: 0.45rem 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.adm-btn-outline:hover,
+.adm-btn-outline:focus-visible {
+  background-color: var(--adm-gold-soft);
+  border-color: var(--adm-gold);
+  color: var(--adm-navy-dark);
+}
+
+.adm-icon-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--adm-radius-sm);
+  border: 1px solid var(--adm-border);
+  background-color: var(--adm-surface);
+  color: var(--adm-text-secondary);
+}
+
+.adm-icon-btn:hover {
+  background-color: var(--adm-gold-soft);
+  color: var(--adm-navy-dark);
+  border-color: var(--adm-gold);
+}
+
+/* Filter Toolbar */
+.adm-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.adm-search-input-wrap {
+  position: relative;
+  flex: 1 1 240px;
+  max-width: 360px;
+}
+
+.adm-search-input-wrap .bi-search {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--adm-text-muted);
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+.adm-search-input-wrap .form-control {
+  padding-left: 2.2rem;
+  font-size: 0.875rem;
+  border-color: var(--adm-border-strong);
+  border-radius: var(--adm-radius-sm);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--adm-gold);
+  box-shadow: 0 0 0 0.18rem rgba(205, 170, 128, 0.28);
+}
+
+.form-check-input:checked {
+  background-color: var(--adm-navy-dark);
+  border-color: var(--adm-navy-dark);
+}
+
+/* Avatar Circle Helper */
+.adm-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--adm-navy-soft);
+  color: var(--adm-navy-dark);
+  font-weight: 600;
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--adm-border);
+}
+
+.adm-avatar-gold {
+  background-color: var(--adm-gold-soft);
+  color: var(--adm-navy-dark);
+  border-color: var(--adm-gold);
+}
+
+/* Clean Print Support for Report Export */
+@media print {
+  .adm-sidebar,
+  .adm-topbar,
+  .adm-no-print {
+    display: none !important;
+  }
+
+  .adm-main-area {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+
+  .adm-panel {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}

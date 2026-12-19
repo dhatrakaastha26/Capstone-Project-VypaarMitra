@@ -1,0 +1,80 @@
+/* DashboardOverview page styles */
+.adm-activity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.adm-activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--adm-border);
+}
+
+.adm-activity-item:first-child {
+  padding-top: 0;
+}
+
+.adm-activity-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.adm-activity-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.adm-activity-icon--success {
+  background-color: var(--adm-success-bg);
+  color: var(--adm-success);
+}
+
+.adm-activity-icon--warning {
+  background-color: var(--adm-warning-bg);
+  color: var(--adm-warning);
+}
+
+.adm-activity-icon--danger {
+  background-color: var(--adm-danger-bg);
+  color: var(--adm-danger);
+}
+
+.adm-activity-icon--info {
+  background-color: var(--adm-info-bg);
+  color: var(--adm-info);
+}
+
+.adm-activity-icon--navy {
+  background-color: var(--adm-navy-soft);
+  color: var(--adm-navy-dark);
+}
+
+.adm-activity-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--adm-navy-dark);
+  margin: 0;
+}
+
+.adm-activity-detail {
+  font-size: 0.8rem;
+  color: var(--adm-text-secondary);
+  margin: 0.12rem 0 0;
+}
+
+.adm-activity-time {
+  font-size: 0.72rem;
+  color: var(--adm-text-muted);
+  white-space: nowrap;
+}

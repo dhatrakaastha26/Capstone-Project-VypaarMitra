@@ -1,0 +1,52 @@
+/* AdminSettings page styles */
+.adm-settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.adm-settings-tab {
+  border: none;
+  background: transparent;
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--adm-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+}
+
+.adm-settings-tab:hover {
+  background-color: var(--adm-surface-muted);
+  color: var(--adm-navy-dark);
+}
+
+.adm-settings-tab--active {
+  background-color: var(--adm-navy-soft);
+  color: var(--adm-navy-dark);
+  font-weight: 600;
+}
+
+.adm-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--adm-border);
+}
+
+.adm-setting-row:last-child {
+  border-bottom: none;
+}
+
+@media (max-width: 991.98px) {
+  .adm-settings-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}

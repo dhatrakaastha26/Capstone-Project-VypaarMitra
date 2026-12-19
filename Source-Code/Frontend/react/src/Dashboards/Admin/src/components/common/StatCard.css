@@ -1,0 +1,105 @@
+/* StatCard component styles */
+.adm-stat-card {
+  background-color: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius-lg);
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--adm-shadow-xs);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.adm-stat-card:hover {
+  border-color: var(--adm-border-strong);
+  box-shadow: var(--adm-shadow-sm);
+}
+
+.adm-stat-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.adm-stat-card__label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--adm-text-secondary);
+  margin: 0;
+}
+
+.adm-stat-card__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.adm-stat-card__icon--navy {
+  background-color: var(--adm-navy-soft);
+  color: var(--adm-navy-dark);
+}
+
+.adm-stat-card__icon--gold {
+  background-color: var(--adm-gold-soft);
+  color: var(--adm-bronze);
+}
+
+.adm-stat-card__icon--success {
+  background-color: var(--adm-success-bg);
+  color: var(--adm-success);
+}
+
+.adm-stat-card__icon--warning {
+  background-color: var(--adm-warning-bg);
+  color: var(--adm-warning);
+}
+
+.adm-stat-card__icon--danger {
+  background-color: var(--adm-danger-bg);
+  color: var(--adm-danger);
+}
+
+.adm-stat-card__icon--info {
+  background-color: var(--adm-info-bg);
+  color: var(--adm-info);
+}
+
+.adm-stat-card__value {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--adm-navy-dark);
+  line-height: 1.2;
+  margin: 0.65rem 0 0.3rem;
+}
+
+.adm-stat-card__meta {
+  font-size: 0.78rem;
+  color: var(--adm-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.adm-stat-card__trend--up {
+  color: var(--adm-success);
+  font-weight: 600;
+}
+
+.adm-stat-card__trend--warn {
+  color: var(--adm-warning);
+  font-weight: 600;
+}
+
+.adm-stat-card__trend--down {
+  color: var(--adm-danger);
+  font-weight: 600;
+}

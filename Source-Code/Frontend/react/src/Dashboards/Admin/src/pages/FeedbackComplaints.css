@@ -1,0 +1,10 @@
+/* FeedbackComplaints page styles */
+.adm-fbk-message-box {
+  background-color: var(--adm-surface-muted);
+  border: 1px solid var(--adm-border);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  font-size: 0.88rem;
+  color: var(--adm-text-primary);
+  line-height: 1.55;
+}

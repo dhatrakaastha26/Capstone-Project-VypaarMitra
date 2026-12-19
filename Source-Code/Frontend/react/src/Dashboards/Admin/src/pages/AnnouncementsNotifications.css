@@ -1,0 +1,32 @@
+/* AnnouncementsNotifications page styles */
+.adm-ann-item {
+  padding: 1.1rem 1.25rem;
+  border-bottom: 1px solid var(--adm-border);
+}
+
+.adm-ann-item:last-child {
+  border-bottom: none;
+}
+
+.adm-ann-title {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--adm-navy-dark);
+  margin: 0;
+}
+
+.adm-ann-message {
+  font-size: 0.85rem;
+  color: var(--adm-text-secondary);
+  margin: 0.45rem 0 0.7rem;
+  line-height: 1.5;
+}
+
+.adm-ann-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.78rem;
+  color: var(--adm-text-muted);
+}

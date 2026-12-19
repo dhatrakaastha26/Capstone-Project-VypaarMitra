@@ -1,0 +1,29 @@
+/* ConfirmModal component styles */
+.adm-confirm-modal .modal-content {
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius-lg);
+  box-shadow: var(--adm-shadow-md);
+}
+
+.adm-confirm-modal .modal-header {
+  border-bottom: 1px solid var(--adm-border);
+  padding: 1rem 1.25rem;
+}
+
+.adm-confirm-modal .modal-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--adm-navy-dark);
+}
+
+.adm-confirm-modal .modal-body {
+  padding: 1.25rem;
+  font-size: 0.9rem;
+  color: var(--adm-text-secondary);
+}
+
+.adm-confirm-modal .modal-footer {
+  border-top: 1px solid var(--adm-border);
+  padding: 0.85rem 1.25rem;
+  gap: 0.5rem;
+}

@@ -1,0 +1,9 @@
+/* UserGrowthChart styles */
+.adm-chart-box {
+  width: 100%;
+  height: 270px;
+}
+
+.adm-chart-box--compact {
+  height: 240px;
+}

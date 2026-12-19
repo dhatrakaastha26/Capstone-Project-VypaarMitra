@@ -1,0 +1,53 @@
+/* BusinessVerification page styles */
+.adm-verif-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.adm-verif-tab {
+  border: 1px solid var(--adm-border);
+  background-color: var(--adm-surface);
+  color: var(--adm-text-secondary);
+  font-size: 0.84rem;
+  font-weight: 500;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--adm-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+.adm-verif-tab:hover {
+  background-color: var(--adm-surface-muted);
+}
+
+.adm-verif-tab--active {
+  background-color: var(--adm-navy-dark);
+  border-color: var(--adm-navy-dark);
+  color: #ffffff;
+}
+
+.adm-verif-tab__count {
+  font-size: 0.72rem;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  background-color: rgba(15, 23, 42, 0.08);
+}
+
+.adm-verif-tab--active .adm-verif-tab__count {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.adm-doc-check {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius-sm);
+  background-color: var(--adm-surface-muted);
+  font-size: 0.84rem;
+}

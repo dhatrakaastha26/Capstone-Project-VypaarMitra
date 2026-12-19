@@ -1,0 +1,5 @@
+/* Root-level App styling container */
+.adm-app-root {
+  min-height: 100vh;
+  background-color: var(--adm-bg);
+}

@@ -1,0 +1,51 @@
+/* StatusBadge component styles */
+.adm-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.adm-status-badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+.adm-status-badge--success {
+  background-color: var(--adm-success-bg);
+  color: var(--adm-success);
+  border-color: var(--adm-success-border);
+}
+
+.adm-status-badge--warning {
+  background-color: var(--adm-warning-bg);
+  color: var(--adm-warning);
+  border-color: var(--adm-warning-border);
+}
+
+.adm-status-badge--danger {
+  background-color: var(--adm-danger-bg);
+  color: var(--adm-danger);
+  border-color: var(--adm-danger-border);
+}
+
+.adm-status-badge--info {
+  background-color: var(--adm-info-bg);
+  color: var(--adm-info);
+  border-color: var(--adm-info-border);
+}
+
+.adm-status-badge--neutral {
+  background-color: #f1f5f9;
+  color: #475569;
+  border-color: #cbd5e1;
+}

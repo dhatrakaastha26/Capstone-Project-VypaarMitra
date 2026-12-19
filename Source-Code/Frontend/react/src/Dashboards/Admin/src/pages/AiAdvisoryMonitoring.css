@@ -1,0 +1,15 @@
+/* AiAdvisoryMonitoring page styles */
+.adm-ai-quote {
+  background-color: var(--adm-surface-muted);
+  border: 1px solid var(--adm-border);
+  border-left: 3px solid var(--adm-navy);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+  font-size: 0.85rem;
+  color: var(--adm-text-primary);
+}
+
+.adm-ai-quote--danger {
+  border-left-color: var(--adm-danger);
+  background-color: #fef8f8;
+}

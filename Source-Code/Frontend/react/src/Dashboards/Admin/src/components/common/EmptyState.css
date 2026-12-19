@@ -1,0 +1,33 @@
+/* EmptyState component styles */
+.adm-empty-state {
+  text-align: center;
+  padding: 2.75rem 1.5rem;
+  color: var(--adm-text-muted);
+}
+
+.adm-empty-state__icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background-color: var(--adm-surface-muted);
+  border: 1px solid var(--adm-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  color: var(--adm-text-secondary);
+  margin-bottom: 0.75rem;
+}
+
+.adm-empty-state__title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--adm-navy-dark);
+  margin: 0 0 0.25rem;
+}
+
+.adm-empty-state__text {
+  font-size: 0.85rem;
+  margin: 0 auto;
+  max-width: 360px;
+}

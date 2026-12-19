@@ -1,0 +1,40 @@
+/* BusinessCategories page styles */
+.adm-category-card {
+  background-color: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius-lg);
+  padding: 1.15rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--adm-shadow-xs);
+}
+
+.adm-category-card:hover {
+  border-color: var(--adm-border-strong);
+}
+
+.adm-category-card__title {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--adm-navy-dark);
+  margin: 0;
+}
+
+.adm-category-card__desc {
+  font-size: 0.84rem;
+  color: var(--adm-text-secondary);
+  margin: 0.5rem 0 1rem;
+  line-height: 1.5;
+}
+
+.adm-category-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--adm-border);
+  font-size: 0.8rem;
+  color: var(--adm-text-muted);
+}
