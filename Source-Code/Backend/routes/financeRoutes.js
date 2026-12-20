@@ -1,0 +1,28 @@
+import express from "express";
+import {
+    addFinanceRecord,
+    addDailySummary,
+    getFinanceRecords,
+    getFinanceSummary,
+    getMonthlyReport
+} from "../controllers/financeController.js";
+
+import { protect } from "../middleware/authMiddleware.js";
+
+const router = express.Router();
+
+// Add individual income or expense
+router.post("/add", protect, addFinanceRecord);
+
+// Add daily income and expense summary
+router.post("/daily-summary", protect, addDailySummary);
+
+// View financial records
+router.get("/records", protect, getFinanceRecords);
+
+// Get total income, expenses and profit/loss
+router.get("/summary", protect, getFinanceSummary);
+
+// Get monthly financial report
+router.get("/monthly-report", protect, getMonthlyReport);
+export default router;
