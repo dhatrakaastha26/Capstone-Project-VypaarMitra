@@ -1,0 +1,132 @@
+/* GovernmentSchemes page styles */
+.usr-scheme-card {
+  background-color: var(--usr-surface);
+  border: 1px solid var(--usr-border);
+  border-radius: var(--usr-radius-lg);
+  padding: 1.25rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--usr-shadow-xs);
+}
+
+.usr-scheme-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.usr-scheme-card__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background-color: var(--usr-navy-soft);
+  color: var(--usr-navy-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+}
+
+.usr-bookmark-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--usr-border);
+  background-color: var(--usr-surface);
+  color: var(--usr-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.usr-bookmark-btn--saved {
+  background-color: var(--usr-gold-soft);
+  border-color: var(--usr-gold);
+  color: var(--usr-gold-deep);
+}
+
+.usr-scheme-card__title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--usr-navy-dark);
+  margin: 0 0 0.2rem;
+}
+
+.usr-scheme-card__ministry {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--usr-gold-deep);
+  margin: 0 0 0.65rem;
+}
+
+.usr-scheme-card__desc {
+  font-size: 0.86rem;
+  color: var(--usr-text-secondary);
+  margin: 0 0 0.95rem;
+  flex: 1 1 auto;
+}
+
+.usr-scheme-card__highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  background-color: var(--usr-surface-muted);
+  border: 1px solid var(--usr-border);
+  border-radius: var(--usr-radius-md);
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.usr-scheme-meta-label {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--usr-text-muted);
+  font-weight: 600;
+}
+
+.usr-scheme-meta-val {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--usr-navy-dark);
+  margin-top: 0.15rem;
+}
+
+.usr-scheme-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.usr-scheme-modal-box {
+  background-color: var(--usr-surface-muted);
+  border: 1px solid var(--usr-border);
+  border-radius: var(--usr-radius-md);
+  padding: 0.95rem;
+  height: 100%;
+}
+
+.usr-scheme-modal-heading {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--usr-navy-dark);
+  margin: 0 0 0.5rem;
+}
+
+.usr-scheme-modal-box ul {
+  margin: 0;
+  padding-left: 1.15rem;
+  font-size: 0.84rem;
+  color: var(--usr-text-secondary);
+}
+
+@media (max-width: 575.98px) {
+  .usr-scheme-card__highlights {
+    grid-template-columns: 1fr;
+  }
+}

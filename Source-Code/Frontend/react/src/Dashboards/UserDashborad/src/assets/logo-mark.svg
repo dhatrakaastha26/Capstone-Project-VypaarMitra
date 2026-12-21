@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Vyapaar Mitra Logo Mark">
+  <circle cx="32" cy="32" r="30" fill="#162948" stroke="#cdaa80" stroke-width="2.5" />
+  <circle cx="32" cy="32" r="24" fill="#223d66" />
+  <rect x="17" y="34" width="6" height="12" rx="2" fill="#cdaa80" />
+  <rect x="27" y="27" width="6" height="19" rx="2" fill="#ffffff" />
+  <rect x="37" y="19" width="6" height="27" rx="2" fill="#cdaa80" />
+  <path d="M16 25L28 16L36 21L47 13" stroke="#9c7a50" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M42 12.5H47.5V18" stroke="#cdaa80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

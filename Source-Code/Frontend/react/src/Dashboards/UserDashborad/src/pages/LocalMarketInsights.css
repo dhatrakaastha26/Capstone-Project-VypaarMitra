@@ -1,0 +1,65 @@
+/* LocalMarketInsights page styles */
+.usr-location-chip {
+  background-color: var(--usr-surface);
+  border: 1px solid var(--usr-border);
+  border-radius: 999px;
+  padding: 0.42rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--usr-navy-dark);
+}
+
+.usr-trend-growth {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--usr-success);
+}
+
+.usr-trend-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background-color: var(--usr-navy-soft);
+  overflow: hidden;
+}
+
+.usr-trend-bar__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--usr-navy-dark) 0%, var(--usr-gold) 100%);
+}
+
+.usr-opp-card {
+  background-color: var(--usr-surface);
+  border: 1px solid var(--usr-border);
+  border-radius: var(--usr-radius-lg);
+  padding: 1.2rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--usr-shadow-xs);
+}
+
+.usr-opp-card__title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--usr-navy-dark);
+  margin: 0 0 0.45rem;
+}
+
+.usr-opp-card__insight {
+  font-size: 0.86rem;
+  color: var(--usr-text-secondary);
+  margin: 0 0 0.9rem;
+  flex: 1 1 auto;
+}
+
+.usr-opp-card__hint {
+  background-color: var(--usr-gold-soft);
+  border: 1px solid var(--usr-border-gold);
+  color: var(--usr-navy-dark);
+  border-radius: var(--usr-radius-sm);
+  padding: 0.6rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}

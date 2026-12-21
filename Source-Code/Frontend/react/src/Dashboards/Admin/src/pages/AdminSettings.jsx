@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Alert, Button, Col, Form, Row } from 'react-bootstrap';
+import { useLocation } from 'react-router-dom';
 import PageHeader from '../components/common/PageHeader';
 import { useAdminData } from '../context/AdminDataContext';
 import './AdminSettings.css';
@@ -11,7 +12,14 @@ function AdminSettings() {
   const { adminProfile, adminSettings, updateAdminProfile, updateAdminSettings, showToast } =
     useAdminData();
 
-  const [activeTab, setActiveTab] = useState('profile');
+  const location = useLocation();
+  const [activeTab, setActiveTab] = useState(location.state?.tab || 'profile');
+
+  useEffect(() => {
+    if (location.state?.tab) {
+      setActiveTab(location.state.tab);
+    }
+  }, [location.state?.tab]);
 
   // Profile state
   const [profileForm, setProfileForm] = useState({

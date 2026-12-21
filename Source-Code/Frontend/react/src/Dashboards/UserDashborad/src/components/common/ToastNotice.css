@@ -1,0 +1,44 @@
+/* ToastNotice component styles */
+.usr-toast-container {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  z-index: 1090;
+  max-width: calc(100vw - 2rem);
+}
+
+.usr-toast {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  background-color: var(--usr-surface);
+  color: var(--usr-navy-dark);
+  border: 1px solid var(--usr-border);
+  border-left: 4px solid var(--usr-success);
+  border-radius: var(--usr-radius-md);
+  padding: 0.8rem 1rem;
+  box-shadow: var(--usr-shadow-md);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.usr-toast--warning {
+  border-left-color: var(--usr-warning);
+}
+
+.usr-toast--danger {
+  border-left-color: var(--usr-danger);
+}
+
+.usr-toast--info {
+  border-left-color: var(--usr-navy);
+}
+
+.usr-toast__close {
+  border: none;
+  background: transparent;
+  color: var(--usr-text-muted);
+  padding: 0.15rem;
+  margin-left: 0.35rem;
+  cursor: pointer;
+}

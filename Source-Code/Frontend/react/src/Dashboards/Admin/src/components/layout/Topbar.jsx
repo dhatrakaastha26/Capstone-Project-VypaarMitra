@@ -20,7 +20,7 @@ const QUICK_PAGES = [
 /**
  * Sticky top navigation bar with sidebar toggle, quick search, notifications, and admin profile menu.
  */
-function Topbar({ collapsed, onToggleDesktop, onToggleMobile, onRequestLogout }) {
+function Topbar({ collapsed, onToggleDesktop, onToggleMobile }) {
   const navigate = useNavigate();
   const {
     adminProfile,
@@ -251,37 +251,16 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile, onRequestLogout })
           </Dropdown.Menu>
         </Dropdown>
 
-        {/* Admin Profile Dropdown */}
-        <Dropdown align="end">
-          <Dropdown.Toggle as="button" type="button" className="adm-topbar__profile-btn">
-            <span className="adm-avatar adm-avatar-gold">{initials}</span>
-            <span className="adm-topbar__profile-meta">
-              <span className="adm-topbar__profile-name">{displayName}</span>
-              <span className="adm-topbar__profile-role">{adminProfile.role}</span>
-            </span>
-            <i className="bi bi-chevron-down small text-muted d-none d-sm-inline" />
-          </Dropdown.Toggle>
-
-          <Dropdown.Menu align="end" className="shadow-sm border mt-1">
-            <Dropdown.Header className="small">
-              <div className="fw-semibold text-dark">{displayName}</div>
-              {adminProfile.email && <div className="text-muted">{adminProfile.email}</div>}
-            </Dropdown.Header>
-            <Dropdown.Item onClick={() => navigate('/settings')}>
-              <i className="bi bi-person me-2" />
-              Admin Profile
-            </Dropdown.Item>
-            <Dropdown.Item onClick={() => navigate('/settings')}>
-              <i className="bi bi-gear me-2" />
-              Account Settings
-            </Dropdown.Item>
-            <Dropdown.Divider />
-            <Dropdown.Item className="text-danger" onClick={onRequestLogout}>
-              <i className="bi bi-box-arrow-left me-2" />
-              Logout
-            </Dropdown.Item>
-          </Dropdown.Menu>
-        </Dropdown>
+        {/* Admin Avatar — Opens Account Settings */}
+        <button
+          type="button"
+          className="adm-topbar__profile-btn"
+          onClick={() => navigate('/settings', { state: { tab: 'account' } })}
+          aria-label="Account Settings"
+          title="Account Settings"
+        >
+          <span className="adm-avatar adm-avatar-gold">{initials}</span>
+        </button>
       </div>
     </header>
   );

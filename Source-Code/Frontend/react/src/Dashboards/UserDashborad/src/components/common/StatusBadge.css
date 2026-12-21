@@ -1,0 +1,74 @@
+/* StatusBadge component styles */
+.usr-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+
+.usr-status-badge--lg {
+  padding: 0.42rem 0.9rem;
+  font-size: 0.9rem;
+}
+
+.usr-status-badge__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+.usr-status-badge--success {
+  background-color: var(--usr-success-bg);
+  color: var(--usr-success);
+  border-color: var(--usr-success-border);
+}
+
+.usr-status-badge--expense {
+  background-color: var(--usr-expense-bg);
+  color: var(--usr-expense);
+  border-color: var(--usr-expense-border);
+}
+
+.usr-status-badge--warning {
+  background-color: var(--usr-warning-bg);
+  color: var(--usr-warning);
+  border-color: var(--usr-warning-border);
+}
+
+.usr-status-badge--danger {
+  background-color: var(--usr-danger-bg);
+  color: var(--usr-danger);
+  border-color: var(--usr-danger-border);
+}
+
+.usr-status-badge--info {
+  background-color: var(--usr-info-bg);
+  color: var(--usr-info);
+  border-color: var(--usr-info-border);
+}
+
+.usr-status-badge--navy {
+  background-color: var(--usr-navy-soft);
+  color: var(--usr-navy-dark);
+  border-color: var(--usr-border-strong);
+}
+
+.usr-status-badge--gold {
+  background-color: var(--usr-gold-soft);
+  color: var(--usr-gold-deep);
+  border-color: var(--usr-border-gold);
+}
+
+.usr-status-badge--neutral {
+  background-color: #f1f5f9;
+  color: #475569;
+  border-color: #cbd5e1;
+}
