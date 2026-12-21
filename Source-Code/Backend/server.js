@@ -8,6 +8,8 @@ import userRoutes from "./routes/userRoutes.js";
 import businessRoutes from "./routes/businessRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import financeRoutes from "./routes/financeRoutes.js";
+import aiRoutes from "./routes/aiRoutes.js";
+import schemeRoutes from "./routes/schemeRoutes.js";
 dotenv.config();
 
 const app = express();
@@ -31,6 +33,10 @@ app.use("/api/business", businessRoutes);
 app.use("/api/admin", adminRoutes);
 // Finance routes
 app.use("/api/finance", financeRoutes);
+// AI routes
+app.use("/api/ai", aiRoutes);
+// Scheme routes
+app.use("/api/schemes", schemeRoutes);
 // Start server
 const startServer = async () => {
     try {
