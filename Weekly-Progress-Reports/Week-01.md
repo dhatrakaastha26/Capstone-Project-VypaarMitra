@@ -44,7 +44,7 @@ GitHub Commit / Pull Request Link(s):  _________________________________________
      -API creation and testing
 
 9. Overall Project Status
-☐ Not Started       In Progress      ☐ Completed
+☐ Not Started      ☑ In Progress      ☐ Completed
 
 10. Project Guide Remarks
 _________________________________________________________________________________________________________
