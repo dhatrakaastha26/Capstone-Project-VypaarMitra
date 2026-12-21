@@ -1,0 +1,295 @@
+/* DashboardHome page styles */
+.usr-welcome-card {
+  background-color: var(--usr-surface);
+  border: 1px solid var(--usr-border);
+  border-radius: var(--usr-radius-lg);
+  padding: 1.25rem 1.35rem;
+  box-shadow: var(--usr-shadow-xs);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.usr-welcome-card__profile {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.usr-welcome-card__avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background-color: var(--usr-navy-dark);
+  color: var(--usr-gold);
+  border: 2px solid var(--usr-gold);
+  font-family: var(--usr-font-heading);
+  font-weight: 700;
+  font-size: 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.usr-welcome-card__title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--usr-navy-dark);
+  margin: 0 0 0.2rem;
+}
+
+.usr-welcome-card__subtitle {
+  font-size: 0.875rem;
+  color: var(--usr-text-secondary);
+  margin: 0 0 0.45rem;
+}
+
+.usr-welcome-card__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.usr-welcome-card__chip {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--usr-gold-soft);
+  color: var(--usr-navy-dark);
+  border: 1px solid var(--usr-border-gold);
+  border-radius: 999px;
+  padding: 0.22rem 0.7rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.usr-welcome-card__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+/* Performance Chart Range Toggle */
+.usr-range-group {
+  display: inline-flex;
+  background-color: var(--usr-surface-muted);
+  border: 1px solid var(--usr-border);
+  border-radius: var(--usr-radius-sm);
+  padding: 2px;
+}
+
+.usr-range-btn {
+  border: none;
+  background: transparent;
+  color: var(--usr-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.3rem 0.7rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.usr-range-btn--active {
+  background-color: var(--usr-navy-dark);
+  color: #ffffff;
+}
+
+/* AI Business Advisor Spotlight */
+.usr-ai-spotlight {
+  background: linear-gradient(135deg, var(--usr-navy-dark) 0%, var(--usr-navy) 100%);
+  border: 1px solid var(--usr-border-gold);
+  border-radius: var(--usr-radius-lg);
+  padding: 1.4rem;
+  color: var(--usr-text-on-dark);
+  box-shadow: var(--usr-shadow-sm);
+}
+
+.usr-ai-spotlight__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.usr-ai-spotlight__intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.95rem;
+  max-width: 720px;
+}
+
+.usr-ai-spotlight__icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  background-color: rgba(205, 170, 128, 0.18);
+  border: 1.5px solid rgba(205, 170, 128, 0.55);
+  color: var(--usr-gold);
+  font-size: 1.45rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.usr-ai-spotlight__eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--usr-gold);
+  margin-bottom: 0.2rem;
+}
+
+.usr-ai-spotlight__title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 0.3rem;
+}
+
+.usr-ai-spotlight__desc {
+  font-size: 0.875rem;
+  color: var(--usr-text-on-dark-muted);
+  margin: 0;
+}
+
+.usr-ai-spotlight__cta {
+  padding: 0.6rem 1.25rem;
+  flex-shrink: 0;
+}
+
+.usr-ai-spotlight__prompts {
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.usr-ai-spotlight__prompts-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--usr-gold-light);
+  margin: 0 0 0.6rem;
+}
+
+.usr-ai-spotlight__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.usr-ai-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(205, 170, 128, 0.35);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 0.42rem 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.usr-ai-chip:hover {
+  background-color: var(--usr-gold);
+  border-color: var(--usr-gold);
+  color: var(--usr-navy-dark);
+}
+
+/* Recommended for You Cards */
+.usr-home-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.usr-rec-card {
+  background-color: var(--usr-surface);
+  border: 1px solid var(--usr-border);
+  border-radius: var(--usr-radius-lg);
+  padding: 1.15rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--usr-shadow-xs);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.usr-rec-card:hover {
+  border-color: var(--usr-border-gold);
+  box-shadow: var(--usr-shadow-sm);
+}
+
+.usr-rec-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.7rem;
+}
+
+.usr-rec-card__gain {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--usr-success);
+  background-color: var(--usr-success-bg);
+  border: 1px solid var(--usr-success-border);
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  white-space: nowrap;
+}
+
+.usr-rec-card__title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--usr-navy-dark);
+  margin: 0 0 0.45rem;
+  line-height: 1.35;
+}
+
+.usr-rec-card__summary {
+  font-size: 0.84rem;
+  color: var(--usr-text-secondary);
+  margin: 0 0 0.95rem;
+  flex: 1 1 auto;
+}
+
+.usr-rec-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--usr-border);
+}
+
+.usr-rec-card__cat {
+  font-size: 0.76rem;
+  color: var(--usr-text-muted);
+  font-weight: 500;
+}
+
+.usr-rec-card__link {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--usr-navy-dark);
+}
+
+.usr-rec-card__link:hover {
+  color: var(--usr-gold-deep);
+}

@@ -1,6 +1,6 @@
 import { Accordion, Col, Container, Row } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import aboutMissionImg from '../assets/images/about-mission-v2.jpg';
+import AboutAiIllustration from '../components/AboutAiIllustration';
 import PageHeader from '../components/PageHeader';
 import { useLanguage } from '../hooks/usePortalContext';
 import './About.css';
@@ -27,13 +27,12 @@ function About() {
 
       {/* ================= MISSION & VISUAL ================= */}
       <section className="vm-section vm-about__mission">
-        <Container className="vm-about__mission-container">
-          <Row className="align-items-center gy-4 gy-lg-0 gx-lg-5">
-            <Col lg={5} xl={4} className="vm-about__mission-content">
+        <Container>
+          <Row className="align-items-center gy-4 gx-lg-5">
+            <Col lg={7} className="vm-about__mission-content">
               <span className="vm-eyebrow">{t.about.missionEyebrow}</span>
               <h2 className="vm-section-title">{t.about.missionTitle}</h2>
-              <p className="vm-about__lead">{t.about.missionLead}</p>
-              <p className="vm-about__body">{t.about.missionBody}</p>
+              <p className="vm-about__body mb-0">{t.about.missionBody}</p>
               <div className="d-flex flex-wrap gap-3 mt-4">
                 <Link to="/schemes" className="btn-vm-primary">
                   <span>{t.about.exploreBtn}</span>
@@ -45,13 +44,9 @@ function About() {
               </div>
             </Col>
 
-            <Col lg={7} xl={8}>
+            <Col lg={5}>
               <div className="vm-about__img-wrap">
-                <img
-                  src={aboutMissionImg}
-                  alt={t.about.imgAlt}
-                  className="vm-about__img"
-                />
+                <AboutAiIllustration />
               </div>
             </Col>
           </Row>

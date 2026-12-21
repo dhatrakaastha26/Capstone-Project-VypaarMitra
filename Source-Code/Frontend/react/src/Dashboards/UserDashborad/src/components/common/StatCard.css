@@ -1,0 +1,114 @@
+/* StatCard component styles */
+.usr-stat-card {
+  background-color: var(--usr-surface);
+  border: 1px solid var(--usr-border);
+  border-radius: var(--usr-radius-lg);
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--usr-shadow-xs);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.usr-stat-card:hover {
+  border-color: var(--usr-border-strong);
+  box-shadow: var(--usr-shadow-sm);
+}
+
+.usr-stat-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.usr-stat-card__label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--usr-text-secondary);
+  margin: 0;
+}
+
+.usr-stat-card__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+}
+
+.usr-stat-card__icon--navy {
+  background-color: var(--usr-navy-soft);
+  color: var(--usr-navy-dark);
+  border-color: var(--usr-border);
+}
+
+.usr-stat-card__icon--gold {
+  background-color: var(--usr-gold-soft);
+  color: var(--usr-gold-deep);
+  border-color: var(--usr-border-gold);
+}
+
+.usr-stat-card__icon--income,
+.usr-stat-card__icon--profit,
+.usr-stat-card__icon--success {
+  background-color: var(--usr-success-bg);
+  color: var(--usr-success);
+  border-color: var(--usr-success-border);
+}
+
+.usr-stat-card__icon--expense,
+.usr-stat-card__icon--danger {
+  background-color: var(--usr-expense-bg);
+  color: var(--usr-expense);
+  border-color: var(--usr-expense-border);
+}
+
+.usr-stat-card__icon--warning {
+  background-color: var(--usr-warning-bg);
+  color: var(--usr-warning);
+  border-color: var(--usr-warning-border);
+}
+
+.usr-stat-card__body {
+  margin: 0.65rem 0 0.35rem;
+}
+
+.usr-stat-card__value {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--usr-navy-dark);
+  line-height: 1.2;
+  margin: 0;
+}
+
+.usr-stat-card__value--income,
+.usr-stat-card__value--profit,
+.usr-stat-card__value--success {
+  color: var(--usr-success);
+}
+
+.usr-stat-card__value--expense,
+.usr-stat-card__value--danger {
+  color: var(--usr-expense);
+}
+
+.usr-stat-card__value--warning {
+  color: var(--usr-warning);
+}
+
+.usr-stat-card__badge-wrap {
+  padding: 0.25rem 0;
+}
+
+.usr-stat-card__meta {
+  font-size: 0.78rem;
+  color: var(--usr-text-muted);
+  margin: 0;
+}

@@ -1,0 +1,210 @@
+/* ==========================================================================
+   About Page AI Laptop Drop Illustration (Lightweight Pure CSS Animation)
+   ========================================================================== */
+
+.vm-ai-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 460 / 280;
+  border-radius: var(--vm-radius-lg);
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--vm-navy-dark) 0%, #162e52 55%, var(--vm-navy) 100%);
+  border: 1px solid rgba(205, 170, 128, 0.38);
+  box-shadow: var(--vm-shadow-md);
+}
+
+.vm-ai-stage__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Seated Person ---------- */
+.vm-ai-person {
+  opacity: 0;
+  animation: vmPersonFadeIn 0.55s ease-out forwards;
+}
+
+/* ---------- Laptop Drop + Bounce ---------- */
+.vm-ai-laptop {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  opacity: 0;
+  animation: vmLaptopDropBounce 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+}
+
+/* ---------- AI Assistant Chat Bubble ---------- */
+.vm-ai-bubble {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  max-width: 198px;
+  background-color: var(--vm-white);
+  color: var(--vm-navy-dark);
+  border: 1px solid var(--vm-border-gold);
+  border-radius: 14px;
+  padding: 0.6rem 0.8rem;
+  box-shadow: 0 10px 24px rgba(10, 20, 44, 0.28);
+  opacity: 0;
+  animation: vmBubbleSlideIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+}
+
+.vm-ai-bubble__header {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  margin-bottom: 0.22rem;
+}
+
+.vm-ai-bubble__badge {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--vm-navy-dark);
+  color: var(--vm-sand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.66rem;
+  flex-shrink: 0;
+}
+
+.vm-ai-bubble__label {
+  font-family: var(--vm-font-heading);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--vm-navy-dark);
+}
+
+.vm-ai-bubble__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--vm-sand);
+  margin-left: auto;
+  animation: vmDotPulse 2s ease-in-out infinite 1.2s;
+}
+
+.vm-ai-bubble__text {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.38;
+  font-weight: 500;
+  color: var(--vm-text-secondary);
+}
+
+.vm-ai-bubble__tail {
+  position: absolute;
+  bottom: -6px;
+  left: 34px;
+  width: 11px;
+  height: 11px;
+  background-color: var(--vm-white);
+  border-right: 1px solid var(--vm-border-gold);
+  border-bottom: 1px solid var(--vm-border-gold);
+  transform: rotate(45deg);
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes vmPersonFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vmLaptopDropBounce {
+  0% {
+    opacity: 0;
+    transform: translateY(-135px);
+  }
+  18% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  68% {
+    opacity: 1;
+    transform: translateY(-16px);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  91% {
+    opacity: 1;
+    transform: translateY(-5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vmBubbleSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(52px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes vmDotPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+
+/* ---------- Responsive Tweaks ---------- */
+@media (max-width: 575.98px) {
+  .vm-ai-bubble {
+    top: 10px;
+    right: 10px;
+    max-width: 162px;
+    padding: 0.45rem 0.62rem;
+    border-radius: 11px;
+  }
+
+  .vm-ai-bubble__label {
+    font-size: 0.66rem;
+  }
+
+  .vm-ai-bubble__text {
+    font-size: 0.7rem;
+  }
+
+  .vm-ai-bubble__tail {
+    left: 24px;
+    bottom: -5px;
+    width: 9px;
+    height: 9px;
+  }
+}
+
+/* ---------- Reduced Motion Accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .vm-ai-person,
+  .vm-ai-laptop,
+  .vm-ai-bubble,
+  .vm-ai-bubble__dot {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}

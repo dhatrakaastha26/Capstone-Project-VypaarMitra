@@ -1,0 +1,32 @@
+/* EmptyState component styles */
+.usr-empty-state {
+  padding: 2.5rem 1.25rem;
+  text-align: center;
+  color: var(--usr-text-muted);
+}
+
+.usr-empty-state__icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background-color: var(--usr-navy-soft);
+  color: var(--usr-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.usr-empty-state__title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--usr-navy-dark);
+  margin: 0 0 0.25rem;
+}
+
+.usr-empty-state__text {
+  font-size: 0.86rem;
+  max-width: 380px;
+  margin: 0 auto;
+}

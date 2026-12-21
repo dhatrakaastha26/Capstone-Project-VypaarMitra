@@ -1,0 +1,51 @@
+/* PageHeader component styles */
+.usr-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+}
+
+.usr-page-header__left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.usr-page-header__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background-color: var(--usr-navy-dark);
+  color: var(--usr-gold);
+  border: 1.5px solid var(--usr-gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+  box-shadow: var(--usr-shadow-xs);
+}
+
+.usr-page-header__title {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--usr-navy-dark);
+  margin: 0;
+  line-height: 1.25;
+}
+
+.usr-page-header__subtitle {
+  font-size: 0.875rem;
+  color: var(--usr-text-muted);
+  margin: 0.25rem 0 0;
+}
+
+.usr-page-header__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

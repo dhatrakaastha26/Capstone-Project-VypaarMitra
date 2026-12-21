@@ -41,7 +41,6 @@ function AdminLayout() {
           collapsed={sidebarCollapsed}
           onToggleDesktop={() => setSidebarCollapsed((prev) => !prev)}
           onToggleMobile={() => setMobileMenuOpen(true)}
-          onRequestLogout={() => setShowLogoutModal(true)}
         />
 
         <main className="adm-content">

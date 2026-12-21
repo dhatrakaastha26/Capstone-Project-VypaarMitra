@@ -1,0 +1,55 @@
+/* CustomerLayout shell styles */
+.usr-shell {
+  min-height: 100vh;
+  background-color: var(--usr-bg);
+}
+
+.usr-main-area {
+  margin-left: var(--usr-sidebar-width);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.2s ease;
+}
+
+.usr-main-area--collapsed {
+  margin-left: var(--usr-sidebar-collapsed);
+}
+
+.usr-content {
+  flex: 1 1 auto;
+  padding: 1.5rem;
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.usr-footer {
+  padding: 0.9rem 1.5rem;
+  border-top: 1px solid var(--usr-border);
+  background-color: var(--usr-surface);
+  font-size: 0.78rem;
+  color: var(--usr-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (max-width: 991.98px) {
+  .usr-main-area,
+  .usr-main-area--collapsed {
+    margin-left: 0;
+  }
+
+  .usr-content {
+    padding: 1.15rem 1rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .usr-content {
+    padding: 1rem 0.75rem;
+  }
+}

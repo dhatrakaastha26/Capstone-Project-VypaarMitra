@@ -1,0 +1,129 @@
+/* GrowthRecommendations page styles */
+.usr-growth-progress {
+  background-color: var(--usr-surface);
+  border: 1px solid var(--usr-border);
+  border-radius: 999px;
+  padding: 0.42rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--usr-navy-dark);
+}
+
+.usr-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.usr-filter-pill {
+  border: 1px solid var(--usr-border-strong);
+  background-color: var(--usr-surface);
+  color: var(--usr-text-secondary);
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.usr-filter-pill:hover {
+  border-color: var(--usr-gold);
+  background-color: var(--usr-gold-soft);
+}
+
+.usr-filter-pill--active {
+  background-color: var(--usr-navy-dark);
+  border-color: var(--usr-navy-dark);
+  color: #ffffff;
+}
+
+.usr-growth-card {
+  background-color: var(--usr-surface);
+  border: 1px solid var(--usr-border);
+  border-radius: var(--usr-radius-lg);
+  padding: 1.25rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--usr-shadow-xs);
+}
+
+.usr-growth-card--applied {
+  border-color: var(--usr-success-border);
+  background-color: #fbfefc;
+}
+
+.usr-growth-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.usr-growth-card__category {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--usr-text-muted);
+}
+
+.usr-growth-card__gain {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--usr-success);
+  background-color: var(--usr-success-bg);
+  border: 1px solid var(--usr-success-border);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+}
+
+.usr-growth-card__title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--usr-navy-dark);
+  margin: 0 0 0.45rem;
+}
+
+.usr-growth-card__summary {
+  font-size: 0.875rem;
+  color: var(--usr-text-secondary);
+  margin: 0 0 0.9rem;
+}
+
+.usr-growth-card__steps {
+  background-color: var(--usr-surface-muted);
+  border: 1px solid var(--usr-border);
+  border-radius: var(--usr-radius-md);
+  padding: 0.8rem 1rem;
+  margin-bottom: 1rem;
+  flex: 1 1 auto;
+}
+
+.usr-growth-card__steps-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--usr-navy);
+  margin: 0 0 0.4rem;
+}
+
+.usr-growth-card__steps ul {
+  margin: 0;
+  padding-left: 1.15rem;
+  font-size: 0.84rem;
+  color: var(--usr-text-primary);
+}
+
+.usr-growth-card__steps li + li {
+  margin-top: 0.28rem;
+}
+
+.usr-growth-card__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}

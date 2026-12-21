@@ -1,0 +1,11 @@
+/* Settings page styles */
+.usr-settings-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  background-color: var(--usr-surface-muted);
+  border: 1px solid var(--usr-border);
+  border-radius: var(--usr-radius-md);
+  padding: 1rem;
+  font-size: 0.875rem;
+}

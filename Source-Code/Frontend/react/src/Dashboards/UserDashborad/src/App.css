@@ -1,0 +1,5 @@
+/* Root-level Customer Dashboard App container */
+.usr-app-root {
+  min-height: 100vh;
+  background-color: var(--usr-bg);
+}

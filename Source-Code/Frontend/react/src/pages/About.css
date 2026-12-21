@@ -2,29 +2,99 @@
    About Page Styles
    ========================================================================== */
 
-/* ---------- Mission Hero Band (Large, Crisp Image Integration) ---------- */
+/* ---------- About Page Hero Section (Full-Width Tall Navy Hero) ---------- */
+.vm-about .vm-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: calc(100vh - 108px);
+  min-height: calc(100svh - 108px);
+  padding: 4.5rem 0;
+  text-align: center;
+  background:
+    radial-gradient(
+      circle at 18% 22%,
+      rgba(205, 170, 128, 0.14) 0%,
+      transparent 48%
+    ),
+    radial-gradient(
+      circle at 82% 78%,
+      rgba(33, 58, 86, 0.58) 0%,
+      transparent 52%
+    ),
+    linear-gradient(135deg, var(--vm-navy-dark) 0%, #16294a 52%, var(--vm-navy) 100%);
+  border-bottom: 3px solid var(--vm-sand);
+}
+
+.vm-about .vm-page-header__inner {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.vm-about .vm-page-header .vm-eyebrow {
+  margin-bottom: 1.5rem;
+}
+
+.vm-about .vm-page-header__title {
+  font-size: clamp(2.15rem, 4.4vw, 3.55rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  margin-bottom: 1.35rem;
+}
+
+.vm-about .vm-page-header__subtitle {
+  font-size: clamp(1.02rem, 1.45vw, 1.2rem);
+  line-height: 1.72;
+  max-width: 680px;
+  margin: 0 auto;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+@media (max-width: 991.98px) {
+  .vm-about .vm-page-header {
+    min-height: calc(100vh - 108px);
+    min-height: calc(100svh - 108px);
+    padding: 4rem 0;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .vm-about .vm-page-header {
+    min-height: calc(100vh - 108px);
+    min-height: calc(100svh - 108px);
+    padding: 3.5rem 0;
+  }
+
+  .vm-about .vm-page-header .vm-eyebrow {
+    margin-bottom: 1.15rem;
+  }
+
+  .vm-about .vm-page-header__title {
+    margin-bottom: 1rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .vm-about .vm-page-header {
+    min-height: calc(100vh - 108px);
+    min-height: calc(100svh - 108px);
+    padding: 3rem 0;
+  }
+}
+
+/* ---------- Mission Hero Band (Compact, Crisp Image Integration) ---------- */
 .vm-about__mission {
   background-color: var(--vm-surface);
   border-bottom: 1px solid var(--vm-border);
   overflow-x: clip;
-  padding: 4rem 0;
-}
-
-.vm-about__mission-container {
-  max-width: 1480px;
+  padding: 3.5rem 0;
 }
 
 .vm-about__mission-content {
   position: relative;
   z-index: 2;
-}
-
-.vm-about__lead {
-  font-size: 1.06rem;
-  font-weight: 500;
-  color: var(--vm-navy-dark);
-  line-height: 1.65;
-  margin-bottom: 1rem;
 }
 
 .vm-about__body {
@@ -35,33 +105,9 @@
 
 .vm-about__img-wrap {
   width: 100%;
-  max-width: 100%;
-  margin: 0 auto;
-}
-
-.vm-about__img {
-  display: block;
-  width: 100%;
-  height: auto;
-  min-height: 400px;
-  object-fit: cover;
-  object-position: center;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-  filter: none;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-
-@media (min-width: 1200px) {
-  .vm-about__mission {
-    padding: 4.5rem 0;
-  }
-
-  .vm-about__img {
-    min-height: 520px;
-  }
+  max-width: 460px;
+  margin-left: auto;
+  margin-right: 0;
 }
 
 @media (max-width: 991.98px) {
@@ -69,15 +115,19 @@
     padding: 3.25rem 0;
   }
 
-  .vm-about__img {
-    min-height: auto;
-    height: auto;
+  .vm-about__img-wrap {
+    max-width: 380px;
+    margin: 0 auto;
   }
 }
 
 @media (max-width: 575.98px) {
   .vm-about__mission {
     padding: 2.5rem 0;
+  }
+
+  .vm-about__img-wrap {
+    max-width: 100%;
   }
 }
 

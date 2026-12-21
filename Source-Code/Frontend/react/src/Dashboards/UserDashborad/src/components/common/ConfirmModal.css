@@ -1,0 +1,22 @@
+/* ConfirmModal component styles */
+.usr-confirm-modal .modal-header {
+  border-bottom-color: var(--usr-border);
+  padding: 1rem 1.25rem;
+}
+
+.usr-confirm-modal .modal-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--usr-navy-dark);
+}
+
+.usr-confirm-modal .modal-body {
+  padding: 1.15rem 1.25rem;
+  color: var(--usr-text-secondary);
+  font-size: 0.92rem;
+}
+
+.usr-confirm-modal .modal-footer {
+  border-top-color: var(--usr-border);
+  padding: 0.85rem 1.25rem;
+}

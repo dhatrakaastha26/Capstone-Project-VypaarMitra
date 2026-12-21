@@ -1,0 +1,42 @@
+/* MyProfile page styles */
+.usr-profile-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background-color: var(--usr-navy-dark);
+  color: var(--usr-gold);
+  border: 3px solid var(--usr-gold);
+  font-family: var(--usr-font-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.usr-profile-meta {
+  background-color: var(--usr-surface-muted);
+  border: 1px solid var(--usr-border);
+  border-radius: var(--usr-radius-md);
+  padding: 0.75rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.usr-profile-meta__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+}
+
+.usr-profile-meta__row span {
+  color: var(--usr-text-muted);
+}
+
+.usr-profile-meta__row strong {
+  color: var(--usr-navy-dark);
+  text-align: right;
+}

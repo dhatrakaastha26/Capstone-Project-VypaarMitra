@@ -1,0 +1,161 @@
+/* AiBusinessAdvisor page styles */
+.usr-chat-card {
+  background-color: var(--usr-surface);
+  border: 1px solid var(--usr-border);
+  border-radius: var(--usr-radius-lg);
+  box-shadow: var(--usr-shadow-xs);
+  display: flex;
+  flex-direction: column;
+  height: 580px;
+  max-height: 75vh;
+  overflow: hidden;
+}
+
+.usr-chat-card__header {
+  background-color: var(--usr-navy-dark);
+  color: #ffffff;
+  padding: 0.95rem 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 2px solid var(--usr-gold);
+}
+
+.usr-chat-card__bot-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background-color: rgba(205, 170, 128, 0.18);
+  border: 1px solid var(--usr-gold);
+  color: var(--usr-gold);
+  font-size: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.usr-chat-card__title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+.usr-chat-card__status {
+  font-size: 0.76rem;
+  color: var(--usr-text-on-dark-muted);
+  margin: 0.1rem 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.usr-chat-card__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #4ade80;
+  display: inline-block;
+}
+
+.usr-chat-card__tag {
+  background-color: rgba(205, 170, 128, 0.16);
+  color: var(--usr-gold);
+  border: 1px solid rgba(205, 170, 128, 0.45);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.usr-chat-card__messages {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 1.15rem;
+  background-color: var(--usr-surface-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.usr-chat-bubble-row {
+  display: flex;
+}
+
+.usr-chat-bubble-row--user {
+  justify-content: flex-end;
+}
+
+.usr-chat-bubble-row--ai {
+  justify-content: flex-start;
+}
+
+.usr-chat-bubble {
+  max-width: 82%;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.usr-chat-bubble--ai {
+  background-color: var(--usr-surface);
+  border: 1px solid var(--usr-border);
+  color: var(--usr-navy-dark);
+  border-top-left-radius: 4px;
+}
+
+.usr-chat-bubble--user {
+  background-color: var(--usr-navy-dark);
+  color: #ffffff;
+  border-top-right-radius: 4px;
+}
+
+.usr-chat-bubble__time {
+  font-size: 0.7rem;
+  opacity: 0.72;
+  margin-top: 0.35rem;
+  text-align: right;
+}
+
+.usr-chat-card__composer {
+  padding: 0.85rem 1rem;
+  background-color: var(--usr-surface);
+  border-top: 1px solid var(--usr-border);
+  display: flex;
+  gap: 0.6rem;
+}
+
+.usr-chat-card__send {
+  flex-shrink: 0;
+}
+
+.usr-prompt-list-btn {
+  width: 100%;
+  text-align: left;
+  background-color: var(--usr-surface-muted);
+  border: 1px solid var(--usr-border);
+  border-radius: var(--usr-radius-md);
+  padding: 0.75rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--usr-navy-dark);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.usr-prompt-list-btn:hover {
+  background-color: var(--usr-gold-soft);
+  border-color: var(--usr-gold);
+}
+
+@media (max-width: 575.98px) {
+  .usr-chat-bubble {
+    max-width: 92%;
+  }
+}
