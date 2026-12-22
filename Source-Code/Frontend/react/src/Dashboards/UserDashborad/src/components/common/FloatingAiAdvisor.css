@@ -1,8 +1,9 @@
-/* Fixed Right-Hand-Side Sticky AI Business Advisor styles */
+/* Floating Icon-Only AI Business Advisor with Pop-In / Pop-Down Menu Animations */
+
 .usr-floating-ai {
   position: fixed;
-  right: 20px;
-  bottom: 24px;
+  right: 22px;
+  bottom: 22px;
   z-index: 1055;
   display: flex;
   flex-direction: column;
@@ -10,58 +11,159 @@
   gap: 0.75rem;
 }
 
+/* Icon-only floating launcher */
 .usr-floating-ai__launcher {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  background: linear-gradient(135deg, var(--usr-navy-dark) 0%, var(--usr-navy) 100%);
-  color: #ffffff;
-  border: 2px solid var(--usr-gold);
-  border-radius: 999px;
-  padding: 0.6rem 1.15rem 0.6rem 0.7rem;
-  box-shadow: 0 10px 26px rgba(22, 41, 72, 0.28);
-  font-weight: 700;
-  font-size: 0.88rem;
-  cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
-}
-
-.usr-floating-ai__launcher:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 30px rgba(22, 41, 72, 0.35);
-}
-
-.usr-floating-ai__launcher-icon {
-  width: 34px;
-  height: 34px;
+  position: relative;
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  border: none;
   border-radius: 50%;
-  background-color: var(--usr-gold);
-  color: var(--usr-navy-dark);
+  background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.1rem;
-  flex-shrink: 0;
+  cursor: pointer;
+  animation: usrLauncherBob 3s ease-in-out infinite;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
 }
 
+.usr-floating-ai__launcher::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 2px solid rgba(205, 170, 128, 0.55);
+  animation: usrLauncherRing 2.6s ease-out infinite;
+  pointer-events: none;
+}
+
+.usr-floating-ai__launcher:hover {
+  animation-play-state: paused;
+  transform: scale(1.1) translateY(-4px);
+}
+
+.usr-floating-ai__launcher:active {
+  transform: scale(0.94);
+}
+
+.usr-floating-ai__launcher:focus-visible {
+  outline: 3px solid var(--usr-gold);
+  outline-offset: 4px;
+}
+
+.usr-floating-ai__launcher--open {
+  width: 56px;
+  height: 56px;
+  animation: none;
+}
+
+.usr-floating-ai__launcher--open::before {
+  display: none;
+}
+
+.usr-floating-ai__close-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--usr-navy-darker) 0%, var(--usr-navy) 100%);
+  border: 2px solid var(--usr-gold);
+  color: #ffffff;
+  font-size: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 24px rgba(15, 28, 51, 0.34);
+  animation: usrClosePop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes usrLauncherBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes usrLauncherRing {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.72;
+  }
+  70% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+}
+
+@keyframes usrClosePop {
+  0% {
+    transform: scale(0.5) rotate(-90deg);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+/* Quick-Chat Drawer with Pop-In / Pop-Down Animations */
 .usr-floating-ai__panel {
   width: 360px;
   max-width: calc(100vw - 24px);
   height: 450px;
-  max-height: calc(100vh - 110px);
+  max-height: calc(100vh - 115px);
   background-color: var(--usr-surface);
   border: 1.5px solid var(--usr-gold);
-  border-radius: 14px;
-  box-shadow: var(--usr-shadow-md);
+  border-radius: 16px;
+  box-shadow: 0 18px 42px rgba(15, 28, 51, 0.22);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  transform-origin: bottom right;
+}
+
+.usr-floating-ai__panel--opening {
+  animation: usrMenuPopIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.usr-floating-ai__panel--closing {
+  animation: usrMenuPopDown 0.24s cubic-bezier(0.4, 0, 0.85, 0.35) forwards;
+  pointer-events: none;
+}
+
+@keyframes usrMenuPopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.65);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes usrMenuPopDown {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(26px) scale(0.62);
+  }
 }
 
 .usr-floating-ai__header {
-  background-color: var(--usr-navy-dark);
+  background: linear-gradient(135deg, var(--usr-navy-darker) 0%, var(--usr-navy-dark) 100%);
   color: #ffffff;
-  padding: 0.8rem 1rem;
+  padding: 0.78rem 0.95rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -69,16 +171,14 @@
 }
 
 .usr-floating-ai__badge {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background-color: rgba(205, 170, 128, 0.2);
-  border: 1px solid var(--usr-gold);
-  color: var(--usr-gold);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.1rem;
+  flex-shrink: 0;
 }
 
 .usr-floating-ai__title {
@@ -90,14 +190,14 @@
 
 .usr-floating-ai__sub {
   font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .usr-floating-ai__head-btn {
   width: 30px;
   height: 30px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   background: transparent;
   color: #ffffff;
   display: inline-flex;
@@ -105,35 +205,52 @@
   justify-content: center;
   font-size: 0.82rem;
   cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
 .usr-floating-ai__head-btn:hover {
-  background-color: rgba(255, 255, 255, 0.14);
+  background-color: rgba(255, 255, 255, 0.15);
 }
 
 .usr-floating-ai__body {
   flex: 1 1 auto;
   overflow-y: auto;
-  padding: 0.85rem;
+  padding: 0.9rem;
   background-color: var(--usr-surface-muted);
 }
 
+/* Staggered pop-in for suggested menu items */
 .usr-floating-ai__prompt-btn {
   width: 100%;
   text-align: left;
   background-color: var(--usr-surface);
   border: 1px solid var(--usr-border);
-  border-radius: 8px;
-  padding: 0.55rem 0.75rem;
+  border-radius: 9px;
+  padding: 0.6rem 0.78rem;
   font-size: 0.8rem;
   font-weight: 500;
   color: var(--usr-navy-dark);
   cursor: pointer;
+  opacity: 0;
+  animation: usrPromptPopIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
 .usr-floating-ai__prompt-btn:hover {
   background-color: var(--usr-gold-soft);
   border-color: var(--usr-gold);
+  transform: translateX(3px);
+}
+
+@keyframes usrPromptPopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .usr-floating-ai__msgs {
@@ -149,6 +266,7 @@
   font-size: 0.82rem;
   line-height: 1.45;
   white-space: pre-line;
+  animation: usrPromptPopIn 0.22s ease-out;
 }
 
 .usr-floating-ai__bubble--ai {
@@ -185,11 +303,21 @@
     bottom: 14px;
   }
 
-  .usr-floating-ai__launcher-text {
-    display: none;
-  }
-
   .usr-floating-ai__launcher {
-    padding: 0.45rem;
+    width: 64px;
+    height: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .usr-floating-ai__launcher,
+  .usr-floating-ai__launcher::before,
+  .usr-floating-ai__close-icon,
+  .usr-floating-ai__panel--opening,
+  .usr-floating-ai__panel--closing,
+  .usr-floating-ai__prompt-btn,
+  .usr-floating-ai__bubble {
+    animation: none;
+    opacity: 1;
   }
 }

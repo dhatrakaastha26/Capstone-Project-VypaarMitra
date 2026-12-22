@@ -439,14 +439,20 @@ export function CustomerDataProvider({ children }) {
   };
 
   /* ---------- Feedback Actions ---------- */
-  const submitFeedback = ({ type, rating, message }) => {
+  const submitFeedback = ({ type, rating, category, message }) => {
     const newTicket = {
       id: `FB-${Date.now().toString().slice(-4)}`,
       type: type || 'Feedback',
+      category: category || 'General Experience',
+      authorName: profile.fullName?.trim() || '',
       rating: Number(rating) || 5,
       message: message.trim(),
       status: 'Open',
-      submittedAt: new Date().toISOString().slice(0, 10),
+      submittedAt: new Date().toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      }),
     };
     setFeedbacks((prev) => {
       const next = [newTicket, ...prev];

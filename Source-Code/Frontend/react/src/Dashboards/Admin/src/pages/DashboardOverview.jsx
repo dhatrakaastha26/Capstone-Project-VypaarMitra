@@ -12,7 +12,7 @@ import { useAdminData } from '../context/AdminDataContext';
 import './DashboardOverview.css';
 
 /**
- * Dashboard Overview page displaying the 6 core KPIs, growth & distribution charts,
+ * Dashboard Overview page displaying the 5 core KPIs, growth & distribution charts,
  * recent business registrations table, and recent admin activity feed.
  */
 function DashboardOverview() {
@@ -20,7 +20,6 @@ function DashboardOverview() {
     businesses,
     categories,
     activities,
-    aiStats,
     userGrowthSeries,
     businessGrowthSeries,
     summary,
@@ -59,9 +58,9 @@ function DashboardOverview() {
         }
       />
 
-      {/* Six Required KPI Statistic Cards */}
-      <Row className="g-3 mb-4">
-        <Col xs={12} sm={6} xl={4} xxl={2}>
+      {/* Five Core KPI Statistic Cards */}
+      <Row xs={1} sm={2} md={3} xl={5} className="g-3 mb-4">
+        <Col>
           <StatCard
             label="Total Registered Users"
             value={summary.totalUsers}
@@ -70,7 +69,7 @@ function DashboardOverview() {
             helper={summary.totalUsers > 0 ? `${summary.activeUsers} active` : undefined}
           />
         </Col>
-        <Col xs={12} sm={6} xl={4} xxl={2}>
+        <Col>
           <StatCard
             label="Total Registered Businesses"
             value={summary.totalBusinesses}
@@ -83,7 +82,7 @@ function DashboardOverview() {
             }
           />
         </Col>
-        <Col xs={12} sm={6} xl={4} xxl={2}>
+        <Col>
           <StatCard
             label="Pending Business Approvals"
             value={summary.pendingBusinesses}
@@ -92,7 +91,7 @@ function DashboardOverview() {
             helper={summary.pendingBusinesses > 0 ? 'Action needed' : 'No pending items'}
           />
         </Col>
-        <Col xs={12} sm={6} xl={4} xxl={2}>
+        <Col>
           <StatCard
             label="Approved Businesses"
             value={summary.approvedBusinesses}
@@ -105,7 +104,7 @@ function DashboardOverview() {
             }
           />
         </Col>
-        <Col xs={12} sm={6} xl={4} xxl={2}>
+        <Col>
           <StatCard
             label="Rejected Businesses"
             value={summary.rejectedBusinesses}
@@ -116,15 +115,6 @@ function DashboardOverview() {
                 ? `${Math.round((summary.rejectedBusinesses / summary.totalBusinesses) * 100)}% of total`
                 : undefined
             }
-          />
-        </Col>
-        <Col xs={12} sm={6} xl={4} xxl={2}>
-          <StatCard
-            label="Total AI Advisory Requests"
-            value={summary.totalAiRequests.toLocaleString('en-IN')}
-            materialIcon="smart_toy"
-            tone="info"
-            helper={summary.totalAiRequests > 0 ? `${aiStats.successRate}% success rate` : undefined}
           />
         </Col>
       </Row>

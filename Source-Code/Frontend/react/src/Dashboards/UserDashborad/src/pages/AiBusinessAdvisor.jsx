@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Col, Form, Row } from 'react-bootstrap';
+import ChatbotLogo from '../components/common/ChatbotLogo';
 import EmptyState from '../components/common/EmptyState';
 import PageHeader from '../components/common/PageHeader';
 import { useCustomerData } from '../context/CustomerDataContext';
@@ -69,7 +70,7 @@ function AiBusinessAdvisor() {
             <div className="usr-chat-card__header">
               <div className="d-flex align-items-center gap-2">
                 <span className="usr-chat-card__bot-badge" aria-hidden="true">
-                  <i className="bi bi-robot" />
+                  <ChatbotLogo size={42} animated={false} />
                 </span>
                 <div>
                   <h2 className="usr-chat-card__title">{t.aiPage.title}</h2>

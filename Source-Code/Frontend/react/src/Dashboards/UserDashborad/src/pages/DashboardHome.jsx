@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Col, Row } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import IncomeExpenseChart from '../components/charts/IncomeExpenseChart';
+import ChatbotLogo from '../components/common/ChatbotLogo';
 import EmptyState from '../components/common/EmptyState';
 import StatCard from '../components/common/StatCard';
 import StatusBadge from '../components/common/StatusBadge';
@@ -227,7 +228,7 @@ function DashboardHome() {
         <div className="usr-ai-spotlight__top">
           <div className="usr-ai-spotlight__intro">
             <span className="usr-ai-spotlight__icon" aria-hidden="true">
-              <i className="bi bi-robot" />
+              <ChatbotLogo size={56} />
             </span>
             <div>
               <span className="usr-ai-spotlight__eyebrow">{t.home.smartAdvisory}</span>

@@ -2,11 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Button, Form } from 'react-bootstrap';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useCustomerData } from '../../context/CustomerDataContext';
+import ChatbotLogo from './ChatbotLogo';
 import './FloatingAiAdvisor.css';
 
+const PANEL_EXIT_MS = 240;
+
 /**
- * Sticky / Fixed Right-Hand-Side AI Business Advisor launcher & quick-chat drawer.
- * Remains visible on screen even while scrolling across all dashboard pages.
+ * Floating icon-only AI Business Advisor launcher & quick-chat drawer.
+ * Features smooth springy pop-in on open and pop-down exit animation on close.
  */
 function FloatingAiAdvisor() {
   const { pathname } = useLocation();
@@ -14,8 +17,11 @@ function FloatingAiAdvisor() {
   const { aiMessages, sendAiMessage, summary, t } = useCustomerData();
 
   const [isOpen, setIsOpen] = useState(false);
+  const [isRendered, setIsRendered] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
   const [input, setInput] = useState('');
   const endRef = useRef(null);
+  const closeTimerRef = useRef(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -23,10 +29,47 @@ function FloatingAiAdvisor() {
     }
   }, [aiMessages, isOpen]);
 
-  // On the dedicated full-screen AI page, keep widget minimized or hidden to avoid duplicate chat boxes
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) {
+        clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
+
+  // On the dedicated full-screen AI page, keep widget hidden to avoid duplicate chat boxes
   if (pathname === '/ai-advisor') {
     return null;
   }
+
+  const openPanel = () => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setIsClosing(false);
+    setIsRendered(true);
+    setIsOpen(true);
+  };
+
+  const closePanel = () => {
+    if (!isRendered || isClosing) return;
+    setIsOpen(false);
+    setIsClosing(true);
+    closeTimerRef.current = setTimeout(() => {
+      setIsRendered(false);
+      setIsClosing(false);
+      closeTimerRef.current = null;
+    }, PANEL_EXIT_MS);
+  };
+
+  const togglePanel = () => {
+    if (isOpen) {
+      closePanel();
+    } else {
+      openPanel();
+    }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -37,12 +80,17 @@ function FloatingAiAdvisor() {
 
   return (
     <div className="usr-floating-ai">
-      {isOpen && (
-        <aside className="usr-floating-ai__panel" aria-label={t.aiPage.floatingTitle}>
+      {isRendered && (
+        <aside
+          className={`usr-floating-ai__panel ${
+            isClosing ? 'usr-floating-ai__panel--closing' : 'usr-floating-ai__panel--opening'
+          }`}
+          aria-label={t.aiPage.floatingTitle}
+        >
           <div className="usr-floating-ai__header">
             <div className="d-flex align-items-center gap-2">
               <span className="usr-floating-ai__badge" aria-hidden="true">
-                <i className="bi bi-robot" />
+                <ChatbotLogo size={38} animated={false} />
               </span>
               <div>
                 <div className="usr-floating-ai__title">{t.aiPage.floatingTitle}</div>
@@ -58,7 +106,7 @@ function FloatingAiAdvisor() {
                 className="usr-floating-ai__head-btn"
                 title={t.aiPage.floatingOpenFull}
                 onClick={() => {
-                  setIsOpen(false);
+                  closePanel();
                   navigate('/ai-advisor');
                 }}
               >
@@ -68,7 +116,7 @@ function FloatingAiAdvisor() {
                 type="button"
                 className="usr-floating-ai__head-btn"
                 aria-label="Close AI Advisor"
-                onClick={() => setIsOpen(false)}
+                onClick={closePanel}
               >
                 <i className="bi bi-x-lg" />
               </button>
@@ -80,11 +128,12 @@ function FloatingAiAdvisor() {
               <div className="usr-floating-ai__welcome">
                 <p className="small text-muted mb-2">{t.aiPage.emptyMsg}</p>
                 <div className="d-flex flex-column gap-2">
-                  {t.aiSuggested.slice(0, 3).map((q) => (
+                  {t.aiSuggested.slice(0, 3).map((q, index) => (
                     <button
                       key={q}
                       type="button"
                       className="usr-floating-ai__prompt-btn"
+                      style={{ animationDelay: `${60 + index * 55}ms` }}
                       onClick={() => sendAiMessage(q)}
                     >
                       <i className="bi bi-chat-left-text-fill me-2" aria-hidden="true" />
@@ -129,18 +178,24 @@ function FloatingAiAdvisor() {
         </aside>
       )}
 
-      {/* Fixed Right-Hand-Side Sticky Launcher Button */}
+      {/* Icon-Only Floating Animated Chatbot Button */}
       <button
         type="button"
-        className="usr-floating-ai__launcher"
-        onClick={() => setIsOpen((prev) => !prev)}
+        className={`usr-floating-ai__launcher ${
+          isOpen ? 'usr-floating-ai__launcher--open' : ''
+        }`}
+        onClick={togglePanel}
         aria-expanded={isOpen}
         aria-label={t.aiPage.floatingTitle}
+        title={t.aiPage.floatingTitle}
       >
-        <span className="usr-floating-ai__launcher-icon" aria-hidden="true">
-          <i className={`bi ${isOpen ? 'bi-x-lg' : 'bi-robot'}`} />
-        </span>
-        <span className="usr-floating-ai__launcher-text">{t.aiPage.floatingTitle}</span>
+        {isOpen ? (
+          <span className="usr-floating-ai__close-icon" aria-hidden="true">
+            <i className="bi bi-x-lg" />
+          </span>
+        ) : (
+          <ChatbotLogo size={74} />
+        )}
       </button>
     </div>
   );

@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Button, Form, Modal, Table } from 'react-bootstrap';
+import { Button, Col, Form, Modal, Row, Table } from 'react-bootstrap';
 import ConfirmModal from '../components/common/ConfirmModal';
 import EmptyState from '../components/common/EmptyState';
 import PageHeader from '../components/common/PageHeader';
+import StatCard from '../components/common/StatCard';
 import StatusBadge from '../components/common/StatusBadge';
 import { useAdminData } from '../context/AdminDataContext';
 import './UserManagement.css';
@@ -20,6 +21,20 @@ function UserManagement() {
   const [confirmTarget, setConfirmTarget] = useState(null);
 
   const roles = useMemo(() => ['All', ...new Set(users.map((u) => u.role))], [users]);
+
+  const userStats = useMemo(() => {
+    const total = users.length;
+    const active = users.filter((u) => u.status === 'Active').length;
+    const inactive = users.filter((u) => u.status === 'Inactive').length;
+    const linkedBusinesses = users.reduce((sum, u) => sum + (Number(u.businessesCount) || 0), 0);
+    return {
+      total,
+      active,
+      inactive,
+      linkedBusinesses,
+      rolesCount: Math.max(0, roles.length - 1),
+    };
+  }, [users, roles]);
 
   const filteredUsers = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -65,6 +80,53 @@ function UserManagement() {
         title="User Management"
         subtitle="Manage registered rural entrepreneurs, SHG leaders, and account access statuses."
       />
+
+      <Row className="g-3 mb-4">
+        <Col xs={12} sm={6} xl={3}>
+          <StatCard
+            label="Total Users"
+            value={userStats.total}
+            icon="bi-people-fill"
+            tone="navy"
+            helper={
+              userStats.total > 0 && userStats.rolesCount > 0
+                ? `${userStats.rolesCount} roles`
+                : 'Registered accounts'
+            }
+          />
+        </Col>
+        <Col xs={12} sm={6} xl={3}>
+          <StatCard
+            label="Active Users"
+            value={userStats.active}
+            icon="bi-person-check-fill"
+            tone="success"
+            helper={
+              userStats.total > 0
+                ? `${Math.round((userStats.active / userStats.total) * 100)}% of total`
+                : 'Currently active'
+            }
+          />
+        </Col>
+        <Col xs={12} sm={6} xl={3}>
+          <StatCard
+            label="Inactive Users"
+            value={userStats.inactive}
+            icon="bi-person-dash-fill"
+            tone="danger"
+            helper={userStats.inactive > 0 ? 'Deactivated accounts' : 'None deactivated'}
+          />
+        </Col>
+        <Col xs={12} sm={6} xl={3}>
+          <StatCard
+            label="Linked Businesses"
+            value={userStats.linkedBusinesses}
+            icon="bi-shop"
+            tone="gold"
+            helper="Owned by registered users"
+          />
+        </Col>
+      </Row>
 
       <section className="adm-panel">
         <div className="adm-panel-header">
