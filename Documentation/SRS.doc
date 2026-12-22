@@ -1,0 +1,914 @@
+INDEX
+Project Title: AI Hyperlocal Rural Business Advisory System
+
+
+Sr. No.	Contents	Page no 
+1	Introduction	02
+2	Overall Description	06
+3	System Architecture	10
+4	Functional Requirements	13
+5	Non-Functional Requirements	19
+6	External Interface Requirements	21
+7	Business Rules	23
+8	Use Case Descriptions	24
+9	REST API Requirements	28
+10	AI and External API Integration	29
+11	Testing Requirements	31
+
+
+
+ SOFTWARE REQUIREMENTS SPECIFICATION (SRS)
+AI HYPERLOCAL RURAL BUSINESS ADVISORY SYSTEM
+
+
+1. INTRODUCTION
+1.1 Purpose
+The purpose of this Software Requirements Specification (SRS) document is to define the functional and non-functional requirements of the AI Hyperlocal Rural Business Advisory System.
+The proposed system is designed to provide business advisory and financial planning assistance to rural micro-entrepreneurs. It uses Artificial Intelligence, Large Language Models (LLMs), local market information and financial calculation techniques to generate personalised business recommendations.
+This document describes the system's features, user roles, software requirements, database requirements, external interfaces, constraints and expected system behaviour. It will serve as a reference for developers, testers and project stakeholders throughout the software development process.
+
+1.2 Project Overview
+The AI Hyperlocal Rural Business Advisory System is a web-based application designed to help rural entrepreneurs identify suitable business opportunities and make informed business decisions.
+Many rural entrepreneurs face difficulties in identifying profitable business ideas, understanding local market demand, calculating investment requirements and managing business expenses.
+The proposed system addresses these challenges by collecting entrepreneur information, analysing available hyperlocal market information through external APIs and generating personalised business recommendations using Artificial Intelligence.
+The system also provides financial planning facilities, including investment estimation, expense calculation, revenue estimation, profit calculation and break-even analysis.
+An AI-powered chatbot will allow entrepreneurs to ask business-related questions and receive guidance in multiple languages.
+
+1.3 Problem Statement
+Rural micro-entrepreneurs often have limited access to professional business consultants, financial advisors and reliable local market information.
+They face several challenges, including:
+•	Difficulty identifying suitable business opportunities.
+•	Lack of information about local market demand.
+•	Difficulty understanding nearby competition.
+•	Lack of knowledge about initial investment and operating expenses.
+•	Difficulty calculating expected revenue and profit.
+•	Limited access to business and financial guidance.
+•	Difficulty understanding available government schemes.
+Existing business information is often scattered across different platforms and may be difficult for rural entrepreneurs to understand.
+Therefore, there is a need for an integrated digital platform that provides AI-based business guidance, hyperlocal market analysis and financial planning assistance.
+1.4 Objectives
+1.	To develop an AI-based business advisory system for rural micro-entrepreneurs.
+2.	To identify suitable business opportunities based on location, budget and skills.
+3.	To provide personalised business recommendations.
+4.	To analyse local market information using external APIs.
+5.	To provide financial planning and investment estimation.
+6.	To calculate business expenses, revenue, profit and break-even points.
+7.	To provide an AI-powered business advisory chatbot.
+8.	To support multi-languages.
+9.	To provide an administrative dashboard for system management.
+10.	To help entrepreneurs make informed business decisions.
+
+
+1.5 Scope of the Project
+1.5.1 In-Scope
+The proposed system will include:
+•	User registration and authentication.
+•	Admin authentication.
+•	Entrepreneur profile management.
+•	Business information management.
+•	Business idea recommendations.
+•	Location-based business advisory.
+•	Hyperlocal market analysis through external APIs.
+•	Local product price information where available.
+•	Competitor information where supported by data sources.
+•	Financial planning and calculations.
+•	Investment and expense estimation.
+•	Revenue and profit calculation.
+•	Break-even analysis.
+•	AI-powered business advisory chatbot.
+•	Multilingual interaction.
+•	Business recommendations.
+•	Government scheme information.
+•	Financial summaries and reports.
+•	Admin dashboard.
+•	External API integration and monitoring.
+1.5.2 Out-of-Scope
+The initial version will not include:
+•	Direct loan approval.
+•	Direct banking transactions.
+•	Online payment processing.
+•	Guaranteed business profit.
+•	Automatic execution of business decisions.
+•	Full offline AI functionality.
+•	Voice-based interaction.
+•	Direct stock and inventory management.
+•	Manual entry of local market information by administrators.
+•	Guaranteed real-time information for every rural location.
+These features may be considered in future versions.
+
+1.6 Intended Audience
+•	Software developers.
+•	Project guide and faculty members.
+•	Software testers.
+•	System administrators.
+•	Rural micro-entrepreneurs.
+•	Project stakeholders.
+
+1.7 Definitions and Abbreviations
+Term	Description
+API	Application Programming Interface
+UI	User Interface
+DB	Database
+JWT	JSON Web Token
+REST	 Representational State Transfer
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+2. OVERALL DESCRIPTION
+2.1 Product Perspective
+The system will be developed as a web-based application using a client-server architecture.
+The frontend will be developed using React.js, while Node.js and Express.js will handle backend operations.
+MongoDB Atlas will store user information, entrepreneur profiles, financial records, market information and recommendations.
+The Groq API will be integrated to provide AI-powered business assistance by generating intelligent responses to user queries and supporting business-related decision-making.
+External APIs will provide available hyperlocal market information, such as product prices, market trends and other relevant business information.
+A separate financial calculation module will perform mathematical calculations to ensure accurate financial results.
+2.2 Product Functions
+The major functions of the system are:
+1.	User registration and login.
+2.	Admin authentication and dashboard.
+3.	Entrepreneur profile management.
+4.	Business information collection.
+5.	Business idea generation.
+6.	Hyperlocal market analysis.
+7.	External market API integration.
+8.	Financial planning.
+9.	Investment and expense calculation.
+10.	Revenue and profit estimation.
+11.	AI-powered business advisory.
+12.	Multilingual communication.
+13.	Business recommendations.
+14.	Government scheme information.
+15.	Financial report generation.
+16.	User and system administration.
+
+
+2.3 User Classes
+A. Entrepreneur
+The entrepreneur is the primary user of the application.
+Responsibilities:
+•	Register and log in.
+•	Create and update their business profile.
+•	Enter business and financial information.
+•	Explore suitable business opportunities.
+•	View local market information.
+•	Calculate expenses and estimated profit.
+•	Interact with the AI assistant.
+•	View and save recommendations.
+•	Access information in their preferred language.
+B. Administrator
+The administrator manages and monitors the application.
+Responsibilities:
+•	Log in to the admin dashboard.
+•	Manage registered users.
+•	Manage business categories.
+•	Configure and monitor external APIs.
+•	Monitor market data retrieval.
+•	Manage government scheme information.
+•	Manage advisory content.
+•	Monitor system activities
+C. External API Providers
+External services provide market-related information to the application.
+Responsibilities:
+•	Provide available market information.
+•	Provide product price information where supported.
+•	Provide location-related information where supported.
+•	Provide updated information according to API availability and update frequency.
+2.4 Operating Environment
+Hardware Requirements
+Component	Minimum Requirement
+Processor	Intel Core i3 or equivalent
+RAM	4 GB
+Storage	10 GB available
+Internet	Stable internet connection
+Client Device	Laptop, desktop or smartphone
+
+Software Requirements
+Component	Technology
+Operating System	Windows 10/11 
+Frontend	React.js
+Backend	Node.js
+Backend Framework	Express.js
+Database	MongoDB Atlas
+AI Integration	Groq API
+Communication	REST API
+Development Tool	Visual Studio Code
+Browser	Chrome, Edge or Firefox
+Version Control	Git and GitHub
+2.5 Design and Implementation Constraints
+•	The frontend must be developed using React.js.
+•	The backend must use Node.js and Express.js.
+•	MongoDB Atlas must be used as the primary database.
+•	AI integration must use an Groq API.
+•	Local market information must be retrieved through external APIs.
+•	Financial calculations must be performed using predefined mathematical formulas.
+•	API keys and database credentials must remain confidential.
+•	The application must support multilanguage .
+•	External API availability and limitations may affect the information displayed.
+•	All user inputs must be validated before processing.
+2.6 Assumptions and Dependencies
+•	Users have access to an internet-enabled device.
+•	Users provide correct business and financial information.
+•	Suitable external market APIs are available.
+•	The AI inference service is accessible.
+•	External APIs may have usage limits or subscription requirements.
+•	The system uses available API information and does not guarantee complete coverage of every village.
+•	Government scheme information is checked against reliable official sources.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+3. SYSTEM ARCHITECTURE
+3.1 Architecture Overview
+The application will follow a three-layer client-server architecture with separate AI and external API integrations.
+Layer 1: Presentation Layer
+Technology: React.js
+Responsibilities:
+•	Display user and admin interfaces.
+•	Handle registration and login forms.
+•	Display dashboards.
+•	Collect business and financial information.
+•	Display market information.
+•	Display AI responses.
+•	Provide multilingual interface support.
+Layer 2: Application Layer
+Technology: Node.js and Express.js
+Responsibilities:
+•	Handle HTTP requests.
+•	Authenticate users.
+•	Apply business logic.
+•	Validate user information.
+•	Perform financial calculations.
+•	Communicate with MongoDB Atlas.
+•	Integrate the AI service.
+•	Communicate with external market APIs.
+•	Process and format API responses.
+
+
+Layer 3: Data Layer
+Technology: MongoDB Atlas
+Responsibilities:
+•	Store user information.
+•	Store entrepreneur profiles.
+•	Store business details.
+•	Store financial records.
+•	Store market information retrieved through APIs.
+•	Store recommendations.
+•	Store chat history.
+•	Store government scheme information.
+AI Integration Layer
+Responsibilities:
+•	Process business-related questions.
+•	Generate business ideas.
+•	Provide personalised business suggestions.
+•	Explain financial calculations.
+•	Provide marketing guidance.
+•	Support multilingual responses.
+External API Integration Layer
+Responsibilities:
+•	Retrieve available market information.
+•	Retrieve product price information.
+•	Retrieve location-related information.
+•	Process external API responses.
+•	Validate retrieved information.
+•	Maintain source and update timestamps.
+•	Handle API errors and unavailable services.
+3.2 System Workflow
+1.	Entrepreneur registers and logs in.
+2.	Entrepreneur creates a business profile.
+3.	User enters location, investment capacity and business requirements.
+4.	Backend retrieves relevant market information through external APIs.
+5.	Backend processes the retrieved information.
+6.	Financial calculation module performs required calculations.
+7.	AI module generates contextual business recommendations.
+8.	System displays recommendations and financial summaries.
+9.	User can save and review the results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+4. FUNCTIONAL REQUIREMENTS
+4.1 User Registration and Authentication Module
+FR-01: User Registration
+The system shall allow new entrepreneurs to register using their name, email address or mobile number and password.
+FR-02: Input Validation
+The system shall validate registration information before creating an account.
+FR-03: User Login
+The system shall allow registered users to log in using valid credentials.
+FR-04: Authentication
+The system shall authenticate users before allowing access to protected application features.
+FR-05: Logout
+The system shall allow users to securely log out.
+FR-06: Password Management
+The system shall provide
+4.2 Entrepreneur Profile Management Module
+FR-07: Create Profile
+The system shall allow entrepreneurs to create profiles containing:
+•	Name.
+•	Village, town or city.
+•	District.
+•	State.
+•	Business category.
+•	Investment capacity.
+•	Skills.
+•	Experience.
+•	Business goals.
+
+FR-08: Update Profile
+The system shall allow entrepreneurs to update their profile information.
+FR-09: View Profile
+The system shall display saved entrepreneur information.
+FR-10: Business Information
+The system shall allow users to enter details of existing or proposed businesses.
+4.3 Business Advisory Module
+FR-11: Business Idea Generation
+The system shall suggest possible business ideas based on user location, investment capacity, skills and preferences.
+FR-12: Personalised Recommendations
+The system shall generate personalised recommendations using entrepreneur information and available market information.
+FR-13: Business Guidance
+The system shall provide general guidance related to starting and managing small businesses.
+FR-14: Business Comparison
+The system shall allow users to compare selected business opportunities based on available investment and market information.
+FR-15: Marketing Suggestions
+The system shall provide basic marketing and customer attraction suggestions.
+4.4 Hyperlocal Market Analysis Module
+FR-16: External Market Data Retrieval
+The system shall retrieve available local market information through integrated external APIs.
+FR-17: Location-Based Search
+The system shall use the entrepreneur's selected location to retrieve relevant market information.
+FR-18: Product Price Information
+The system shall display product price information when supported by the integrated APIs.
+FR-19: Competitor Information
+The system shall display available competitor information when suitable API data is available.
+FR-20: Market Demand Analysis
+The system shall analyse available market information to identify possible business opportunities.
+FR-21: Market Trend Analysis
+The system shall analyse available market trends when the integrated APIs provide sufficient historical or current information.
+FR-22: API Data Validation
+The system shall validate the structure and completeness of information received from external APIs.
+
+FR-23: Data Source Identification
+The system shall display the source and last updated date of market information wherever available.
+FR-24: API Error Handling
+The system shall display an appropriate message when an external API is unavailable or returns an error.
+FR-25: Missing Market Information
+The system shall inform users when sufficient local market information is unavailable.
+FR-26: Market Data Storage
+The system may store permitted retrieved market information in MongoDB Atlas for efficient access, subject to the API provider's terms and data retention restrictions.
+4.5 Financial Planning Module
+FR-27: Investment Entry
+The system shall allow users to enter initial business investment requirements.
+FR-28: Expense Management
+The system shall allow users to enter expenses such as raw materials, rent, labour, transportation and electricity.
+FR-29: Revenue Estimation
+The system shall calculate estimated revenue using selling price and expected quantity sold.
+FR-30: Profit Calculation
+The system shall calculate gross profit and operating surplus.
+FR-31: Break-Even Analysis
+The system shall calculate the break-even quantity when the necessary financial information is available.
+FR-32: Financial Summary
+The system shall display investment, expenses, revenue and estimated profit.
+FR-33: Financial Comparison
+The system shall allow users to compare different financial scenarios.
+FR-34: Financial Explanation
+The system shall provide understandable explanations of financial results.
+FR-35: Cash Flow Planning
+The system shall allow users to organise expected cash inflows and outflows.
+4.6 AI Advisory Assistant Module
+FR-36: AI Chat Interface
+The system shall provide a chatbot for business-related questions.
+FR-37: Question Processing
+The system shall process user questions using an integrated open-source LLM.
+FR-38: Context-Based Response
+The system shall use relevant entrepreneur profile and market information to generate contextual responses.
+FR-39: Business Recommendations
+The AI assistant shall provide business suggestions related to opportunities, pricing, marketing and cost management.
+FR-40: Financial Explanation
+The AI assistant shall explain the results generated by the financial calculation module.
+FR-41: Multilingual Questions
+The system shall support business-related questions in English, Marathi and Hindi.
+FR-42: Multilingual Responses
+The system shall generate responses in the user's selected language wherever supported by the model.
+FR-43: Chat History
+The system shall allow authenticated users to view their saved conversation history.
+FR-44: AI Error Handling
+The system shall display an appropriate message when the AI service is unavailable.
+FR-45: Responsible AI
+The system shall inform users that AI-generated business suggestions are advisory and may require independent verification.
+4.7 Recommendation Module
+FR-46: Recommendation Generation
+The system shall generate recommendations using user information, available market information and AI analysis.
+FR-47: Recommendation Display
+The system shall display business recommendations in a clear format.
+FR-48: Save Recommendations
+The system shall allow users to save useful recommendations.
+FR-49: Recommendation History
+The system shall allow users to view previously saved recommendations.
+4.8 Government Scheme Information Module
+FR-50: Scheme Information
+The system shall display information about relevant government schemes.
+FR-51: Scheme Management
+The administrator shall be able to add, update and deactivate government scheme information.
+FR-52: Scheme Details
+The system shall display scheme name, description, eligibility, required documents and official reference links when available.
+FR-53: Scheme Verification
+The system shall maintain source and verification details for published scheme information.
+4.9 Admin Dashboard Module
+FR-54: Admin Authentication
+The system shall provide secure administrator login.
+FR-55: Admin Dashboard
+The system shall display registered user information and relevant system statistics.
+FR-56: User Management
+The administrator shall be able to view and manage registered users.
+FR-57: Business Category Management
+The administrator shall be able to add, update and manage business categories.
+FR-58: API Configuration Management
+The administrator shall be able to manage permitted external API configuration settings.
+FR-59: API Status Monitoring
+The administrator shall be able to monitor external API availability and integration status.
+FR-60: Market Data Monitoring
+The administrator shall be able to monitor the retrieved market information, its source and update status.
+FR-61: Government Scheme Management
+The administrator shall be able to manage government scheme information.
+FR-62: Advisory Content Management
+The administrator shall be able to manage approved business advisory content.
+FR-63: System Activity Monitoring
+The administrator shall be able to view relevant application activities and error information.
+FR-64: Role-Based Access
+The system shall restrict administrative operations to authorised administrators.
+
+4.10 Multilingual Module
+FR-65: Language Selection
+The system shall allow users to select English, Marathi or Hindi.
+FR-66: Interface Translation
+The system shall display menus, buttons, labels and system messages in the selected language.
+FR-67: Language Preference
+The system shall save the user's preferred language.
+FR-68: Multilingual AI Interaction
+The AI assistant shall support conversations in English, Marathi and Hindi, subject to model capabilities.
+4.11 Report and Summary Module
+FR-69: Financial Report
+The system shall generate financial summaries.
+FR-70: Advisory Summary
+The system shall display a summary of generated business recommendations.
+FR-71: Report Access
+The system shall allow authenticated users to access their financial and business advisory summaries.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+5. NON-FUNCTIONAL REQUIREMENTS
+
+5.1 Performance Requirements
+NFR-01: The application should load its main pages within a reasonable time under normal network conditions.
+NFR-02: Database operations should be completed efficiently.
+NFR-03: Financial calculations should return results without unnecessary delays.
+NFR-04: AI response time will depend on the selected model and hosting infrastructure.
+NFR-05: The application should support multiple users without significant performance degradation within its planned capacity.
+NFR-06: External API requests should use appropriate timeout and error-handling mechanisms.
+5.2 Security Requirements
+NFR-07: Passwords must be stored using secure password hashing.
+NFR-08: Authentication must be implemented for protected endpoints.
+NFR-09: Role-based access control must be implemented.
+NFR-10: Database credentials and API keys must not be exposed in frontend code.
+NFR-11: The system must validate and sanitise user inputs.
+NFR-12: Personal and financial information must be protected.
+NFR-13: HTTPS must be used in production.
+NFR-14: Unauthorised users must not access other users' information.
+NFR-15: External API credentials must be securely stored.
+5.3 Usability Requirements
+NFR-16: The interface must be simple and easy to understand.
+NFR-17: The system must provide clear navigation.
+NFR-18: Financial results must be displayed with understandable labels.
+NFR-19: The application must support English, Marathi and Hindi.
+NFR-20: The application must be responsive across supported devices.
+5.4 Reliability Requirements
+NFR-21: Financial calculations must produce consistent results for identical valid inputs.
+NFR-22: The system must handle invalid information and service failures gracefully.
+NFR-23: The application must not display unavailable information as verified information.
+NFR-24: Database operations must maintain data consistency.
+5.5 Maintainability Requirements
+NFR-25: The application must use modular architecture.
+NFR-26: Frontend, backend, AI and API integration logic must be separated.
+NFR-27: The system must allow future feature additions.
+NFR-28: External API integrations should be replaceable without redesigning the complete application.
+5.6 Scalability Requirements
+NFR-29: The system should support additional users and business categories.
+NFR-30: The database should support additional market information and financial records.
+NFR-31: The AI model should be replaceable or upgradeable.
+5.7 Data Integrity Requirements
+NFR-32: Financial information must use appropriate numeric types.
+NFR-33: Invalid financial records must be rejected.
+NFR-34: Market records must maintain source and retrieval timestamps wherever available.
+NFR-35: Duplicate or stale API records should be identified and handled appropriately.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+6. EXTERNAL INTERFACE REQUIREMENTS
+6.1 User Interface Requirements
+The application shall provide the following interfaces:
+1.	Home Page
+2.	Registration Page
+3.	Login Page
+4.	Entrepreneur Dashboard
+5.	Entrepreneur Profile Page
+6.	Business Details Page
+7.	Business Recommendation Page
+8.	Market Analysis Page
+9.	Financial Planning Page
+10.	AI Chatbot Page
+11.	Saved Recommendations Page
+12.	Financial Reports Page
+13.	Admin Login Page
+14.	Admin Dashboard
+15.	User Management Page
+16.	Business Category Management Page
+17.	API Management Page
+18.	Market Data Monitoring Page
+19.	Government Scheme Management Page
+6.2 Software Interface Requirements
+The application shall communicate with:
+•	MongoDB Atlas.
+•	Open-source LLM inference service.
+•	External market information APIs.
+•	Supported web browsers.
+•	Authentication and security middleware.
+6.3 Communication Interface Requirements
+•	REST API communication shall be used between frontend and backend.
+•	JSON shall be used for data exchange.
+•	HTTPS shall be used in production.
+•	Appropriate HTTP methods shall be implemented.
+•	Suitable error responses shall be provided for unsuccessful requests.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+7. BUSINESS RULES
+BR-01: Only registered and authenticated users can access their personal business information.
+BR-02: Only authorised administrators can access administrative functions.
+BR-03: Business recommendations must consider relevant entrepreneur profile information.
+BR-04: Financial calculations must be performed using predefined formulas.
+BR-05: Financial estimates must be identified as estimates.
+BR-06: Break-even calculations must be performed only when valid input values are available.
+BR-07: Market information must include its source and retrieval date wherever available.
+BR-08: Market information retrieved from external APIs must be validated before display.
+BR-09: Unavailable or outdated market information must not be presented as confirmed current information.
+BR-10: AI recommendations must be treated as guidance, not guaranteed outcomes.
+BR-11: Government scheme information must be checked against reliable official sources.
+BR-12: Users must only access their own protected financial and business records.
+BR-13: Market information must be obtained through external APIs rather than manual market data entry in the initial implementation.
+BR-14: External API usage must comply with the respective provider's terms and conditions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+8. USE CASE SPECIFICATIONS
+UC-01: User Registration
+Actor: Entrepreneur
+Precondition: User does not have an existing account.
+Main Flow:
+1.	User opens the application.
+2.	User selects registration.
+3.	User enters required details.
+4.	System validates the information.
+5.	System creates the account.
+6.	System displays a success message.
+Postcondition: User account is created.
+UC-02: User Login
+Actor: Entrepreneur
+Precondition: User has a registered account.
+Main Flow:
+1.	User opens the login page.
+2.	User enters credentials.
+3.	System verifies the credentials.
+4.	System authenticates the user.
+5.	System redirects to the entrepreneur dashboard.
+Alternative Flow: Invalid credentials result in an error message.
+Postcondition: User can access permitted features.
+UC-03: Create Entrepreneur Profile
+Actor: Entrepreneur
+Precondition: User is logged in.
+Main Flow:
+1.	User opens the profile section.
+2.	User enters location and business details.
+3.	User enters investment capacity and skills.
+4.	System validates the information.
+5.	System saves the profile in MongoDB Atlas.
+Postcondition: Entrepreneur profile is created.
+UC-04: Generate Business Recommendations
+Actor: Entrepreneur
+Precondition: Relevant profile information is available.
+Main Flow:
+1.	User opens the business advisory section.
+2.	System retrieves the entrepreneur profile.
+3.	System retrieves relevant market information through external APIs.
+4.	System validates and processes available data.
+5.	AI module analyses the prepared information.
+6.	System generates business recommendations.
+7.	Recommendations are displayed to the user.
+Alternative Flow: If market API information is unavailable, the system informs the user and provides recommendations based on available information.
+Postcondition: Business recommendations are displayed.
+UC-05: Financial Planning
+Actor: Entrepreneur
+Precondition: User is logged in.
+Main Flow:
+1.	User opens the financial planning module.
+2.	User enters investment and expense details.
+3.	User enters selling price and expected sales quantity.
+4.	System validates the inputs.
+5.	Financial calculation engine performs calculations.
+6.	System displays the financial summary.
+7.	User can save the results.
+Postcondition: Financial estimates are generated.
+UC-06: AI Business Assistance
+Actor: Entrepreneur
+Precondition: AI service is available.
+Main Flow:
+1.	User opens the AI assistant.
+2.	User selects a preferred language.
+3.	User enters a business-related question.
+4.	Backend validates the request.
+5.	Backend prepares relevant context.
+6.	Open-source LLM processes the question.
+7.	System receives and displays the response.
+Alternative Flow: If the AI service is unavailable, an appropriate error message is displayed.
+Postcondition: User receives an AI advisory response when processing succeeds.
+UC-07: Retrieve Local Market Information
+Actor: Entrepreneur / System
+Precondition: User has selected a location.
+Main Flow:
+1.	User opens the market analysis section.
+2.	User selects the required market category.
+3.	Backend sends a request to the appropriate external API.
+4.	API returns available information.
+5.	Backend validates the response.
+6.	System processes and displays the market information.
+7.	System displays the source and retrieval date where available.
+Alternative Flow: If the API fails or returns no results, the system displays an appropriate information-unavailable message.
+Postcondition: Available market information is displayed.
+UC-08: Admin Manages External APIs
+Actor: Administrator
+Precondition: Administrator is authenticated.
+Main Flow:
+1.	Admin opens API management.
+2.	System displays configured API integrations.
+3.	Admin views API status and configuration details.
+4.	Admin updates permitted settings.
+5.	System validates the configuration.
+6.	System updates the integration status.
+Postcondition: API configuration is updated.
+UC-09: Admin Manages Users
+Actor: Administrator
+Precondition: Administrator is authenticated.
+Main Flow:
+1.	Admin opens user management.
+2.	System displays registered users.
+3.	Admin selects a user.
+4.	Admin views permitted account details.
+5.	Admin performs an authorised management action.
+6.	System updates the account status.
+Postcondition: User account information is managed.
+UC-10: Admin Manages Government Schemes
+Actor: Administrator
+Precondition: Administrator is authenticated.
+Main Flow:
+1.	Admin opens government scheme management.
+2.	Admin enters scheme details.
+3.	Admin provides an official reference source.
+4.	System validates the information.
+5.	Admin publishes or updates the information.
+6.	System displays the updated scheme information to eligible users.
+Postcondition: Government scheme information is managed.
+
+
+
+
+
+
+
+9. API REQUIREMENTS
+The backend will provide REST API endpoints.
+Module	HTTP Method	Endpoint
+Register	POST	/api/auth/register
+Login	POST	/api/auth/login
+Logout	POST	/api/auth/logout
+User Profile	GET	/api/users/profile
+Update Profile	PUT	/api/users/profile
+Business Details	POST	/api/business
+View Business	GET	/api/business
+Update Business	PUT	/api/business/:id
+Market Data	GET	/api/market
+Market Analysis	POST	/api/market/analyze
+Financial Calculation	POST	/api/finance/calculate
+Financial Records	GET	/api/finance
+AI Advisory	POST	/api/ai/chat
+Recommendations	GET	/api/recommendations
+Save Recommendation	POST	/api/recommendations
+Government Schemes	GET	/api/schemes
+Admin Dashboard	GET	/api/admin/dashboard
+User Management	GET	/api/admin/users
+Update User Status	PATCH	/api/admin/users/:id/status
+API Status	GET	/api/admin/apis/status
+API Configuration	PUT	/api/admin/apis/:id
+All protected endpoints must require authentication. Administrative endpoints must also require administrator authorisation.
+External provider credentials must only be used by the backend.
+
+
+10. AI AND EXTERNAL API INTEGRATION
+10.1 Groq API Integration
+The application will integrate an AI language model through the Groq API to provide intelligent business advisory services.
+Groq API will be used to process user queries and generate AI-based responses. The exact AI model will be selected during technical implementation based on its performance, multilingual support and suitability for business-related tasks.
+The selected model should support:
+•	Business-related question answering.
+•	Business idea generation.
+•	Personalised business recommendations.
+•	Financial concept explanations.
+•	Marketing suggestions.
+•	English, Marathi and Hindi interaction.
+10.2 AI Processing Workflow
+1.	User submits a business-related question.
+2.	Backend validates the request.
+3.	Backend retrieves relevant business profile information.
+4.	Backend retrieves available market information where necessary.
+5.	Relevant information is prepared as AI context.
+6.	Backend sends the request and context to the selected AI model through the Groq API.
+7.	Groq API processes the request and returns the AI-generated response.
+8.	Backend receives and validates the response.
+9.	System displays the response to the user.
+10.3 AI Safety and Accuracy
+•	AI must not independently generate authoritative financial calculations.
+•	Financial values must come from the financial calculation engine.
+•	AI responses must not guarantee profits or funding.
+•	Important assumptions should be displayed.
+•	Unsupported market claims must not be presented as verified facts.
+•	Sensitive personal information must not be unnecessarily sent to the Groq API.
+•	Groq API credentials must be securely stored on the backend and must not be exposed in the frontend.
+•	The system should handle API errors, request limits and unavailable services appropriately.
+10.4 External Market API Integration
+The system will obtain local market information exclusively through external APIs.
+Potential information categories include:
+•	Agricultural commodity prices.
+•	Product and wholesale prices.
+•	Local market trends.
+•	Location-based business information.
+•	Competitor information, where supported by the selected APIs.
+The backend will retrieve, validate and process the available information before presenting it to users or using it as context for AI-generated recommendations.
+The system will display the data source and retrieval date whenever this information is available. If the required information is unavailable through external APIs, the system must clearly inform the user instead of generating unsupported market facts.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+11. TESTING REQUIREMENTS
+11.1 Unit Testing
+Individual modules such as authentication, financial calculations and validation will be tested independently.
+11.2 Integration Testing
+Communication between React.js, Express.js, MongoDB Atlas, AI services and external APIs will be tested.
+11.3 Functional Testing
+All functional requirements will be tested against their expected behaviour.
+11.4 Security Testing
+Authentication, authorisation, API credentials and user information protection will be tested.
+11.5 Performance Testing
+Application response time and system behaviour under multiple requests will be evaluated.
+11.6 Usability Testing
+The application will be evaluated for navigation, readability, responsiveness and multilingual usability.
+11.7 AI Testing
+AI responses will be evaluated for relevance, accuracy, language quality and consistency with financial calculation results.
+11.8 External API Testing
+External API integrations will be tested for:
+•	Successful requests.
+•	Invalid responses.
+•	API timeouts.
+•	Rate limits.
+•	Unavailable services.
+•	Missing market information.
+•	Outdated information.
+
