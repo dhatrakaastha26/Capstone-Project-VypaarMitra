@@ -7,17 +7,19 @@
   position: relative;
   display: flex;
   align-items: center;
-  min-height: clamp(460px, 62vh, 620px);
+  width: 100%;
+  min-height: calc(100vh - 108px);
+  min-height: calc(100svh - 108px);
   background:
     linear-gradient(
       90deg,
-      rgba(10, 20, 44, 0.65) 0%,
-      rgba(10, 20, 44, 0.50) 50%,
-      rgba(10, 20, 44, 0.30) 100%
+      rgba(10, 20, 44, 0.72) 0%,
+      rgba(10, 20, 44, 0.56) 50%,
+      rgba(10, 20, 44, 0.36) 100%
     ),
     url('../assets/images/home-hero-bg.jpg') center center / cover no-repeat;
   color: var(--vm-white);
-  padding: 5rem 0;
+  padding: 4rem 0;
   border-bottom: 3px solid var(--vm-sand);
 }
 
@@ -48,6 +50,21 @@
 .vm-hero__cta-secondary {
   padding: 0.78rem 1.85rem;
   font-size: 1rem;
+}
+
+.vm-hero__cta-story {
+  background-color: rgba(205, 170, 128, 0.14);
+  border-color: rgba(205, 170, 128, 0.75);
+  color: var(--vm-sand);
+}
+
+.vm-hero__cta-story:hover,
+.vm-hero__cta-story:focus-visible {
+  background-color: var(--vm-sand);
+  border-color: var(--vm-sand);
+  color: var(--vm-navy-dark);
+  transform: translateY(-1px);
+  box-shadow: var(--vm-shadow-sm);
 }
 
 .vm-hero__trust {
@@ -111,6 +128,58 @@
   color: var(--vm-text-muted);
 }
 
+/* ---------- User Feedback Section ---------- */
+.vm-feedback-card {
+  display: flex;
+  flex-direction: column;
+  border-top: 3px solid var(--vm-sand);
+}
+
+.vm-feedback-stars {
+  display: inline-flex;
+  gap: 0.2rem;
+  color: var(--vm-bronze);
+  font-size: 0.9rem;
+}
+
+.vm-feedback-date {
+  font-size: 0.78rem;
+  color: var(--vm-text-muted);
+  white-space: nowrap;
+}
+
+.vm-feedback-text {
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: var(--vm-text-secondary);
+}
+
+.vm-feedback-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--vm-navy-dark);
+  color: var(--vm-sand);
+  font-family: var(--vm-font-heading);
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vm-feedback-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--vm-navy-dark);
+}
+
+.vm-feedback-meta {
+  font-size: 0.8rem;
+  color: var(--vm-text-muted);
+}
+
 /* ---------- Bottom CTA Banner ---------- */
 .vm-cta-banner {
   background: linear-gradient(135deg, var(--vm-navy-dark) 0%, var(--vm-navy) 100%);
@@ -133,8 +202,9 @@
 /* ---------- Responsive Design ---------- */
 @media (max-width: 991.98px) {
   .vm-hero {
-    min-height: auto;
-    padding: 3.75rem 0 4rem;
+    min-height: calc(100vh - 108px);
+    min-height: calc(100svh - 108px);
+    padding: 3.5rem 0;
     background:
       linear-gradient(
         180deg,

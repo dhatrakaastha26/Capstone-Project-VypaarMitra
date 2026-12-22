@@ -1,28 +1,73 @@
-import { useMemo, useState } from 'react';
 import { Col, Container, Row } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import SchemeCard from '../components/SchemeCard';
-import SchemeModal from '../components/SchemeModal';
-import { getLocalizedSchemes } from '../data/schemesData';
 import { useAppData, useLanguage } from '../hooks/usePortalContext';
 import './Home.css';
 
 const PILLAR_ICONS = ['bi-search-heart', 'bi-bar-chart-line', 'bi-clipboard2-check'];
+const FEEDBACK_STORAGE_KEY = 'vm_home_user_feedback';
+
+const DEFAULT_FEEDBACKS = [
+  {
+    id: 'fb-1',
+    name: 'Ramesh Patel',
+    business: 'Patel Agro Processing, Anand',
+    rating: 5,
+    message:
+      'VyapaarMitra made comparing Mudra and PMEGP eligibility straightforward. We prepared our documents in one weekend without confusion.',
+    date: 'Recent',
+  },
+  {
+    id: 'fb-2',
+    name: 'Sunita Deshmukh',
+    business: 'Shakti Handloom Collective, Kolhapur',
+    rating: 5,
+    message:
+      'Having clear scheme summaries in our regional language saved us multiple trips and helped our self-help group plan funding better.',
+    date: 'Recent',
+  },
+  {
+    id: 'fb-3',
+    name: 'Vikram Yadav',
+    business: 'Yadav Dairy & Feed, Varanasi',
+    rating: 4,
+    message:
+      'Very clean portal with practical guidance. The Help Centre and scheme checklists make it easy for small business owners to get started.',
+    date: 'Recent',
+  },
+];
+
+function loadInitialFeedbacks() {
+  try {
+    const saved = localStorage.getItem(FEEDBACK_STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {
+    // Fallback to default feedback entries if storage is unavailable
+  }
+  return DEFAULT_FEEDBACKS;
+}
 
 /**
  * Home Page — preserves the exact wireframe Hero Section & visual identity
  * while translating every element dynamically via LanguageContext.
  */
 function Home() {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const { isAuthenticated } = useAppData();
-  const [selectedScheme, setSelectedScheme] = useState(null);
 
-  const featuredSchemes = useMemo(() => {
-    return getLocalizedSchemes(language)
-      .filter((item) => item.featured)
-      .slice(0, 3);
-  }, [language]);
+  const feedbacks = loadInitialFeedbacks();
+
+  const getInitials = (name) =>
+    String(name || '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((part) => part[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase() || 'U';
 
   return (
     <div className="vm-home">
@@ -30,7 +75,7 @@ function Home() {
       <section className="vm-hero">
         <Container>
           <Row className="align-items-center">
-            <Col lg={7} xl={6}>
+            <Col lg={8} xl={7}>
               <span className="vm-eyebrow vm-eyebrow-dark">
                 <i className="bi bi-stars"></i>
                 <span>{t.home.eyebrow}</span>
@@ -41,7 +86,7 @@ function Home() {
 
               <p className="vm-hero__description">{t.home.description}</p>
 
-              {/* Primary & Secondary CTA Buttons from Wireframe */}
+              {/* Primary & Secondary CTA Buttons */}
               <div className="vm-hero__actions d-flex flex-wrap gap-3 mt-4">
                 <Link to="/register" className="btn-vm-gold vm-hero__cta-primary">
                   <span>{t.home.ctaRegister}</span>
@@ -49,6 +94,10 @@ function Home() {
                 </Link>
                 <Link to="/schemes" className="btn-vm-outline-light vm-hero__cta-secondary">
                   <span>{t.home.ctaExplore}</span>
+                </Link>
+                <Link to="/about" className="btn-vm-outline-light vm-hero__cta-secondary vm-hero__cta-story">
+                  <span>Explore Our Story</span>
+                  <i className="bi bi-arrow-right"></i>
                 </Link>
               </div>
 
@@ -93,25 +142,46 @@ function Home() {
         </Container>
       </section>
 
-      {/* ================= FEATURED SCHEMES PREVIEW ================= */}
+      {/* ================= USER FEEDBACK SECTION ================= */}
       <section className="vm-section vm-section-white">
         <Container>
-          <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
-            <div>
-              <span className="vm-eyebrow">{t.home.featuredEyebrow}</span>
-              <h2 className="vm-section-title mb-1">{t.home.featuredTitle}</h2>
-              <p className="vm-section-subtitle mb-0">{t.home.featuredSubtitle}</p>
-            </div>
-            <Link to="/schemes" className="btn-vm-outline-dark align-self-start align-self-md-end">
-              <span>{t.home.viewAllSchemes}</span>
-              <i className="bi bi-arrow-right"></i>
-            </Link>
+          <div className="text-center mx-auto mb-5 vm-home__heading-wrap">
+            <span className="vm-eyebrow">
+              <i className="bi bi-chat-square-quote"></i>
+              <span>User Feedback</span>
+            </span>
+            <h2 className="vm-section-title">What Entrepreneurs Say</h2>
+            <p className="vm-section-subtitle mx-auto">
+              Read experiences from business owners using VyapaarMitra to discover schemes and plan smarter growth.
+            </p>
           </div>
 
-          <Row className="g-4 mt-1">
-            {featuredSchemes.map((scheme) => (
-              <Col key={scheme.id} lg={4} md={6}>
-                <SchemeCard scheme={scheme} onSelect={setSelectedScheme} />
+          <Row className="g-4">
+            {feedbacks.slice(0, 6).map((item) => (
+              <Col key={item.id} xs={12} md={6} lg={4}>
+                <article className="vm-card vm-feedback-card h-100 p-4">
+                  <div className="d-flex justify-content-between align-items-start gap-2 mb-3">
+                    <div className="vm-feedback-stars" aria-label={`${item.rating} out of 5 stars`}>
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <i
+                          key={star}
+                          className={`bi ${star <= item.rating ? 'bi-star-fill' : 'bi-star'}`}
+                        ></i>
+                      ))}
+                    </div>
+                    <span className="vm-feedback-date">{item.date}</span>
+                  </div>
+
+                  <p className="vm-feedback-text mb-4">“{item.message}”</p>
+
+                  <div className="d-flex align-items-center gap-3 mt-auto min-w-0">
+                    <span className="vm-feedback-avatar">{getInitials(item.name)}</span>
+                    <div className="min-w-0 flex-grow-1">
+                      <h3 className="vm-feedback-name mb-0 text-truncate">{item.name}</h3>
+                      <p className="vm-feedback-meta mb-0 text-truncate">{item.business}</p>
+                    </div>
+                  </div>
+                </article>
               </Col>
             ))}
           </Row>
@@ -171,11 +241,6 @@ function Home() {
         </Container>
       </section>
 
-      <SchemeModal
-        scheme={selectedScheme}
-        show={Boolean(selectedScheme)}
-        onHide={() => setSelectedScheme(null)}
-      />
     </div>
   );
 }
