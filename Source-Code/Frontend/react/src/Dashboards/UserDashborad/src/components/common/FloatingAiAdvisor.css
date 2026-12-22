@@ -1,0 +1,195 @@
+/* Fixed Right-Hand-Side Sticky AI Business Advisor styles */
+.usr-floating-ai {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 1055;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.usr-floating-ai__launcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: linear-gradient(135deg, var(--usr-navy-dark) 0%, var(--usr-navy) 100%);
+  color: #ffffff;
+  border: 2px solid var(--usr-gold);
+  border-radius: 999px;
+  padding: 0.6rem 1.15rem 0.6rem 0.7rem;
+  box-shadow: 0 10px 26px rgba(22, 41, 72, 0.28);
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.usr-floating-ai__launcher:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(22, 41, 72, 0.35);
+}
+
+.usr-floating-ai__launcher-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: var(--usr-gold);
+  color: var(--usr-navy-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.usr-floating-ai__panel {
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  height: 450px;
+  max-height: calc(100vh - 110px);
+  background-color: var(--usr-surface);
+  border: 1.5px solid var(--usr-gold);
+  border-radius: 14px;
+  box-shadow: var(--usr-shadow-md);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.usr-floating-ai__header {
+  background-color: var(--usr-navy-dark);
+  color: #ffffff;
+  padding: 0.8rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--usr-gold);
+}
+
+.usr-floating-ai__badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background-color: rgba(205, 170, 128, 0.2);
+  border: 1px solid var(--usr-gold);
+  color: var(--usr-gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.usr-floating-ai__title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.usr-floating-ai__sub {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.usr-floating-ai__head-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.usr-floating-ai__head-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.usr-floating-ai__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0.85rem;
+  background-color: var(--usr-surface-muted);
+}
+
+.usr-floating-ai__prompt-btn {
+  width: 100%;
+  text-align: left;
+  background-color: var(--usr-surface);
+  border: 1px solid var(--usr-border);
+  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--usr-navy-dark);
+  cursor: pointer;
+}
+
+.usr-floating-ai__prompt-btn:hover {
+  background-color: var(--usr-gold-soft);
+  border-color: var(--usr-gold);
+}
+
+.usr-floating-ai__msgs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.usr-floating-ai__bubble {
+  max-width: 88%;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.usr-floating-ai__bubble--ai {
+  align-self: flex-start;
+  background-color: var(--usr-surface);
+  border: 1px solid var(--usr-border);
+  color: var(--usr-navy-dark);
+}
+
+.usr-floating-ai__bubble--user {
+  align-self: flex-end;
+  background-color: var(--usr-navy-dark);
+  color: #ffffff;
+}
+
+.usr-floating-ai__time {
+  font-size: 0.66rem;
+  opacity: 0.72;
+  margin-top: 0.25rem;
+  text-align: right;
+}
+
+.usr-floating-ai__footer {
+  padding: 0.65rem 0.75rem;
+  background-color: var(--usr-surface);
+  border-top: 1px solid var(--usr-border);
+  display: flex;
+  gap: 0.45rem;
+}
+
+@media (max-width: 575.98px) {
+  .usr-floating-ai {
+    right: 12px;
+    bottom: 14px;
+  }
+
+  .usr-floating-ai__launcher-text {
+    display: none;
+  }
+
+  .usr-floating-ai__launcher {
+    padding: 0.45rem;
+  }
+}

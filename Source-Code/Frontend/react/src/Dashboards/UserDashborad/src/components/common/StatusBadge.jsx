@@ -8,11 +8,14 @@ const STATUS_TONE_MAP = {
   applied: 'success',
   income: 'success',
   completed: 'success',
+  resolved: 'success',
 
   pending: 'warning',
   'pending verification': 'warning',
   'check fit': 'warning',
   'eligible for co-owner': 'warning',
+  'in progress': 'warning',
+  complaint: 'warning',
   medium: 'warning',
 
   expense: 'expense',
@@ -22,6 +25,8 @@ const STATUS_TONE_MAP = {
   inactive: 'danger',
   high: 'danger',
 
+  open: 'info',
+  feedback: 'info',
   recommended: 'info',
   'high impact': 'navy',
   'quick win': 'gold',

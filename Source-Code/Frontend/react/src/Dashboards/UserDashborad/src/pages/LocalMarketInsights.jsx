@@ -16,7 +16,7 @@ import './LocalMarketInsights.css';
  * business opportunities, and seasonal demand calendar.
  */
 function LocalMarketInsights() {
-  const { business } = useCustomerData();
+  const { business, t } = useCustomerData();
   const locationLabel = [business.village, business.taluka, business.district]
     .filter(Boolean)
     .join(', ');
@@ -24,22 +24,17 @@ function LocalMarketInsights() {
   return (
     <div className="usr-market-page">
       <PageHeader
-        title="Local Market Insights"
-        subtitle={
-          locationLabel
-            ? `Hyperlocal demand intelligence around ${locationLabel}.`
-            : 'Discover local product demand, seasonal opportunities, and nearby market trends.'
-        }
+        title={t.market.title}
+        subtitle={locationLabel || t.market.subtitleDefault}
         icon="bi-geo-alt-fill"
         actions={
           <span className="usr-location-chip">
             <i className="bi bi-geo-alt-fill text-danger me-1" aria-hidden="true" />
-            {business.district ? `${business.district} Market` : 'Set Location in My Business'}
+            {business.district ? `${business.district}` : t.market.setLocationBadge}
           </span>
         }
       />
 
-      {/* Local Demand Chart + Top Rising Products */}
       <Row className="g-3 mb-4">
         <Col xs={12} lg={7}>
           <section className="usr-panel h-100">
@@ -49,8 +44,8 @@ function LocalMarketInsights() {
                   <i className="bi bi-bar-chart-fill" />
                 </span>
                 <div>
-                  <h2 className="usr-panel-title">Top Demanded Categories Nearby</h2>
-                  <p className="usr-panel-subtitle">Local buyer demand index</p>
+                  <h2 className="usr-panel-title">{t.market.topDemanded}</h2>
+                  <p className="usr-panel-subtitle">{t.market.topDemandedSub}</p>
                 </div>
               </div>
             </div>
@@ -58,8 +53,8 @@ function LocalMarketInsights() {
               {LOCAL_MARKET_TRENDS.length === 0 ? (
                 <EmptyState
                   icon="bi-bar-chart"
-                  title="No local demand data yet"
-                  message="Connect the hyperlocal market feed to view category demand scores."
+                  title={t.market.noDemandTitle}
+                  message={t.market.noDemandMsg}
                 />
               ) : (
                 <LocalDemandChart data={LOCAL_MARKET_TRENDS} height={265} />
@@ -76,8 +71,8 @@ function LocalMarketInsights() {
                   <i className="bi bi-graph-up-arrow" />
                 </span>
                 <div>
-                  <h2 className="usr-panel-title">Demand Growth Snapshot</h2>
-                  <p className="usr-panel-subtitle">Month-on-month search & enquiry rise</p>
+                  <h2 className="usr-panel-title">{t.market.growthSnapshot}</h2>
+                  <p className="usr-panel-subtitle">{t.market.growthSnapshotSub}</p>
                 </div>
               </div>
             </div>
@@ -85,8 +80,8 @@ function LocalMarketInsights() {
               {LOCAL_MARKET_TRENDS.length === 0 ? (
                 <EmptyState
                   icon="bi-geo-alt"
-                  title="No trend snapshot yet"
-                  message="Regional product growth indicators will appear here."
+                  title={t.market.noTrendTitle}
+                  message={t.market.noTrendMsg}
                 />
               ) : (
                 LOCAL_MARKET_TRENDS.map((item) => (
@@ -106,21 +101,20 @@ function LocalMarketInsights() {
         </Col>
       </Row>
 
-      {/* Nearby Opportunities */}
       <section className="mb-4">
         <div className="usr-panel-heading-wrap mb-3">
           <span className="usr-panel-icon" aria-hidden="true">
             <i className="bi bi-geo-alt-fill" />
           </span>
-          <h2 className="usr-panel-title">Hyperlocal Business Opportunities</h2>
+          <h2 className="usr-panel-title">{t.market.opportunitiesTitle}</h2>
         </div>
 
         {LOCAL_OPPORTUNITIES.length === 0 ? (
           <section className="usr-panel">
             <EmptyState
               icon="bi-pin-map"
-              title="No local opportunities listed yet"
-              message="Set your village and district under My Business and connect the market API to see local gaps."
+              title={t.market.noOppTitle}
+              message={t.market.noOppMsg}
             />
           </section>
         ) : (
@@ -148,7 +142,6 @@ function LocalMarketInsights() {
         )}
       </section>
 
-      {/* Seasonal Demand Calendar */}
       <section className="usr-panel">
         <div className="usr-panel-header">
           <div className="usr-panel-heading-wrap">
@@ -156,16 +149,16 @@ function LocalMarketInsights() {
               <i className="bi bi-calendar-event-fill" />
             </span>
             <div>
-              <h2 className="usr-panel-title">Seasonal Rural Demand Calendar</h2>
-              <p className="usr-panel-subtitle">Plan inventory purchases ahead of local harvest & festive peaks</p>
+              <h2 className="usr-panel-title">{t.market.calendarTitle}</h2>
+              <p className="usr-panel-subtitle">{t.market.calendarSub}</p>
             </div>
           </div>
         </div>
         {SEASONAL_CALENDAR.length === 0 ? (
           <EmptyState
             icon="bi-calendar3"
-            title="No seasonal calendar loaded yet"
-            message="Seasonal demand schedules for your region will appear here."
+            title={t.market.noCalTitle}
+            message={t.market.noCalMsg}
           />
         ) : (
           <div className="table-responsive">

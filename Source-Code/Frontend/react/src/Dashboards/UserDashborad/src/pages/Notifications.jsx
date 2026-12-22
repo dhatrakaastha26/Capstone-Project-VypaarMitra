@@ -15,7 +15,7 @@ const TONE_ICON_MAP = {
 };
 
 /**
- * Notifications page: view all updates, filter unread/all, mark read, or remove alerts.
+ * Notifications page: accessible from Topbar bell dropdown.
  */
 function Notifications() {
   const navigate = useNavigate();
@@ -25,6 +25,7 @@ function Notifications() {
     markNotificationRead,
     markAllNotificationsRead,
     deleteNotification,
+    t,
   } = useCustomerData();
 
   const [tab, setTab] = useState('All');
@@ -37,14 +38,14 @@ function Notifications() {
   return (
     <div className="usr-notif-page">
       <PageHeader
-        title="Notifications"
-        subtitle="Stay updated on business verification, scheme deadlines, and local demand alerts."
+        title={t.notifications.title}
+        subtitle={t.notifications.subtitle}
         icon="bi-bell-fill"
         actions={
           summary.unreadNotifications > 0 && (
             <Button className="usr-btn-outline" onClick={markAllNotificationsRead}>
               <i className="bi bi-check2-all" aria-hidden="true" />
-              <span>Mark All Read</span>
+              <span>{t.notifications.markAllRead}</span>
             </Button>
           )
         }
@@ -56,14 +57,14 @@ function Notifications() {
           className={`usr-filter-pill ${tab === 'All' ? 'usr-filter-pill--active' : ''}`}
           onClick={() => setTab('All')}
         >
-          All ({notifications.length})
+          {t.notifications.all} ({notifications.length})
         </button>
         <button
           type="button"
           className={`usr-filter-pill ${tab === 'Unread' ? 'usr-filter-pill--active' : ''}`}
           onClick={() => setTab('Unread')}
         >
-          Unread ({summary.unreadNotifications})
+          {t.notifications.unread} ({summary.unreadNotifications})
         </button>
       </div>
 
@@ -71,8 +72,8 @@ function Notifications() {
         {visibleNotifications.length === 0 ? (
           <EmptyState
             icon="bi-bell-slash"
-            title="No notifications yet"
-            message="Important account updates, scheme alerts, and verification notices will appear here."
+            title={t.notifications.emptyTitle}
+            message={t.notifications.emptyMsg}
           />
         ) : (
           <ul className="usr-notif-list">
@@ -105,7 +106,7 @@ function Notifications() {
                         navigate(item.link);
                       }}
                     >
-                      Open
+                      {t.notifications.open}
                     </Button>
                   )}
                   {!item.read && (
@@ -115,7 +116,7 @@ function Notifications() {
                       className="border"
                       onClick={() => markNotificationRead(item.id)}
                     >
-                      Mark read
+                      {t.notifications.markRead}
                     </Button>
                   )}
                   <button

@@ -5,17 +5,18 @@ import { useCustomerData } from '../../context/CustomerDataContext';
 import './Topbar.css';
 
 const QUICK_PAGES = [
-  { label: 'Dashboard', path: '/', icon: 'bi-grid-1x2-fill' },
-  { label: 'My Business', path: '/my-business', icon: 'bi-shop' },
-  { label: 'AI Business Advisor', path: '/ai-advisor', icon: 'bi-robot' },
-  { label: 'Financial Management', path: '/financial-management', icon: 'bi-wallet2' },
-  { label: 'Growth Recommendations', path: '/growth-recommendations', icon: 'bi-graph-up-arrow' },
-  { label: 'Government Schemes', path: '/government-schemes', icon: 'bi-bank2' },
-  { label: 'Local Market Insights', path: '/local-market-insights', icon: 'bi-geo-alt-fill' },
-  { label: 'Business Resources', path: '/business-resources', icon: 'bi-journal-bookmark-fill' },
-  { label: 'Notifications', path: '/notifications', icon: 'bi-bell-fill' },
-  { label: 'My Profile', path: '/profile', icon: 'bi-person-fill' },
-  { label: 'Settings', path: '/settings', icon: 'bi-gear-fill' },
+  { labelKey: 'dashboard', path: '/', icon: 'bi-grid-1x2-fill' },
+  { labelKey: 'myBusiness', path: '/my-business', icon: 'bi-shop' },
+  { labelKey: 'aiAdvisor', path: '/ai-advisor', icon: 'bi-robot' },
+  { labelKey: 'financialManagement', path: '/financial-management', icon: 'bi-wallet2' },
+  { labelKey: 'growthRecommendations', path: '/growth-recommendations', icon: 'bi-graph-up-arrow' },
+  { labelKey: 'governmentSchemes', path: '/government-schemes', icon: 'bi-bank2' },
+  { labelKey: 'localMarketInsights', path: '/local-market-insights', icon: 'bi-geo-alt-fill' },
+  { labelKey: 'businessResources', path: '/business-resources', icon: 'bi-journal-bookmark-fill' },
+  { labelKey: 'feedback', path: '/feedback', icon: 'bi-chat-left-text-fill' },
+  { labelKey: 'notifications', path: '/notifications', icon: 'bi-bell-fill' },
+  { labelKey: 'myProfile', path: '/profile', icon: 'bi-person-fill' },
+  { labelKey: 'settings', path: '/settings', icon: 'bi-gear-fill' },
 ];
 
 /**
@@ -29,6 +30,7 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile, onRequestLogout })
     schemes,
     notifications,
     summary,
+    t,
     markNotificationRead,
     markAllNotificationsRead,
   } = useCustomerData();
@@ -36,12 +38,12 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile, onRequestLogout })
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
 
-  const displayName = profile.fullName?.trim() || 'Entrepreneur';
-  const displayBusiness = business.name?.trim() || 'Business Profile';
+  const displayName = profile.fullName?.trim() || t.brand.entrepreneur;
+  const displayBusiness = business.name?.trim() || t.topbar.businessProfileFallback;
   const displayLocation =
     profile.village || profile.district
       ? [profile.village, profile.district].filter(Boolean).join(', ')
-      : 'Complete profile location';
+      : t.topbar.completeLocation;
 
   const initials = useMemo(() => {
     const name = profile.fullName?.trim();
@@ -58,12 +60,12 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile, onRequestLogout })
     const q = query.trim().toLowerCase();
     if (!q) return { pages: [], schemeMatches: [] };
     return {
-      pages: QUICK_PAGES.filter((p) => p.label.toLowerCase().includes(q)).slice(0, 4),
+      pages: QUICK_PAGES.filter((p) => t.nav[p.labelKey].toLowerCase().includes(q)).slice(0, 4),
       schemeMatches: schemes
         .filter((s) => s.name?.toLowerCase().includes(q) || s.category?.toLowerCase().includes(q))
         .slice(0, 3),
     };
-  }, [query, schemes]);
+  }, [query, schemes, t]);
 
   const hasResults = searchResults.pages.length > 0 || searchResults.schemeMatches.length > 0;
 
@@ -76,7 +78,6 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile, onRequestLogout })
   return (
     <header className="usr-topbar">
       <div className="usr-topbar__left">
-        {/* Desktop collapse button */}
         <button
           type="button"
           className="usr-topbar__toggle d-none d-lg-inline-flex"
@@ -87,7 +88,6 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile, onRequestLogout })
           <i className={`bi ${collapsed ? 'bi-layout-sidebar-inset' : 'bi-layout-sidebar'}`} />
         </button>
 
-        {/* Mobile menu button */}
         <button
           type="button"
           className="usr-topbar__toggle d-lg-none"
@@ -103,23 +103,25 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile, onRequestLogout })
           <input
             type="search"
             className="usr-topbar__search-input"
-            placeholder="Search pages, schemes, insights..."
+            placeholder={t.topbar.searchPlaceholder}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => setSearchFocused(true)}
             onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
-            aria-label="Search dashboard"
+            aria-label={t.topbar.searchPlaceholder}
           />
 
           {searchFocused && query.trim().length > 0 && (
             <div className="usr-topbar__search-results">
               {!hasResults ? (
-                <div className="p-3 small text-muted text-center">No matches for "{query}"</div>
+                <div className="p-3 small text-muted text-center">
+                  {t.topbar.noMatches} "{query}"
+                </div>
               ) : (
                 <>
                   {searchResults.pages.length > 0 && (
                     <>
-                      <div className="usr-topbar__search-group">Sections</div>
+                      <div className="usr-topbar__search-group">{t.topbar.sectionsGroup}</div>
                       {searchResults.pages.map((page) => (
                         <button
                           key={page.path}
@@ -129,7 +131,7 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile, onRequestLogout })
                         >
                           <span className="d-inline-flex align-items-center gap-2">
                             <i className={`bi ${page.icon} text-muted`} aria-hidden="true" />
-                            <span>{page.label}</span>
+                            <span>{t.nav[page.labelKey]}</span>
                           </span>
                           <i className="bi bi-arrow-right-short text-muted" />
                         </button>
@@ -139,7 +141,7 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile, onRequestLogout })
 
                   {searchResults.schemeMatches.length > 0 && (
                     <>
-                      <div className="usr-topbar__search-group">Government Schemes</div>
+                      <div className="usr-topbar__search-group">{t.topbar.schemesGroup}</div>
                       {searchResults.schemeMatches.map((scheme) => (
                         <button
                           key={scheme.id}
@@ -160,10 +162,10 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile, onRequestLogout })
         </div>
       </div>
 
-      {/* Right Controls: Notifications + Profile */}
+      {/* Right Controls: Notifications Bell + Profile */}
       <div className="usr-topbar__right">
         <Dropdown align="end">
-          <Dropdown.Toggle as="button" type="button" className="usr-topbar__icon-btn" aria-label="Notifications">
+          <Dropdown.Toggle as="button" type="button" className="usr-topbar__icon-btn" aria-label={t.topbar.notificationsTitle}>
             <i className="bi bi-bell-fill" />
             {summary.unreadNotifications > 0 && (
               <span className="usr-topbar__dot-badge">{summary.unreadNotifications}</span>
@@ -174,7 +176,7 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile, onRequestLogout })
             <div className="usr-topbar__notif-header">
               <span className="fw-semibold small text-dark d-inline-flex align-items-center gap-1">
                 <i className="bi bi-bell-fill" aria-hidden="true" />
-                Notifications
+                {t.topbar.notificationsTitle}
               </span>
               {summary.unreadNotifications > 0 && (
                 <button
@@ -182,14 +184,14 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile, onRequestLogout })
                   className="btn btn-link btn-sm p-0 text-decoration-none"
                   onClick={markAllNotificationsRead}
                 >
-                  Mark all read
+                  {t.topbar.markAllRead}
                 </button>
               )}
             </div>
 
             <div style={{ maxHeight: 280, overflowY: 'auto' }}>
               {notifications.length === 0 ? (
-                <div className="p-3 text-center small text-muted">No notifications yet.</div>
+                <div className="p-3 text-center small text-muted">{t.topbar.noNotifications}</div>
               ) : (
                 notifications.slice(0, 5).map((item) => (
                   <button
@@ -219,7 +221,7 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile, onRequestLogout })
                 className="btn btn-link btn-sm p-0 text-decoration-none fw-medium"
                 onClick={() => navigate('/notifications')}
               >
-                View all notifications
+                {t.topbar.viewAllNotifications}
               </button>
             </div>
           </Dropdown.Menu>
@@ -243,20 +245,20 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile, onRequestLogout })
             </Dropdown.Header>
             <Dropdown.Item onClick={() => navigate('/profile')}>
               <i className="bi bi-person-fill me-2" />
-              My Profile
+              {t.nav.myProfile}
             </Dropdown.Item>
             <Dropdown.Item onClick={() => navigate('/my-business')}>
               <i className="bi bi-shop me-2" />
-              My Business
+              {t.nav.myBusiness}
             </Dropdown.Item>
             <Dropdown.Item onClick={() => navigate('/settings')}>
               <i className="bi bi-gear-fill me-2" />
-              Settings
+              {t.nav.settings}
             </Dropdown.Item>
             <Dropdown.Divider />
             <Dropdown.Item className="text-danger" onClick={onRequestLogout}>
               <i className="bi bi-box-arrow-left me-2" />
-              Logout
+              {t.nav.logout}
             </Dropdown.Item>
           </Dropdown.Menu>
         </Dropdown>

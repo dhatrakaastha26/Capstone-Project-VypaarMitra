@@ -11,7 +11,7 @@ import './GovernmentSchemes.css';
  * inspect eligibility criteria & required documents, bookmark, and track applications.
  */
 function GovernmentSchemes() {
-  const { schemes, toggleSchemeBookmark, markSchemeApplied } = useCustomerData();
+  const { schemes, toggleSchemeBookmark, markSchemeApplied, t } = useCustomerData();
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [selectedScheme, setSelectedScheme] = useState(null);
@@ -37,8 +37,8 @@ function GovernmentSchemes() {
   return (
     <div className="usr-schemes-page">
       <PageHeader
-        title="Government Schemes"
-        subtitle="Explore loans, capital subsidies, and rural business support programs matched to your profile."
+        title={t.schemes.title}
+        subtitle={t.schemes.subtitle}
         icon="bi-bank2"
       />
 
@@ -49,10 +49,10 @@ function GovernmentSchemes() {
               <i className="bi bi-search" aria-hidden="true" />
               <Form.Control
                 type="search"
-                placeholder="Search schemes..."
+                placeholder={t.schemes.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label="Search government schemes"
+                aria-label={t.schemes.searchPlaceholder}
               />
             </div>
 
@@ -64,7 +64,7 @@ function GovernmentSchemes() {
                   className={`usr-filter-pill ${categoryFilter === cat ? 'usr-filter-pill--active' : ''}`}
                   onClick={() => setCategoryFilter(cat)}
                 >
-                  {cat}
+                  {cat === 'All' ? t.growth.all : cat}
                 </button>
               ))}
             </div>
@@ -76,8 +76,8 @@ function GovernmentSchemes() {
         <section className="usr-panel">
           <EmptyState
             icon="bi-bank2"
-            title="No government schemes loaded yet"
-            message="Connect the government schemes API to display scheme benefits, eligibility criteria, and application steps."
+            title={t.schemes.emptyTitle}
+            message={t.schemes.emptyMsg}
           />
         </section>
       ) : (
@@ -98,7 +98,6 @@ function GovernmentSchemes() {
                     className={`usr-bookmark-btn ${scheme.bookmarked ? 'usr-bookmark-btn--saved' : ''}`}
                     onClick={() => toggleSchemeBookmark(scheme.id)}
                     aria-label={scheme.bookmarked ? 'Remove bookmark' : 'Save scheme'}
-                    title={scheme.bookmarked ? 'Saved' : 'Save scheme'}
                   >
                     <i className={`bi ${scheme.bookmarked ? 'bi-bookmark-fill' : 'bi-bookmark'}`} />
                   </button>
@@ -110,15 +109,15 @@ function GovernmentSchemes() {
 
                 <div className="usr-scheme-card__highlights">
                   <div>
-                    <span className="usr-scheme-meta-label">Key Benefit</span>
+                    <span className="usr-scheme-meta-label">{t.schemes.keyBenefit}</span>
                     <span className="usr-scheme-meta-val">{scheme.benefit}</span>
                   </div>
                   <div>
-                    <span className="usr-scheme-meta-label">Rate / Subsidy</span>
+                    <span className="usr-scheme-meta-label">{t.schemes.rateSubsidy}</span>
                     <span className="usr-scheme-meta-val">{scheme.interestOrSubsidy}</span>
                   </div>
                   <div>
-                    <span className="usr-scheme-meta-label">Deadline</span>
+                    <span className="usr-scheme-meta-label">{t.schemes.deadline}</span>
                     <span className="usr-scheme-meta-val">{scheme.deadline}</span>
                   </div>
                 </div>
@@ -130,7 +129,7 @@ function GovernmentSchemes() {
                     onClick={() => setSelectedScheme(scheme)}
                   >
                     <i className="bi bi-file-earmark-text" aria-hidden="true" />
-                    <span>Eligibility & Docs</span>
+                    <span>{t.schemes.eligibilityDocs}</span>
                   </Button>
 
                   <Button
@@ -140,7 +139,7 @@ function GovernmentSchemes() {
                     onClick={() => markSchemeApplied(scheme.id)}
                   >
                     <i className={`bi ${scheme.applied ? 'bi-check-circle-fill text-success' : 'bi-send-check'}`} />
-                    <span>{scheme.applied ? 'Application Tracked' : 'Mark as Applied'}</span>
+                    <span>{scheme.applied ? t.schemes.applicationTracked : t.schemes.markApplied}</span>
                   </Button>
                 </div>
               </article>
@@ -149,7 +148,6 @@ function GovernmentSchemes() {
         </Row>
       )}
 
-      {/* Scheme Detail Modal */}
       <Modal show={Boolean(selectedScheme)} onHide={() => setSelectedScheme(null)} centered size="lg">
         {selectedScheme && (
           <>
@@ -163,7 +161,7 @@ function GovernmentSchemes() {
               <Row className="g-3">
                 <Col xs={12} md={6}>
                   <div className="usr-scheme-modal-box">
-                    <h3 className="usr-scheme-modal-heading">Eligibility Criteria</h3>
+                    <h3 className="usr-scheme-modal-heading">{t.schemes.eligibilityCriteria}</h3>
                     <ul>
                       {selectedScheme.eligibilityCriteria.map((item) => (
                         <li key={item}>{item}</li>
@@ -173,7 +171,7 @@ function GovernmentSchemes() {
                 </Col>
                 <Col xs={12} md={6}>
                   <div className="usr-scheme-modal-box">
-                    <h3 className="usr-scheme-modal-heading">Required Documents</h3>
+                    <h3 className="usr-scheme-modal-heading">{t.schemes.requiredDocs}</h3>
                     <ul>
                       {selectedScheme.documents.map((doc) => (
                         <li key={doc}>{doc}</li>
@@ -185,7 +183,7 @@ function GovernmentSchemes() {
             </Modal.Body>
             <Modal.Footer>
               <Button variant="light" className="border" onClick={() => setSelectedScheme(null)}>
-                Close
+                {t.schemes.close}
               </Button>
               {!selectedScheme.applied && (
                 <Button
@@ -195,7 +193,7 @@ function GovernmentSchemes() {
                     setSelectedScheme(null);
                   }}
                 >
-                  Mark Application Started
+                  {t.schemes.markApplied}
                 </Button>
               )}
             </Modal.Footer>

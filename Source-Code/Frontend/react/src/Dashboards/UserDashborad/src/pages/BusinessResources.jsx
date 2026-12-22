@@ -11,7 +11,7 @@ import './BusinessResources.css';
  * with reader modal and completion tracking.
  */
 function BusinessResources() {
-  const { resources, toggleResourceCompleted, toggleResourceBookmark } = useCustomerData();
+  const { resources, toggleResourceCompleted, toggleResourceBookmark, t } = useCustomerData();
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [activeResource, setActiveResource] = useState(null);
 
@@ -28,8 +28,8 @@ function BusinessResources() {
   return (
     <div className="usr-resources-page">
       <PageHeader
-        title="Business Resources"
-        subtitle="Easy-to-follow guides on bookkeeping, digital payments, Udyam compliance, and store growth."
+        title={t.resources.title}
+        subtitle={t.resources.subtitle}
         icon="bi-journal-bookmark-fill"
       />
 
@@ -37,8 +37,8 @@ function BusinessResources() {
         <section className="usr-panel">
           <EmptyState
             icon="bi-journal-bookmark"
-            title="No learning resources loaded yet"
-            message="Connect the resources API to display rural business guides, checklists, and playbooks."
+            title={t.resources.emptyTitle}
+            message={t.resources.emptyMsg}
           />
         </section>
       ) : (
@@ -51,7 +51,7 @@ function BusinessResources() {
                 className={`usr-filter-pill ${selectedCategory === cat ? 'usr-filter-pill--active' : ''}`}
                 onClick={() => setSelectedCategory(cat)}
               >
-                {cat}
+                {cat === 'All' ? t.growth.all : cat}
               </button>
             ))}
           </div>
@@ -66,7 +66,7 @@ function BusinessResources() {
                         <i className="bi bi-journal-bookmark-fill" />
                       </span>
                       <StatusBadge
-                        status={res.completed ? 'Completed' : res.format}
+                        status={res.completed ? t.resources.completed : res.format}
                         tone={res.completed ? 'success' : 'navy'}
                       />
                     </div>
@@ -92,7 +92,7 @@ function BusinessResources() {
                   <div className="usr-res-card__footer">
                     <Button className="usr-btn-primary" size="sm" onClick={() => setActiveResource(res)}>
                       <i className="bi bi-book" aria-hidden="true" />
-                      <span>Read Guide</span>
+                      <span>{t.resources.readGuide}</span>
                     </Button>
 
                     <Button
@@ -101,7 +101,7 @@ function BusinessResources() {
                       onClick={() => toggleResourceCompleted(res.id)}
                     >
                       <i className={`bi ${res.completed ? 'bi-check-circle-fill text-success' : 'bi-circle'}`} />
-                      <span>{res.completed ? 'Completed' : 'Mark Completed'}</span>
+                      <span>{res.completed ? t.resources.completed : t.resources.markCompleted}</span>
                     </Button>
                   </div>
                 </article>
@@ -111,7 +111,6 @@ function BusinessResources() {
         </>
       )}
 
-      {/* Reader Modal */}
       <Modal show={Boolean(activeResource)} onHide={() => setActiveResource(null)} centered>
         {activeResource && (
           <>
@@ -124,7 +123,7 @@ function BusinessResources() {
               </div>
               <p className="small mb-3">{activeResource.summary}</p>
               <div className="usr-res-modal-box">
-                <h3 className="usr-res-modal-box__title">Key Action Checklist</h3>
+                <h3 className="usr-res-modal-box__title">{t.resources.keyChecklist}</h3>
                 <ul>
                   {activeResource.keyTakeaways.map((point) => (
                     <li key={point}>{point}</li>
@@ -134,7 +133,7 @@ function BusinessResources() {
             </Modal.Body>
             <Modal.Footer>
               <Button variant="light" className="border" onClick={() => setActiveResource(null)}>
-                Close
+                {t.resources.close}
               </Button>
               <Button
                 className="usr-btn-primary"
@@ -145,7 +144,7 @@ function BusinessResources() {
                   setActiveResource(null);
                 }}
               >
-                {activeResource.completed ? 'Done' : 'Complete & Close'}
+                {activeResource.completed ? t.resources.done : t.resources.completeClose}
               </Button>
             </Modal.Footer>
           </>

@@ -3,11 +3,15 @@
  * All mock/placeholder records have been removed. Populate these via backend APIs.
  */
 
+export const DEFAULT_ACCOUNT_PASSWORD = 'Entrepreneur@123';
+
 export const INITIAL_USER_PROFILE = {
   id: '',
   fullName: '',
   phone: '',
+  phoneVerified: false,
   email: '',
+  emailVerified: false,
   village: '',
   taluka: '',
   district: '',
@@ -35,6 +39,7 @@ export const INITIAL_BUSINESS = {
   pincode: '',
   gstNumber: '',
   phone: '',
+  email: '',
   openingHours: '',
   upiEnabled: false,
   description: '',
@@ -44,13 +49,6 @@ export const INITIAL_BUSINESS = {
 export const MONTHLY_PERFORMANCE_SERIES = [];
 
 export const INITIAL_TRANSACTIONS = [];
-
-export const AI_SUGGESTED_QUESTIONS = [
-  'How can I increase profit during the next harvest season?',
-  'Which government loan suits a small rural shop expansion?',
-  'How do I reduce stock waste on daily inventory?',
-  'What local products have rising demand in my district?',
-];
 
 export const INITIAL_AI_MESSAGES = [];
 
@@ -67,6 +65,8 @@ export const SEASONAL_CALENDAR = [];
 export const INITIAL_RESOURCES = [];
 
 export const INITIAL_NOTIFICATIONS = [];
+
+export const INITIAL_FEEDBACKS = [];
 
 export const INITIAL_SETTINGS = {
   language: 'en',

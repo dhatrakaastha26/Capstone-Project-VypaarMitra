@@ -18,7 +18,8 @@ const TXN_CATEGORIES = {
  * trend chart, Add Transaction modal, and searchable transaction history.
  */
 function FinancialManagement() {
-  const { transactions, monthlyPerformance, summary, addTransaction, deleteTransaction } = useCustomerData();
+  const { transactions, monthlyPerformance, summary, addTransaction, deleteTransaction, t } =
+    useCustomerData();
 
   const [typeFilter, setTypeFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -36,13 +37,13 @@ function FinancialManagement() {
 
   const filteredTransactions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return transactions.filter((t) => {
-      const matchesType = typeFilter === 'All' || t.type === typeFilter;
+    return transactions.filter((tr) => {
+      const matchesType = typeFilter === 'All' || tr.type === typeFilter;
       const matchesQuery =
         !q ||
-        t.title.toLowerCase().includes(q) ||
-        t.category.toLowerCase().includes(q) ||
-        t.mode.toLowerCase().includes(q);
+        tr.title.toLowerCase().includes(q) ||
+        tr.category.toLowerCase().includes(q) ||
+        tr.mode.toLowerCase().includes(q);
       return matchesType && matchesQuery;
     });
   }, [transactions, typeFilter, searchQuery]);
@@ -74,13 +75,13 @@ function FinancialManagement() {
   return (
     <div className="usr-finance-page">
       <PageHeader
-        title="Financial Management"
-        subtitle="Track daily business income, expenses, estimated profit, and cash/UPI entries."
+        title={t.finance.title}
+        subtitle={t.finance.subtitle}
         icon="bi-wallet2"
         actions={
           <Button className="usr-btn-primary" onClick={() => setShowAddModal(true)}>
             <i className="bi bi-plus-lg" aria-hidden="true" />
-            <span>Add Entry</span>
+            <span>{t.finance.addEntry}</span>
           </Button>
         }
       />
@@ -89,29 +90,29 @@ function FinancialManagement() {
       <Row className="g-3 mb-4">
         <Col xs={12} md={4}>
           <StatCard
-            label="Total Income"
+            label={t.home.totalIncome}
             value={`₹${summary.totalIncome.toLocaleString('en-IN')}`}
             icon="bi-cash-stack"
             tone="income"
-            helper={`${transactions.filter((t) => t.type === 'Income').length} income entries`}
+            helper={`${transactions.filter((tr) => tr.type === 'Income').length} ${t.finance.incomeEntries}`}
           />
         </Col>
         <Col xs={12} md={4}>
           <StatCard
-            label="Total Expenses"
+            label={t.home.totalExpenses}
             value={`₹${summary.totalExpenses.toLocaleString('en-IN')}`}
             icon="bi-receipt-cutoff"
             tone="expense"
-            helper={`${transactions.filter((t) => t.type === 'Expense').length} expense entries`}
+            helper={`${transactions.filter((tr) => tr.type === 'Expense').length} ${t.finance.expenseEntries}`}
           />
         </Col>
         <Col xs={12} md={4}>
           <StatCard
-            label="Estimated Profit"
+            label={t.home.estimatedProfit}
             value={`₹${summary.estimatedProfit.toLocaleString('en-IN')}`}
             icon="bi-graph-up-arrow"
             tone={summary.estimatedProfit >= 0 ? 'profit' : 'danger'}
-            helper={`Net Profit Margin: ${summary.profitMargin}%`}
+            helper={`${t.finance.netMargin} ${summary.profitMargin}%`}
           />
         </Col>
       </Row>
@@ -124,8 +125,8 @@ function FinancialManagement() {
               <i className="bi bi-bar-chart-line-fill" />
             </span>
             <div>
-              <h2 className="usr-panel-title">Monthly Income vs Expenses</h2>
-              <p className="usr-panel-subtitle">Cashflow overview in INR (₹)</p>
+              <h2 className="usr-panel-title">{t.finance.monthlyChartTitle}</h2>
+              <p className="usr-panel-subtitle">{t.finance.monthlyChartSub}</p>
             </div>
           </div>
         </div>
@@ -133,8 +134,8 @@ function FinancialManagement() {
           {monthlyPerformance.length === 0 ? (
             <EmptyState
               icon="bi-bar-chart-line"
-              title="No monthly chart data yet"
-              message="Add your first income or expense entry to visualize your business cashflow."
+              title={t.finance.noChartTitle}
+              message={t.finance.noChartMsg}
             />
           ) : (
             <IncomeExpenseChart data={monthlyPerformance} height={265} />
@@ -150,8 +151,8 @@ function FinancialManagement() {
               <i className="bi bi-receipt" />
             </span>
             <div>
-              <h2 className="usr-panel-title">Transaction History</h2>
-              <p className="usr-panel-subtitle">Recorded cash, UPI, and bank entries</p>
+              <h2 className="usr-panel-title">{t.finance.historyTitle}</h2>
+              <p className="usr-panel-subtitle">{t.finance.historySub}</p>
             </div>
           </div>
 
@@ -160,10 +161,10 @@ function FinancialManagement() {
               <i className="bi bi-search" aria-hidden="true" />
               <Form.Control
                 type="search"
-                placeholder="Search transactions..."
+                placeholder={t.finance.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label="Search transactions"
+                aria-label={t.finance.searchPlaceholder}
               />
             </div>
 
@@ -171,11 +172,11 @@ function FinancialManagement() {
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
               className="usr-finance-type-select"
-              aria-label="Filter by transaction type"
+              aria-label={t.finance.allTypes}
             >
-              <option value="All">All Types</option>
-              <option value="Income">Income Only</option>
-              <option value="Expense">Expenses Only</option>
+              <option value="All">{t.finance.allTypes}</option>
+              <option value="Income">{t.finance.incomeOnly}</option>
+              <option value="Expense">{t.finance.expensesOnly}</option>
             </Form.Select>
           </div>
         </div>
@@ -183,27 +184,21 @@ function FinancialManagement() {
         {filteredTransactions.length === 0 ? (
           <EmptyState
             icon="bi-wallet2"
-            title="No transactions recorded yet"
-            message="Click 'Add Entry' to record your business income or expenses."
-            action={
-              <Button className="usr-btn-primary btn-sm" onClick={() => setShowAddModal(true)}>
-                <i className="bi bi-plus-lg" aria-hidden="true" />
-                <span>Add Entry</span>
-              </Button>
-            }
+            title={t.finance.emptyTitle}
+            message={t.finance.emptyMsg}
           />
         ) : (
           <div className="table-responsive">
             <Table className="usr-table" hover>
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Description</th>
-                  <th>Category</th>
-                  <th>Mode</th>
-                  <th>Type</th>
-                  <th className="text-end">Amount</th>
-                  <th className="text-end">Action</th>
+                  <th>{t.finance.colDate}</th>
+                  <th>{t.finance.colDesc}</th>
+                  <th>{t.finance.colCategory}</th>
+                  <th>{t.finance.colMode}</th>
+                  <th>{t.finance.colType}</th>
+                  <th className="text-end">{t.finance.colAmount}</th>
+                  <th className="text-end">{t.finance.colAction}</th>
                 </tr>
               </thead>
               <tbody>
@@ -250,7 +245,7 @@ function FinancialManagement() {
       {/* Add Transaction Modal */}
       <Modal show={showAddModal} onHide={() => setShowAddModal(false)} centered>
         <Modal.Header closeButton>
-          <Modal.Title className="fs-6 fw-bold">Record Income or Expense</Modal.Title>
+          <Modal.Title className="fs-6 fw-bold">{t.finance.modalTitle}</Modal.Title>
         </Modal.Header>
         <Form onSubmit={handleAddSubmit}>
           <Modal.Body>
@@ -263,7 +258,7 @@ function FinancialManagement() {
                 onClick={() => handleTypeSwitch('Income')}
               >
                 <i className="bi bi-arrow-down-left-circle-fill me-1" />
-                Income
+                {t.finance.income}
               </button>
               <button
                 type="button"
@@ -273,16 +268,15 @@ function FinancialManagement() {
                 onClick={() => handleTypeSwitch('Expense')}
               >
                 <i className="bi bi-arrow-up-right-circle-fill me-1" />
-                Expense
+                {t.finance.expense}
               </button>
             </div>
 
             <Form.Group className="mb-3" controlId="txn-title">
-              <Form.Label className="small fw-semibold">Description</Form.Label>
+              <Form.Label className="small fw-semibold">{t.finance.description}</Form.Label>
               <Form.Control
                 type="text"
                 required
-                placeholder="Enter transaction description"
                 value={formState.title}
                 onChange={(e) => setFormState((p) => ({ ...p, title: e.target.value }))}
               />
@@ -291,12 +285,11 @@ function FinancialManagement() {
             <Row className="g-3 mb-3">
               <Col xs={12} sm={6}>
                 <Form.Group controlId="txn-amount">
-                  <Form.Label className="small fw-semibold">Amount (₹)</Form.Label>
+                  <Form.Label className="small fw-semibold">{t.finance.amount}</Form.Label>
                   <Form.Control
                     type="number"
                     min="1"
                     required
-                    placeholder="Enter amount"
                     value={formState.amount}
                     onChange={(e) => setFormState((p) => ({ ...p, amount: e.target.value }))}
                   />
@@ -304,7 +297,7 @@ function FinancialManagement() {
               </Col>
               <Col xs={12} sm={6}>
                 <Form.Group controlId="txn-date">
-                  <Form.Label className="small fw-semibold">Date</Form.Label>
+                  <Form.Label className="small fw-semibold">{t.finance.date}</Form.Label>
                   <Form.Control
                     type="date"
                     required
@@ -318,7 +311,7 @@ function FinancialManagement() {
             <Row className="g-3 mb-3">
               <Col xs={12} sm={6}>
                 <Form.Group controlId="txn-category">
-                  <Form.Label className="small fw-semibold">Category</Form.Label>
+                  <Form.Label className="small fw-semibold">{t.finance.category}</Form.Label>
                   <Form.Select
                     value={formState.category}
                     onChange={(e) => setFormState((p) => ({ ...p, category: e.target.value }))}
@@ -333,7 +326,7 @@ function FinancialManagement() {
               </Col>
               <Col xs={12} sm={6}>
                 <Form.Group controlId="txn-mode">
-                  <Form.Label className="small fw-semibold">Payment Mode</Form.Label>
+                  <Form.Label className="small fw-semibold">{t.finance.paymentMode}</Form.Label>
                   <Form.Select
                     value={formState.mode}
                     onChange={(e) => setFormState((p) => ({ ...p, mode: e.target.value }))}
@@ -347,10 +340,9 @@ function FinancialManagement() {
             </Row>
 
             <Form.Group controlId="txn-note">
-              <Form.Label className="small fw-semibold">Note (Optional)</Form.Label>
+              <Form.Label className="small fw-semibold">{t.finance.noteOptional}</Form.Label>
               <Form.Control
                 type="text"
-                placeholder="Supplier or customer reference"
                 value={formState.note}
                 onChange={(e) => setFormState((p) => ({ ...p, note: e.target.value }))}
               />
@@ -358,10 +350,10 @@ function FinancialManagement() {
           </Modal.Body>
           <Modal.Footer>
             <Button variant="light" className="border" onClick={() => setShowAddModal(false)}>
-              Cancel
+              {t.auth.cancel}
             </Button>
             <Button type="submit" className="usr-btn-primary">
-              Save Transaction
+              {t.finance.saveTransaction}
             </Button>
           </Modal.Footer>
         </Form>

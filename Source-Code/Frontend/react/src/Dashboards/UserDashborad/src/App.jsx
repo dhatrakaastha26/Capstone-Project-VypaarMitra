@@ -4,6 +4,7 @@ import { CustomerDataProvider } from './context/CustomerDataContext';
 import AiBusinessAdvisor from './pages/AiBusinessAdvisor';
 import BusinessResources from './pages/BusinessResources';
 import DashboardHome from './pages/DashboardHome';
+import Feedback from './pages/Feedback';
 import FinancialManagement from './pages/FinancialManagement';
 import GovernmentSchemes from './pages/GovernmentSchemes';
 import GrowthRecommendations from './pages/GrowthRecommendations';
@@ -33,6 +34,7 @@ function App() {
               <Route path="government-schemes" element={<GovernmentSchemes />} />
               <Route path="local-market-insights" element={<LocalMarketInsights />} />
               <Route path="business-resources" element={<BusinessResources />} />
+              <Route path="feedback" element={<Feedback />} />
               <Route path="notifications" element={<Notifications />} />
               <Route path="profile" element={<MyProfile />} />
               <Route path="settings" element={<Settings />} />
