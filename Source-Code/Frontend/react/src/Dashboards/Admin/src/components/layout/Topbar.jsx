@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Dropdown } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { useAdminData } from '../../context/AdminDataContext';
 import './Topbar.css';
@@ -8,17 +7,16 @@ const QUICK_PAGES = [
   { label: 'Dashboard Overview', path: '/' },
   { label: 'User Management', path: '/users' },
   { label: 'Business Management', path: '/businesses' },
-  { label: 'Business Verification', path: '/verification' },
   { label: 'Business Categories', path: '/categories' },
   { label: 'AI Advisory Monitoring', path: '/ai-monitoring' },
   { label: 'Reports & Analytics', path: '/reports' },
-  { label: 'Announcements & Notifications', path: '/announcements' },
-  { label: 'Feedback & Complaints', path: '/feedback' },
-  { label: 'Admin Settings', path: '/settings' },
+  { label: 'Notifications', path: '/notifications' },
+  { label: 'Feedback', path: '/feedback' },
+  { label: 'Admin Profile', path: '/settings' },
 ];
 
 /**
- * Sticky top navigation bar with sidebar toggle, quick search, notifications, and admin profile menu.
+ * Sticky top navigation bar with sidebar toggle, quick search, notifications button, and admin profile avatar.
  */
 function Topbar({ collapsed, onToggleDesktop, onToggleMobile }) {
   const navigate = useNavigate();
@@ -26,10 +24,7 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile }) {
     adminProfile,
     users,
     businesses,
-    notifications,
     summary,
-    markNotificationRead,
-    markAllNotificationsRead,
   } = useAdminData();
 
   const [query, setQuery] = useState('');
@@ -42,7 +37,6 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile }) {
     };
   }, []);
 
-  const displayName = adminProfile.name?.trim() || 'Administrator';
   const initials = adminProfile.name?.trim()
     ? adminProfile.name
         .trim()
@@ -191,73 +185,26 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile }) {
 
       {/* Right Controls: Notifications + Profile */}
       <div className="adm-topbar__right">
-        <Dropdown align="end">
-          <Dropdown.Toggle as="button" type="button" className="adm-topbar__icon-btn" aria-label="Notifications">
-            <i className="bi bi-bell" />
-            {summary.unreadNotifications > 0 && (
-              <span className="adm-topbar__dot-badge">{summary.unreadNotifications}</span>
-            )}
-          </Dropdown.Toggle>
+        <button
+          type="button"
+          className="adm-topbar__icon-btn"
+          onClick={() => navigate('/notifications')}
+          aria-label={summary.unreadNotifications > 0 ? `Notifications (${summary.unreadNotifications} unread)` : 'Notifications'}
+          title="Notifications"
+        >
+          <i className="bi bi-bell" />
+          {summary.unreadNotifications > 0 && (
+            <span className="adm-topbar__unread-dot" aria-hidden="true" />
+          )}
+        </button>
 
-          <Dropdown.Menu className="adm-topbar__notif-menu">
-            <div className="adm-topbar__notif-header">
-              <span className="fw-semibold small text-dark">Notifications</span>
-              {summary.unreadNotifications > 0 && (
-                <button
-                  type="button"
-                  className="btn btn-link btn-sm p-0 text-decoration-none"
-                  onClick={markAllNotificationsRead}
-                >
-                  Mark all read
-                </button>
-              )}
-            </div>
-
-            <div style={{ maxHeight: 300, overflowY: 'auto' }}>
-              {notifications.length === 0 ? (
-                <div className="p-3 text-center small text-muted">No notifications yet.</div>
-              ) : (
-                notifications.slice(0, 6).map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`adm-topbar__notif-item ${!item.read ? 'adm-topbar__notif-item--unread' : ''}`}
-                    onClick={() => {
-                      markNotificationRead(item.id);
-                      navigate(item.link || '/');
-                    }}
-                  >
-                    <div className="d-flex justify-content-between align-items-start gap-2">
-                      <span className="small fw-semibold text-dark">{item.title}</span>
-                      <span className="text-muted" style={{ fontSize: '0.7rem', whiteSpace: 'nowrap' }}>
-                        {item.time}
-                      </span>
-                    </div>
-                    <div className="small text-muted mt-1">{item.subtitle}</div>
-                  </button>
-                ))
-              )}
-            </div>
-
-            <div className="p-2 border-top text-center bg-light">
-              <button
-                type="button"
-                className="btn btn-link btn-sm p-0 text-decoration-none fw-medium"
-                onClick={() => navigate('/announcements')}
-              >
-                View all announcements
-              </button>
-            </div>
-          </Dropdown.Menu>
-        </Dropdown>
-
-        {/* Admin Avatar — Opens Account Settings */}
+        {/* Admin Avatar — Opens Admin Profile */}
         <button
           type="button"
           className="adm-topbar__profile-btn"
-          onClick={() => navigate('/settings', { state: { tab: 'account' } })}
-          aria-label="Account Settings"
-          title="Account Settings"
+          onClick={() => navigate('/settings', { state: { tab: 'profile' } })}
+          aria-label="Admin Profile"
+          title="Admin Profile"
         >
           <span className="adm-avatar adm-avatar-gold">{initials}</span>
         </button>

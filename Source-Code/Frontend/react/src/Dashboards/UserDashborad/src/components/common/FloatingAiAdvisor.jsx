@@ -194,7 +194,7 @@ function FloatingAiAdvisor() {
             <i className="bi bi-x-lg" />
           </span>
         ) : (
-          <ChatbotLogo size={74} />
+          <ChatbotLogo size={84} />
         )}
       </button>
     </div>

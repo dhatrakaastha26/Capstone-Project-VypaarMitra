@@ -20,13 +20,12 @@ const QUICK_PAGES = [
 ];
 
 /**
- * Sticky top navigation bar with sidebar toggle, quick search, notifications dropdown, and profile menu.
+ * Sticky top navigation bar with sidebar toggle, quick search, notifications dropdown, and profile avatar button.
  */
-function Topbar({ collapsed, onToggleDesktop, onToggleMobile, onRequestLogout }) {
+function Topbar({ collapsed, onToggleDesktop, onToggleMobile }) {
   const navigate = useNavigate();
   const {
     profile,
-    business,
     schemes,
     notifications,
     summary,
@@ -37,13 +36,6 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile, onRequestLogout })
 
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
-
-  const displayName = profile.fullName?.trim() || t.brand.entrepreneur;
-  const displayBusiness = business.name?.trim() || t.topbar.businessProfileFallback;
-  const displayLocation =
-    profile.village || profile.district
-      ? [profile.village, profile.district].filter(Boolean).join(', ')
-      : t.topbar.completeLocation;
 
   const initials = useMemo(() => {
     const name = profile.fullName?.trim();
@@ -227,41 +219,16 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile, onRequestLogout })
           </Dropdown.Menu>
         </Dropdown>
 
-        {/* User Profile Dropdown */}
-        <Dropdown align="end">
-          <Dropdown.Toggle as="button" type="button" className="usr-topbar__profile-btn">
-            <span className="usr-avatar usr-avatar-gold">{initials}</span>
-            <span className="usr-topbar__profile-meta">
-              <span className="usr-topbar__profile-name">{displayName}</span>
-              <span className="usr-topbar__profile-role">{displayBusiness}</span>
-            </span>
-            <i className="bi bi-chevron-down small text-muted d-none d-sm-inline" />
-          </Dropdown.Toggle>
-
-          <Dropdown.Menu align="end" className="shadow-sm border mt-1">
-            <Dropdown.Header className="small">
-              <div className="fw-semibold text-dark">{displayName}</div>
-              <div className="text-muted">{displayLocation}</div>
-            </Dropdown.Header>
-            <Dropdown.Item onClick={() => navigate('/profile')}>
-              <i className="bi bi-person-fill me-2" />
-              {t.nav.myProfile}
-            </Dropdown.Item>
-            <Dropdown.Item onClick={() => navigate('/my-business')}>
-              <i className="bi bi-shop me-2" />
-              {t.nav.myBusiness}
-            </Dropdown.Item>
-            <Dropdown.Item onClick={() => navigate('/settings')}>
-              <i className="bi bi-gear-fill me-2" />
-              {t.nav.settings}
-            </Dropdown.Item>
-            <Dropdown.Divider />
-            <Dropdown.Item className="text-danger" onClick={onRequestLogout}>
-              <i className="bi bi-box-arrow-left me-2" />
-              {t.nav.logout}
-            </Dropdown.Item>
-          </Dropdown.Menu>
-        </Dropdown>
+        {/* User Avatar — Opens My Profile */}
+        <button
+          type="button"
+          className="usr-topbar__profile-btn"
+          onClick={() => navigate('/profile')}
+          aria-label={t.nav.myProfile}
+          title={t.nav.myProfile}
+        >
+          <span className="usr-avatar usr-avatar-gold">{initials}</span>
+        </button>
       </div>
     </header>
   );

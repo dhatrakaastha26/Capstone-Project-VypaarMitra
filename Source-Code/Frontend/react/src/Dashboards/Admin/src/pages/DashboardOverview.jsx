@@ -46,8 +46,8 @@ function DashboardOverview() {
         subtitle="Monitor platform growth, rural business verifications, and AI advisory activity."
         actions={
           <>
-            <Link to="/verification" className="btn adm-btn-outline">
-              <i className="bi bi-patch-check" />
+            <Link to="/businesses" className="btn adm-btn-outline">
+              <i className="bi bi-shop" />
               <span>Review Pending ({summary.pendingBusinesses})</span>
             </Link>
             <Link to="/reports" className="btn adm-btn-primary">

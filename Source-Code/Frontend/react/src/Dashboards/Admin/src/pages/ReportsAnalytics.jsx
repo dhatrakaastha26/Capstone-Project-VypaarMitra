@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Button, Col, Form, Row, Table } from 'react-bootstrap';
+import { Button, Col, Form, Row } from 'react-bootstrap';
 import {
   CartesianGrid,
   Legend,
@@ -310,50 +310,6 @@ function ReportsAnalytics() {
           </section>
         </Col>
       </Row>
-
-      {/* District Summary Table */}
-      <section className="adm-panel">
-        <div className="adm-panel-header">
-          <div>
-            <h2 className="adm-panel-title">District-wise Performance Summary</h2>
-            <p className="adm-panel-subtitle">Exportable dataset for regional review meetings</p>
-          </div>
-        </div>
-        {districtSummary.length === 0 ? (
-          <EmptyState
-            icon="bi-geo-alt"
-            title="No district summary records"
-            message="District performance metrics will appear here once synced with the backend."
-          />
-        ) : (
-          <div className="table-responsive">
-            <Table className="adm-table" hover>
-              <thead>
-                <tr>
-                  <th>District</th>
-                  <th>State</th>
-                  <th className="text-end">Registered Users</th>
-                  <th className="text-end">Businesses</th>
-                  <th className="text-end">Approved</th>
-                  <th className="text-end">AI Queries</th>
-                </tr>
-              </thead>
-              <tbody>
-                {districtSummary.map((row) => (
-                  <tr key={row.district}>
-                    <td className="fw-semibold">{row.district}</td>
-                    <td>{row.state}</td>
-                    <td className="text-end">{row.users}</td>
-                    <td className="text-end">{row.businesses}</td>
-                    <td className="text-end">{row.approved}</td>
-                    <td className="text-end">{row.aiQueries.toLocaleString('en-IN')}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
-          </div>
-        )}
-      </section>
     </div>
   );
 }

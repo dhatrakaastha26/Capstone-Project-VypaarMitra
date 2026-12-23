@@ -15,7 +15,6 @@ const NAV_GROUPS = [
     items: [
       { to: '/users', label: 'User Management', icon: 'bi-people-fill' },
       { to: '/businesses', label: 'Business Management', icon: 'bi-shop' },
-      { to: '/verification', label: 'Business Verification', icon: 'bi-patch-check-fill', badgeKey: 'pendingBusinesses' },
       { to: '/categories', label: 'Business Categories', icon: 'bi-tags-fill' },
     ],
   },
@@ -29,15 +28,15 @@ const NAV_GROUPS = [
   {
     heading: 'Communication & Admin',
     items: [
-      { to: '/announcements', label: 'Announcements & Notifications', icon: 'bi-megaphone-fill' },
-      { to: '/feedback', label: 'Feedback & Complaints', icon: 'bi-chat-left-text-fill', badgeKey: 'openComplaints' },
-      { to: '/settings', label: 'Admin Settings', icon: 'bi-gear-fill' },
+      { to: '/notifications', label: 'Notifications', icon: 'bi-bell-fill', badgeKey: 'unreadNotifications' },
+      { to: '/feedback', label: 'Feedback', icon: 'bi-chat-left-text-fill' },
+      { to: '/settings', label: 'Admin Profile', icon: 'bi-person-circle' },
     ],
   },
 ];
 
 /**
- * Collapsible left-hand sidebar navigation with all 11 required Admin sections.
+ * Collapsible left-hand sidebar navigation for the Admin console.
  */
 function Sidebar({ collapsed, mobileOpen, onCloseMobile, onRequestLogout }) {
   const { summary } = useAdminData();

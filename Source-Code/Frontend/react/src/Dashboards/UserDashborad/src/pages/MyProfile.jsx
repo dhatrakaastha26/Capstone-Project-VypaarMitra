@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Button, Col, Form, Row } from 'react-bootstrap';
 import PageHeader from '../components/common/PageHeader';
-import StatusBadge from '../components/common/StatusBadge';
 import { useCustomerData } from '../context/CustomerDataContext';
 import './MyProfile.css';
 
@@ -56,13 +55,7 @@ function MyProfile() {
             <div className="usr-panel-body text-center">
               <div className="usr-profile-avatar mx-auto mb-3">{initials}</div>
               <h2 className="usr-panel-title">{displayName}</h2>
-              <p className="small text-muted mb-2">{displayLocation || t.profile.locationNotSet}</p>
-              <div className="d-flex justify-content-center gap-2 flex-wrap mb-3">
-                <StatusBadge
-                  status={`KYC ${profile.kycStatus || 'Pending'}`}
-                  tone={profile.kycStatus === 'Verified' ? 'success' : 'warning'}
-                />
-              </div>
+              <p className="small text-muted mb-3">{displayLocation || t.profile.locationNotSet}</p>
 
               <div className="usr-profile-meta text-start">
                 <div className="usr-profile-meta__row">

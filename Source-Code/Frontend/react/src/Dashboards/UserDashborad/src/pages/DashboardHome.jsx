@@ -5,7 +5,6 @@ import IncomeExpenseChart from '../components/charts/IncomeExpenseChart';
 import ChatbotLogo from '../components/common/ChatbotLogo';
 import EmptyState from '../components/common/EmptyState';
 import StatCard from '../components/common/StatCard';
-import StatusBadge from '../components/common/StatusBadge';
 import { useCustomerData } from '../context/CustomerDataContext';
 import './DashboardHome.css';
 
@@ -32,7 +31,6 @@ function DashboardHome() {
   const [chartRange, setChartRange] = useState('6m');
 
   const displayName = profile.fullName?.trim() || t.brand.entrepreneur;
-  const displayBizName = business.name?.trim() || t.home.setupBizPrompt;
   const displayLocation = [business.village, business.district, business.state]
     .filter(Boolean)
     .join(', ');
@@ -57,20 +55,6 @@ function DashboardHome() {
 
   const topRecommendations = useMemo(() => recommendations.slice(0, 3), [recommendations]);
 
-  const statusTone =
-    business.status === 'Verified'
-      ? 'success'
-      : business.status === 'Rejected'
-      ? 'danger'
-      : 'warning';
-
-  const statusIcon =
-    business.status === 'Verified'
-      ? 'bi-patch-check-fill'
-      : business.status === 'Rejected'
-      ? 'bi-x-circle-fill'
-      : 'bi-hourglass-split';
-
   const handleSuggestedQuestion = (question) => {
     setPendingAiPrompt(question);
     navigate('/ai-advisor');
@@ -88,8 +72,8 @@ function DashboardHome() {
             <h1 className="usr-welcome-card__title">
               {t.home.welcomePrefix} {displayName}
             </h1>
-            <p className="usr-welcome-card__subtitle">
-              <strong>{displayBizName}</strong>
+            <p className="usr-welcome-card__subtitle mb-0">
+              Manage, Grow &amp; Succeed with Vyapar Mitra
               {displayLocation && (
                 <span>
                   {' '}
@@ -98,28 +82,14 @@ function DashboardHome() {
                 </span>
               )}
             </p>
-            <div className="usr-welcome-card__meta">
-              <span className="usr-welcome-card__chip">
-                <i className="bi bi-shop me-1" aria-hidden="true" />
-                {business.category || t.home.categoryNotSet}
-              </span>
-              <StatusBadge status={business.status || 'Pending'} />
-            </div>
           </div>
-        </div>
-
-        <div className="usr-welcome-card__actions">
-          <Link to="/profile" className="btn usr-btn-outline">
-            <i className="bi bi-person-fill" aria-hidden="true" />
-            <span>{t.nav.myProfile}</span>
-          </Link>
         </div>
       </section>
 
-      {/* 2. Four Business Summary Cards */}
-      <section className="mb-4" aria-label="Business Financial and Status Summary">
+      {/* 2. Three Business Summary Cards */}
+      <section className="mb-4" aria-label="Business Financial Summary">
         <Row className="g-3">
-          <Col xs={12} sm={6} xl={3}>
+          <Col xs={12} md={4}>
             <StatCard
               label={t.home.totalIncome}
               value={`₹${summary.totalIncome.toLocaleString('en-IN')}`}
@@ -129,7 +99,7 @@ function DashboardHome() {
             />
           </Col>
 
-          <Col xs={12} sm={6} xl={3}>
+          <Col xs={12} md={4}>
             <StatCard
               label={t.home.totalExpenses}
               value={`₹${summary.totalExpenses.toLocaleString('en-IN')}`}
@@ -139,7 +109,7 @@ function DashboardHome() {
             />
           </Col>
 
-          <Col xs={12} sm={6} xl={3}>
+          <Col xs={12} md={4}>
             <StatCard
               label={t.home.estimatedProfit}
               value={`₹${summary.estimatedProfit.toLocaleString('en-IN')}`}
@@ -149,22 +119,6 @@ function DashboardHome() {
                 summary.totalIncome > 0
                   ? `${summary.profitMargin}% ${t.home.profitHelperMargin}`
                   : t.home.profitHelperEmpty
-              }
-            />
-          </Col>
-
-          <Col xs={12} sm={6} xl={3}>
-            <StatCard
-              label={t.home.businessStatus}
-              icon={statusIcon}
-              tone={statusTone}
-              badge={<StatusBadge status={business.status || 'Pending'} size="lg" />}
-              helper={
-                business.status === 'Verified'
-                  ? t.home.statusVerified
-                  : business.status === 'Rejected'
-                  ? t.home.statusRejected
-                  : t.home.statusPending
               }
             />
           </Col>

@@ -237,7 +237,7 @@ export function AdminDataProvider({ children }) {
       status: 'Active',
     };
     setAnnouncements((prev) => [newItem, ...prev]);
-    pushNotification(`New announcement: ${newItem.title}`, `Audience: ${newItem.audience}`, '/announcements');
+    pushNotification(`New announcement: ${newItem.title}`, `Audience: ${newItem.audience}`, '/notifications');
     logActivity('Published announcement', newItem.title, 'bi-megaphone-fill', 'info');
     showToast('Announcement published successfully.');
   };
