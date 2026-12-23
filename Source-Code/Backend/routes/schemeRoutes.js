@@ -1,3 +1,4 @@
+
 import express from "express";
 
 import {
@@ -6,7 +7,11 @@ import {
     getSchemeById,
     addScheme,
     updateScheme,
-    deleteScheme
+    deleteScheme,
+    searchSchemes,
+    saveScheme,
+    getSavedSchemes,
+    removeSavedScheme
 } from "../controllers/schemeController.js";
 
 import { protect, adminOnly } from "../middleware/authMiddleware.js";
@@ -18,6 +23,18 @@ router.get("/", protect, getAllSchemes);
 
 // GET RECOMMENDED SCHEMES
 router.get("/recommended", protect, getRecommendedSchemesForUser);
+
+// SEARCH AND FILTER SCHEMES
+router.get("/search", protect, searchSchemes);
+
+// GET SAVED SCHEMES
+router.get("/saved", protect, getSavedSchemes);
+
+// SAVE SCHEME
+router.post("/save/:id", protect, saveScheme);
+
+// REMOVE SAVED SCHEME
+router.delete("/saved/:id", protect, removeSavedScheme);
 
 // GET SINGLE SCHEME
 router.get("/:id", protect, getSchemeById);

@@ -58,7 +58,15 @@ const userSchema = new mongoose.Schema(
         isActive: {
             type: Boolean,
             default: true
-        }
+        },
+
+        savedSchemes: [
+            {
+                type: mongoose.Schema.Types.ObjectId,
+                ref: "Scheme"
+            }
+        ]
+
     },
     {
         timestamps: true

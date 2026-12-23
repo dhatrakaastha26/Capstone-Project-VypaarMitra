@@ -1,10 +1,14 @@
+
 import express from "express";
+
 import {
     addFinanceRecord,
     addDailySummary,
     getFinanceRecords,
     getFinanceSummary,
-    getMonthlyReport
+    getMonthlyReport,
+    updateFinanceRecord,
+    deleteFinanceRecord
 } from "../controllers/financeController.js";
 
 import { protect } from "../middleware/authMiddleware.js";
@@ -25,4 +29,11 @@ router.get("/summary", protect, getFinanceSummary);
 
 // Get monthly financial report
 router.get("/monthly-report", protect, getMonthlyReport);
+
+// Update individual finance record
+router.put("/:id", protect, updateFinanceRecord);
+
+// Delete individual finance record
+router.delete("/:id", protect, deleteFinanceRecord);
+
 export default router;

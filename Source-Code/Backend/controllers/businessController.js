@@ -1,4 +1,5 @@
 
+import mongoose from "mongoose";
 import Business from "../models/Business.js";
 
 // REGISTER BUSINESS
@@ -13,7 +14,7 @@ export const registerBusiness = async (req, res) => {
             contactNumber
         } = req.body;
 
-        // 1. Check required fields
+        // Check required fields
         if (
             !businessName ||
             !category ||
@@ -30,7 +31,6 @@ export const registerBusiness = async (req, res) => {
             });
         }
 
-        // 2. Create business
         const business = await Business.create({
             owner: req.user._id,
             businessName,
@@ -41,7 +41,6 @@ export const registerBusiness = async (req, res) => {
             contactNumber
         });
 
-        // 3. Send response
         return res.status(201).json({
             success: true,
             message: "Business registered successfully!",
@@ -65,11 +64,13 @@ export const registerBusiness = async (req, res) => {
     }
 };
 
-// GET LOGGED-IN USER'S BUSINESSES
+
+// GET LOGGED-IN USER'S ACTIVE BUSINESSES
 export const getMyBusiness = async (req, res) => {
     try {
         const businesses = await Business.find({
-            owner: req.user._id
+            owner: req.user._id,
+            isActive: true
         }).sort({ createdAt: -1 });
 
         return res.status(200).json({
@@ -88,15 +89,64 @@ export const getMyBusiness = async (req, res) => {
     }
 };
 
+
+// GET SINGLE BUSINESS
+export const getBusinessById = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid business ID."
+            });
+        }
+
+        const business = await Business.findOne({
+            _id: id,
+            owner: req.user._id,
+            isActive: true
+        });
+
+        if (!business) {
+            return res.status(404).json({
+                success: false,
+                message: "Business not found."
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            business
+        });
+
+    } catch (error) {
+        console.error("Get Single Business Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch business."
+        });
+    }
+};
+
+
 // UPDATE BUSINESS
 export const updateBusiness = async (req, res) => {
     try {
         const { id } = req.params;
 
-        // Find business belonging to logged-in user
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid business ID."
+            });
+        }
+
         const business = await Business.findOne({
             _id: id,
-            owner: req.user._id
+            owner: req.user._id,
+            isActive: true
         });
 
         if (!business) {
@@ -106,7 +156,6 @@ export const updateBusiness = async (req, res) => {
             });
         }
 
-        // Fields allowed to be updated by customer
         const allowedFields = [
             "businessName",
             "category",
@@ -117,7 +166,12 @@ export const updateBusiness = async (req, res) => {
         ];
 
         allowedFields.forEach((field) => {
-            if (req.body[field] !== undefined) {
+            if (field === "address" && req.body.address) {
+                business.address = {
+                    ...business.address.toObject(),
+                    ...req.body.address
+                };
+            } else if (req.body[field] !== undefined) {
                 business[field] = req.body[field];
             }
         });
@@ -147,48 +201,60 @@ export const updateBusiness = async (req, res) => {
     }
 };
 
-// DELETE BUSINESS
+
+// DEACTIVATE BUSINESS (SOFT DELETE)
 export const deleteBusiness = async (req, res) => {
     try {
         const { id } = req.params;
 
-        const business = await Business.findOneAndDelete({
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid business ID."
+            });
+        }
+
+        const business = await Business.findOne({
             _id: id,
-            owner: req.user._id
+            owner: req.user._id,
+            isActive: true
         });
 
         if (!business) {
             return res.status(404).json({
                 success: false,
-                message: "Business not found or access denied."
+                message: "Business not found or already deactivated."
             });
         }
 
+        business.isActive = false;
+        await business.save();
+
         return res.status(200).json({
             success: true,
-            message: "Business deleted successfully."
+            message: "Business deactivated successfully."
         });
 
     } catch (error) {
-        console.error("Delete Business Error:", error);
+        console.error("Deactivate Business Error:", error);
 
         return res.status(500).json({
             success: false,
-            message: "Unable to delete business."
+            message: "Unable to deactivate business."
         });
     }
 };
 
-import mongoose from "mongoose";
 
-// GET PENDING BUSINESS VERIFICATIONS
+// GET PENDING BUSINESS VERIFICATIONS (ADMIN)
 export const getPendingBusinesses = async (req, res) => {
     try {
         const businesses = await Business.find({
-            verificationStatus: "Pending"
+            verificationStatus: "Pending",
+            isActive: true
         })
-        .populate("owner", "name email phone")
-        .sort({ createdAt: -1 });
+            .populate("owner", "name email phone")
+            .sort({ createdAt: -1 });
 
         return res.status(200).json({
             success: true,
@@ -207,13 +273,12 @@ export const getPendingBusinesses = async (req, res) => {
 };
 
 
-// VERIFY OR REJECT BUSINESS
+// VERIFY OR REJECT BUSINESS (ADMIN)
 export const updateBusinessVerification = async (req, res) => {
     try {
         const { id } = req.params;
         const { verificationStatus } = req.body;
 
-        // Validate business ID
         if (!mongoose.isValidObjectId(id)) {
             return res.status(400).json({
                 success: false,
@@ -221,7 +286,6 @@ export const updateBusinessVerification = async (req, res) => {
             });
         }
 
-        // Allow only these two admin decisions
         if (!["Verified", "Rejected"].includes(verificationStatus)) {
             return res.status(400).json({
                 success: false,
@@ -229,12 +293,15 @@ export const updateBusinessVerification = async (req, res) => {
             });
         }
 
-        const business = await Business.findById(id);
+        const business = await Business.findOne({
+            _id: id,
+            isActive: true
+        });
 
         if (!business) {
             return res.status(404).json({
                 success: false,
-                message: "Business not found."
+                message: "Active business not found."
             });
         }
 
@@ -254,6 +321,30 @@ export const updateBusinessVerification = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Unable to update business verification."
+        });
+    }
+};
+
+ 
+// GET ALL BUSINESSES (ADMIN)
+export const getAllBusinesses = async (req, res) => {
+    try {
+        const businesses = await Business.find()
+            .populate("owner", "name email phone")
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            success: true,
+            count: businesses.length,
+            businesses
+        });
+
+    } catch (error) {
+        console.error("Get All Businesses Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch all businesses."
         });
     }
 };

@@ -13,7 +13,7 @@ const businessSchema = new mongoose.Schema(
             type: String,
             required: [true, "Business name is required"],
             trim: true,
-            minlength: 2,
+            minlength: 6,
             maxlength: 100
         },
 

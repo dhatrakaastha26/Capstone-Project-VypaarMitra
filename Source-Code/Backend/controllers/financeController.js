@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Finance from "../models/Finance.js";
 import Business from "../models/Business.js";
 
@@ -337,6 +338,122 @@ export const getMonthlyReport = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: error.message
+        });
+    }
+};
+
+// UPDATE INDIVIDUAL FINANCE RECORD
+export const updateFinanceRecord = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid finance record ID."
+            });
+        }
+
+        const record = await Finance.findOne({
+            _id: id,
+            owner: req.user._id,
+            entryType: "Individual"
+        });
+
+        if (!record) {
+            return res.status(404).json({
+                success: false,
+                message: "Individual finance record not found or access denied."
+            });
+        }
+
+        const allowedFields = [
+            "transactionType",
+            "category",
+            "amount",
+            "description",
+            "transactionDate",
+            "paymentMethod"
+        ];
+
+        const fieldsToUpdate = Object.keys(req.body).filter(
+            field => allowedFields.includes(field)
+        );
+
+        if (fieldsToUpdate.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide valid fields to update."
+            });
+        }
+
+        fieldsToUpdate.forEach(field => {
+            record[field] = req.body[field];
+        });
+
+        await record.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Finance record updated successfully.",
+            record
+        });
+
+    } catch (error) {
+        if (
+            error.name === "ValidationError" ||
+            error.name === "CastError"
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: error.message
+            });
+        }
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to update finance record."
+        });
+    }
+};
+
+
+// DELETE INDIVIDUAL FINANCE RECORD
+export const deleteFinanceRecord = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid finance record ID."
+            });
+        }
+
+        const record = await Finance.findOne({
+            _id: id,
+            owner: req.user._id,
+            entryType: "Individual"
+        });
+
+        if (!record) {
+            return res.status(404).json({
+                success: false,
+                message: "Individual finance record not found or access denied."
+            });
+        }
+
+        await Finance.deleteOne({ _id: record._id });
+
+        return res.status(200).json({
+            success: true,
+            message: "Finance record deleted successfully."
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: "Unable to delete finance record."
         });
     }
 };
