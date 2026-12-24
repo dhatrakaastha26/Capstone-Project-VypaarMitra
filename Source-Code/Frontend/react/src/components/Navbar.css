@@ -59,11 +59,17 @@
 }
 
 .vm-navbar__lang-btn:hover,
-.vm-navbar__lang-btn:focus,
-.vm-navbar__lang-btn:active {
+.vm-navbar__lang-btn:focus {
   background-color: var(--vm-navy) !important;
   border-color: var(--vm-sand) !important;
   color: var(--vm-sand) !important;
+}
+
+.vm-navbar__lang-btn:active,
+.vm-navbar__lang-btn.show {
+  background-color: #cdaa80 !important;
+  border-color: #cdaa80 !important;
+  color: var(--vm-navy-dark) !important;
 }
 
 /* User Authenticated Dropdown Button */
@@ -86,6 +92,12 @@
   color: var(--vm-white) !important;
 }
 
+.vm-navbar__user-btn:active {
+  background-color: #cdaa80 !important;
+  border-color: #cdaa80 !important;
+  color: var(--vm-navy-dark) !important;
+}
+
 .vm-navbar__login-btn {
   padding: 0.56rem 1.4rem;
   font-size: 0.94rem;
@@ -100,6 +112,13 @@
   box-shadow: var(--vm-shadow-md);
   padding: 0.45rem;
   min-width: 175px;
+}
+
+.vm-navbar__lang-dropdown .vm-navbar__dropdown-menu--lang {
+  left: 0 !important;
+  right: auto !important;
+  top: calc(100% + 0.4rem) !important;
+  transform: none !important;
 }
 
 .vm-navbar__dropdown-item {

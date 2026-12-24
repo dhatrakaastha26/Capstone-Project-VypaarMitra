@@ -23,6 +23,10 @@ function LegalPage({ type = 'privacy' }) {
       <section className="vm-section vm-section-light">
         <Container>
           <div className="vm-card vm-legal__card mx-auto p-4 p-md-5">
+            <p className="vm-legal__meta mb-4 pb-3 border-bottom">
+              <i className="bi bi-calendar-check me-2"></i>
+              {t.legal.effectiveDate}
+            </p>
             <div className="d-flex flex-column gap-4">
               {sections.map((section) => (
                 <div key={section.heading} className="vm-legal__block">
@@ -36,6 +40,12 @@ function LegalPage({ type = 'privacy' }) {
               <Link to="/" className="btn-vm-primary">
                 <i className="bi bi-house-door"></i>
                 <span>{t.legal.backHome}</span>
+              </Link>
+              <Link
+                to={isPrivacy ? '/terms' : '/privacy-policy'}
+                className="btn-vm-outline-dark"
+              >
+                <span>{isPrivacy ? t.footer.terms : t.footer.privacy}</span>
               </Link>
               <Link to="/help" className="btn-vm-outline-dark">
                 <span>{t.legal.openHelp}</span>

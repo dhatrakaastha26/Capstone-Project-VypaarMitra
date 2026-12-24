@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { Alert, Button, Col, Container, Form, InputGroup, Row } from 'react-bootstrap';
+import {
+  Alert,
+  Button,
+  Col,
+  Container,
+  Form,
+  InputGroup,
+  Modal,
+  Row,
+} from 'react-bootstrap';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import authShowcaseImg from '../assets/images/auth-registration.jpg';
 import BrandLogo from '../components/BrandLogo';
@@ -19,6 +28,10 @@ function Login() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [showForgotModal, setShowForgotModal] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotError, setForgotError] = useState('');
+  const [forgotSent, setForgotSent] = useState(false);
 
   const rawFrom = location.state?.from;
   const destination =
@@ -50,9 +63,21 @@ function Login() {
     navigate(destination, { replace: true });
   };
 
-  const handleDemoAccess = () => {
-    loginUser({ email: 'aarav@mehtaprecision.in', name: 'Aarav Mehta' });
-    navigate(destination, { replace: true });
+  const openForgotModal = () => {
+    setForgotEmail(email.trim());
+    setForgotError('');
+    setForgotSent(false);
+    setShowForgotModal(true);
+  };
+
+  const handleForgotSubmit = (e) => {
+    e.preventDefault();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(forgotEmail.trim())) {
+      setForgotError(t.auth.loginValidationEmail);
+      return;
+    }
+    setForgotError('');
+    setForgotSent(true);
   };
 
   return (
@@ -126,20 +151,21 @@ function Login() {
                         <i className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'}`}></i>
                       </Button>
                     </InputGroup>
+                    <div className="d-flex justify-content-end mt-2">
+                      <button
+                        type="button"
+                        className="vm-auth__forgot-btn"
+                        onClick={openForgotModal}
+                      >
+                        {t.auth.forgotPassword}
+                      </button>
+                    </div>
                   </Form.Group>
 
-                  <div className="d-grid gap-2">
+                  <div className="d-grid">
                     <Button type="submit" className="btn-vm-primary">
                       <span>{t.auth.signInBtn}</span>
                       <i className="bi bi-arrow-right"></i>
-                    </Button>
-                    <Button
-                      type="button"
-                      onClick={handleDemoAccess}
-                      className="btn-vm-outline-dark"
-                    >
-                      <i className="bi bi-lightning-charge"></i>
-                      <span>{t.auth.demoBtn}</span>
                     </Button>
                   </div>
                 </Form>
@@ -155,6 +181,71 @@ function Login() {
           </Row>
         </div>
       </Container>
+
+      {/* Forgot Password Modal */}
+      <Modal
+        show={showForgotModal}
+        onHide={() => setShowForgotModal(false)}
+        centered
+        contentClassName="vm-auth__modal"
+      >
+        <Modal.Header closeButton closeVariant="white" className="vm-auth__modal-header">
+          <Modal.Title className="h5 text-white fw-bold mb-0">
+            {t.auth.forgotTitle}
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body className="p-4">
+          {forgotSent ? (
+            <Alert variant="secondary" className="vm-auth__error-alert mb-0">
+              <i className="bi bi-check-circle-fill me-2"></i>
+              {t.auth.forgotSuccess} <strong>{forgotEmail.trim()}</strong>
+            </Alert>
+          ) : (
+            <Form onSubmit={handleForgotSubmit} noValidate>
+              <p className="text-muted small mb-3">{t.auth.forgotDesc}</p>
+              {forgotError && (
+                <Alert variant="secondary" className="vm-auth__error-alert">
+                  <i className="bi bi-exclamation-circle-fill me-2"></i>
+                  {forgotError}
+                </Alert>
+              )}
+              <Form.Group controlId="forgot-email" className="mb-3">
+                <Form.Label className="fw-semibold">{t.auth.emailLabel}</Form.Label>
+                <Form.Control
+                  type="email"
+                  value={forgotEmail}
+                  onChange={(e) => setForgotEmail(e.target.value)}
+                  placeholder={t.auth.emailPlaceholder}
+                  required
+                />
+              </Form.Group>
+              <div className="d-flex justify-content-end gap-2">
+                <Button
+                  type="button"
+                  className="btn-vm-outline-dark"
+                  onClick={() => setShowForgotModal(false)}
+                >
+                  {t.auth.forgotCancelBtn}
+                </Button>
+                <Button type="submit" className="btn-vm-primary">
+                  {t.auth.forgotSendBtn}
+                </Button>
+              </div>
+            </Form>
+          )}
+        </Modal.Body>
+        {forgotSent && (
+          <Modal.Footer className="bg-light">
+            <Button
+              type="button"
+              className="btn-vm-primary"
+              onClick={() => setShowForgotModal(false)}
+            >
+              {t.auth.forgotDoneBtn}
+            </Button>
+          </Modal.Footer>
+        )}
+      </Modal>
     </section>
   );
 }

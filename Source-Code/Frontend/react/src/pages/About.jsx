@@ -23,12 +23,7 @@ function About() {
         eyebrow={t.about.eyebrow}
         title={t.about.title}
         subtitle={t.about.subtitle}
-      >
-        <Link to="/schemes" className="btn-vm-outline-light vm-about__hero-cta">
-          <span>{t.home.ctaExplore}</span>
-          <i className="bi bi-arrow-right"></i>
-        </Link>
-      </PageHeader>
+      />
 
       {/* ================= MISSION & VISUAL ================= */}
       <section className="vm-section vm-about__mission">

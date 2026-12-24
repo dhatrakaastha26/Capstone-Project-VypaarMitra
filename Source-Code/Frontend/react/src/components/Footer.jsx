@@ -91,7 +91,7 @@ function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/help#help-resources" className="vm-footer__link">
+                <Link to="/help#help-categories" className="vm-footer__link">
                   {t.footer.resources.guide}
                 </Link>
               </li>

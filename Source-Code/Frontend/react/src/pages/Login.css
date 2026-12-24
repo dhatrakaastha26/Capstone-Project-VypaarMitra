@@ -64,6 +64,39 @@
   color: var(--vm-bronze);
 }
 
+.vm-auth__forgot-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--vm-navy);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--vm-bronze);
+  transition: color var(--vm-transition);
+}
+
+.vm-auth__forgot-btn:hover,
+.vm-auth__forgot-btn:focus-visible {
+  color: var(--vm-bronze);
+}
+
+.vm-auth__forgot-btn:active {
+  color: #cdaa80;
+}
+
+.vm-auth__modal {
+  border-radius: var(--vm-radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--vm-border-gold);
+}
+
+.vm-auth__modal-header {
+  background-color: var(--vm-navy-dark);
+  border-bottom: 2px solid var(--vm-sand);
+}
+
 @media (max-width: 767.98px) {
   .vm-auth {
     padding: 2rem 0;

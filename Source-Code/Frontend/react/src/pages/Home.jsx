@@ -93,7 +93,7 @@ function Home() {
                   <i className="bi bi-arrow-right"></i>
                 </Link>
                 <Link to="/about" className="btn-vm-outline-light vm-hero__cta-secondary vm-hero__cta-story">
-                  <span>Explore Our Story</span>
+                  <span>Explore</span>
                   <i className="bi bi-arrow-right"></i>
                 </Link>
               </div>

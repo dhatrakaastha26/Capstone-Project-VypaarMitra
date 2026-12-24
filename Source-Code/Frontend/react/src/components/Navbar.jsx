@@ -92,7 +92,7 @@ function Navbar() {
 
           {/* Language Selector & Login / Register or User Controls */}
           <div className="vm-navbar__actions d-flex flex-wrap align-items-center gap-2 ms-lg-3 mt-3 mt-lg-0">
-            <Dropdown align="end">
+            <Dropdown align="start" className="vm-navbar__lang-dropdown">
               <Dropdown.Toggle
                 id="vm-language-switcher"
                 variant="outline-light"
@@ -104,7 +104,7 @@ function Navbar() {
                 <span>{currentLangObj.short}</span>
               </Dropdown.Toggle>
 
-              <Dropdown.Menu className="vm-navbar__dropdown-menu">
+              <Dropdown.Menu className="vm-navbar__dropdown-menu vm-navbar__dropdown-menu--lang">
                 {LANGUAGES.map((lang) => (
                   <Dropdown.Item
                     key={lang.code}

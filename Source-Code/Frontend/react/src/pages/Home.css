@@ -67,6 +67,12 @@
   box-shadow: var(--vm-shadow-sm);
 }
 
+.vm-hero__cta-story:active {
+  background-color: #cdaa80 !important;
+  border-color: #cdaa80 !important;
+  color: var(--vm-navy-dark) !important;
+}
+
 .vm-hero__trust {
   font-size: 0.88rem;
   color: rgba(255, 255, 255, 0.84);

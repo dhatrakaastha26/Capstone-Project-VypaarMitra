@@ -37,7 +37,6 @@ function Schemes() {
   );
   const [selectedStageKey, setSelectedStageKey] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState('featured');
   const [isLoading, setIsLoading] = useState(true);
   const [selectedSchemeId, setSelectedSchemeId] = useState(null);
 
@@ -64,7 +63,6 @@ function Schemes() {
     setSelectedCategoryKey('all');
     setSelectedStageKey('all');
     setSearchQuery('');
-    setSortBy('featured');
     setSearchParams({}, { replace: true });
   };
 
@@ -85,18 +83,8 @@ function Schemes() {
       return matchesCategory && matchesStage && matchesQuery;
     });
 
-    if (sortBy === 'alphabetical') {
-      return [...list].sort((a, b) => a.title.localeCompare(b.title));
-    }
-
-    if (sortBy === 'turnaround') {
-      return [...list].sort(
-        (a, b) => a.turnaroundDaysNumeric - b.turnaroundDaysNumeric
-      );
-    }
-
     return [...list].sort((a, b) => Number(b.featured) - Number(a.featured));
-  }, [localizedSchemes, selectedCategoryKey, selectedStageKey, searchQuery, sortBy]);
+  }, [localizedSchemes, selectedCategoryKey, selectedStageKey, searchQuery]);
 
   const activeModalScheme = useMemo(
     () => localizedSchemes.find((s) => s.id === selectedSchemeId) || null,
@@ -116,7 +104,7 @@ function Schemes() {
         <Container>
           <div className="vm-schemes__toolbar p-3 p-md-4">
             <Row className="g-3 align-items-center">
-              <Col lg={5}>
+              <Col md={7}>
                 <InputGroup className="vm-schemes__search-group">
                   <InputGroup.Text className="vm-schemes__search-icon">
                     <i className="bi bi-search"></i>
@@ -131,7 +119,7 @@ function Schemes() {
                 </InputGroup>
               </Col>
 
-              <Col sm={6} lg={4}>
+              <Col md={5}>
                 <Form.Select
                   value={selectedStageKey}
                   onChange={(e) => setSelectedStageKey(e.target.value)}
@@ -142,18 +130,6 @@ function Schemes() {
                       {t.schemes.stagePrefix} {stageLabels[key]}
                     </option>
                   ))}
-                </Form.Select>
-              </Col>
-
-              <Col sm={6} lg={3}>
-                <Form.Select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  aria-label={t.schemes.sortAria}
-                >
-                  <option value="featured">{t.schemes.sortFeatured}</option>
-                  <option value="alphabetical">{t.schemes.sortAlphabetical}</option>
-                  <option value="turnaround">{t.schemes.sortTurnaround}</option>
                 </Form.Select>
               </Col>
             </Row>

@@ -42,6 +42,12 @@
   border-color: var(--vm-navy-dark);
 }
 
+.vm-schemes__category-pill:active {
+  background-color: #cdaa80 !important;
+  border-color: #cdaa80 !important;
+  color: var(--vm-navy-dark) !important;
+}
+
 .vm-schemes__count {
   font-size: 0.92rem;
   color: var(--vm-text-secondary);

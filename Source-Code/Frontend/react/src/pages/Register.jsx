@@ -19,13 +19,13 @@ function Register() {
 
   const [formState, setFormState] = useState({
     ownerName: '',
-    businessName: '',
     email: '',
     sector: t.auth.sectors[0],
     stageKey: 'micro',
     city: '',
     password: '',
   });
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [error, setError] = useState('');
 
   if (isAuthenticated) {
@@ -37,11 +37,15 @@ function Register() {
     const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formState.email.trim());
     if (
       !formState.ownerName.trim() ||
-      !formState.businessName.trim() ||
       !validEmail ||
       formState.password.length < 6
     ) {
       setError(t.auth.regValidationError);
+      return;
+    }
+
+    if (!agreedToTerms) {
+      setError(t.auth.regTermsError);
       return;
     }
 
@@ -85,7 +89,7 @@ function Register() {
 
                 <Form onSubmit={handleSubmit} noValidate>
                   <Row className="g-3">
-                    <Col sm={6}>
+                    <Col xs={12}>
                       <Form.Group controlId="reg-owner">
                         <Form.Label className="fw-semibold">{t.auth.ownerLabel}</Form.Label>
                         <Form.Control
@@ -95,20 +99,6 @@ function Register() {
                             setFormState({ ...formState, ownerName: e.target.value })
                           }
                           placeholder={t.auth.ownerPlaceholder}
-                          required
-                        />
-                      </Form.Group>
-                    </Col>
-                    <Col sm={6}>
-                      <Form.Group controlId="reg-business">
-                        <Form.Label className="fw-semibold">{t.auth.businessLabel}</Form.Label>
-                        <Form.Control
-                          type="text"
-                          value={formState.businessName}
-                          onChange={(e) =>
-                            setFormState({ ...formState, businessName: e.target.value })
-                          }
-                          placeholder={t.auth.businessPlaceholder}
                           required
                         />
                       </Form.Group>
@@ -184,6 +174,31 @@ function Register() {
                             setFormState({ ...formState, password: e.target.value })
                           }
                           placeholder={t.auth.regPasswordPlaceholder}
+                          required
+                        />
+                      </Form.Group>
+                    </Col>
+                    <Col xs={12}>
+                      <Form.Group controlId="reg-terms">
+                        <Form.Check
+                          type="checkbox"
+                          checked={agreedToTerms}
+                          onChange={(e) => setAgreedToTerms(e.target.checked)}
+                          className="vm-register__terms-check"
+                          label={
+                            <span>
+                              {t.auth.agreeTermsPrefix}{' '}
+                              <Link
+                                to="/terms"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="vm-register__link"
+                              >
+                                {t.auth.termsLinkText}
+                              </Link>
+                              {t.auth.agreeTermsSuffix}
+                            </span>
+                          }
                           required
                         />
                       </Form.Group>

@@ -204,41 +204,8 @@ function Help() {
         </Container>
       </section>
 
-      {/* ================= D. HELPFUL RESOURCES ================= */}
-      <section id="help-resources" className="vm-section vm-section-light">
-        <Container>
-          <div className="text-center mx-auto mb-5 vm-help__heading-wrap">
-            <span className="vm-eyebrow">{t.help.resourcesEyebrow}</span>
-            <h2 className="vm-section-title">{t.help.resourcesTitle}</h2>
-            <p className="vm-section-subtitle mx-auto">{t.help.resourcesSubtitle}</p>
-          </div>
-
-          <Row className="g-4">
-            {localizedHelp.resources.map((resource) => (
-              <Col key={resource.id} sm={6} lg={3}>
-                <div className="vm-card vm-help__resource-card h-100 p-4 d-flex flex-column">
-                  <div className="vm-help__res-icon mb-3">
-                    <i className={`bi ${resource.icon}`}></i>
-                  </div>
-                  <h3 className="h5 mb-2">{resource.title}</h3>
-                  <p className="vm-help__res-desc mb-4">{resource.description}</p>
-                  <Button
-                    type="button"
-                    className="btn-vm-primary btn-sm mt-auto align-self-start"
-                    onClick={() => setActiveGuide(resource)}
-                  >
-                    <span>{t.help.openResourceBtn}</span>
-                    <i className="bi bi-book"></i>
-                  </Button>
-                </div>
-              </Col>
-            ))}
-          </Row>
-        </Container>
-      </section>
-
-      {/* ================= E. BOTTOM CTA SECTION ================= */}
-      <section className="vm-section-sm vm-section-white">
+      {/* ================= D. BOTTOM CTA SECTION ================= */}
+      <section className="vm-section-sm vm-section-light">
         <Container>
           <div className="vm-help__bottom-cta">
             <Row className="align-items-center gy-4">

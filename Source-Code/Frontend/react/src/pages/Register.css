@@ -64,6 +64,26 @@
   color: var(--vm-bronze);
 }
 
+.vm-register__terms-check {
+  font-size: 0.9rem;
+  color: var(--vm-text-secondary);
+}
+
+.vm-register__terms-check .form-check-input {
+  border-color: var(--vm-border-strong);
+  cursor: pointer;
+}
+
+.vm-register__terms-check .form-check-input:checked {
+  background-color: var(--vm-navy-dark);
+  border-color: var(--vm-navy-dark);
+}
+
+.vm-register__terms-check .form-check-input:focus {
+  border-color: var(--vm-bronze);
+  box-shadow: 0 0 0 0.2rem rgba(205, 170, 128, 0.28);
+}
+
 @media (max-width: 767.98px) {
   .vm-register {
     padding: 2rem 0;

@@ -271,6 +271,29 @@ img {
   color: var(--vm-navy-dark);
 }
 
+.btn-vm-primary,
+.btn-vm-gold,
+.btn-vm-outline-dark,
+.btn-vm-outline-light {
+  --bs-btn-active-bg: #cdaa80;
+  --bs-btn-active-border-color: #cdaa80;
+  --bs-btn-active-color: #0f1e3f;
+}
+
+.btn-vm-primary:active,
+.btn-vm-primary.active,
+.btn-vm-gold:active,
+.btn-vm-gold.active,
+.btn-vm-outline-dark:active,
+.btn-vm-outline-dark.active,
+.btn-vm-outline-light:active,
+.btn-vm-outline-light.active {
+  background-color: #cdaa80 !important;
+  border-color: #cdaa80 !important;
+  color: var(--vm-navy-dark) !important;
+  box-shadow: var(--vm-shadow-sm) !important;
+}
+
 /* ---------- Shared Card & Form Controls ---------- */
 .vm-card {
   background-color: var(--vm-surface-card);

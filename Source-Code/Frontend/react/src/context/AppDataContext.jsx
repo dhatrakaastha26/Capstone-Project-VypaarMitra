@@ -99,7 +99,7 @@ export function AppDataProvider({ children }) {
     setBusinessProfile((prev) => ({
       ...prev,
       ownerName,
-      businessName,
+      businessName: businessName || prev.businessName,
       email,
       sector: sector || prev.sector,
       stageKey: stageKey || prev.stageKey,
