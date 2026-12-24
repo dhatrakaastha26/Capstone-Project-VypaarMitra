@@ -110,7 +110,7 @@
 
 .vm-about__img-wrap {
   width: 100%;
-  max-width: 460px;
+  max-width: 560px;
   margin-left: auto;
   margin-right: 0;
 }
@@ -121,7 +121,7 @@
   }
 
   .vm-about__img-wrap {
-    max-width: 380px;
+    max-width: 500px;
     margin: 0 auto;
   }
 }
