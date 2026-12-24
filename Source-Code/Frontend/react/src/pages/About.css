@@ -52,6 +52,11 @@
   color: rgba(255, 255, 255, 0.86);
 }
 
+.vm-about__hero-cta {
+  padding: 0.78rem 1.85rem;
+  font-size: 1rem;
+}
+
 @media (max-width: 991.98px) {
   .vm-about .vm-page-header {
     min-height: calc(100vh - 108px);

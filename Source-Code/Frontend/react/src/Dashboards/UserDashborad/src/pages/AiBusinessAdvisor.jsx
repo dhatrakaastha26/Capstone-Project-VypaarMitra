@@ -1,16 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Col, Form, Row } from 'react-bootstrap';
+import ChatbotLogo from '../components/common/ChatbotLogo';
 import EmptyState from '../components/common/EmptyState';
 import PageHeader from '../components/common/PageHeader';
 import { useCustomerData } from '../context/CustomerDataContext';
-import { AI_SUGGESTED_QUESTIONS } from '../data/customerMockData';
 import './AiBusinessAdvisor.css';
-
-const EXTRA_TOPICS = [
-  'How should I price products compared to nearby stores?',
-  'What documents do I need for government business loans?',
-  'Give me a checklist to prepare for seasonal demand.',
-];
 
 /**
  * AI Business Advisor page: dedicated interactive chatbot workspace with
@@ -25,6 +19,7 @@ function AiBusinessAdvisor() {
     clearAiChat,
     pendingAiPrompt,
     setPendingAiPrompt,
+    t,
   } = useCustomerData();
 
   const [input, setInput] = useState('');
@@ -48,25 +43,21 @@ function AiBusinessAdvisor() {
     setInput('');
   };
 
-  const handlePromptClick = (question) => {
-    sendAiMessage(question);
-  };
-
   return (
     <div className="usr-ai-page">
       <PageHeader
-        title="AI Business Advisor"
+        title={t.aiPage.title}
         subtitle={
           business.name?.trim()
-            ? `Personalized guidance for ${business.name}.`
-            : 'Ask questions about profit planning, inventory, local demand, and government schemes.'
+            ? `${t.aiPage.subtitlePrefix} ${business.name}.`
+            : t.aiPage.subtitleDefault
         }
         icon="bi-robot"
         actions={
           aiMessages.length > 0 && (
             <Button className="usr-btn-outline" onClick={clearAiChat}>
               <i className="bi bi-arrow-counterclockwise" aria-hidden="true" />
-              <span>Clear Chat</span>
+              <span>{t.aiPage.clearChat}</span>
             </Button>
           )
         }
@@ -79,25 +70,25 @@ function AiBusinessAdvisor() {
             <div className="usr-chat-card__header">
               <div className="d-flex align-items-center gap-2">
                 <span className="usr-chat-card__bot-badge" aria-hidden="true">
-                  <i className="bi bi-robot" />
+                  <ChatbotLogo size={42} animated={false} />
                 </span>
                 <div>
-                  <h2 className="usr-chat-card__title">AI Business Advisor</h2>
+                  <h2 className="usr-chat-card__title">{t.aiPage.title}</h2>
                   <p className="usr-chat-card__status">
                     <span className="usr-chat-card__dot" aria-hidden="true" />
-                    Online · Margin {summary.profitMargin}%
+                    {t.aiPage.onlineStatus} {summary.profitMargin}%
                   </p>
                 </div>
               </div>
-              <span className="usr-chat-card__tag">Advisory Chat</span>
+              <span className="usr-chat-card__tag">{t.aiPage.advisoryChatTag}</span>
             </div>
 
             <div className="usr-chat-card__messages">
               {aiMessages.length === 0 ? (
                 <EmptyState
                   icon="bi-robot"
-                  title="Start a conversation with AI Business Advisor"
-                  message="Type your business question below or click any suggested question on the right."
+                  title={t.aiPage.emptyTitle}
+                  message={t.aiPage.emptyMsg}
                 />
               ) : (
                 aiMessages.map((msg) => (
@@ -126,12 +117,12 @@ function AiBusinessAdvisor() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about profit, seasonal stock, MUDRA loans, or local demand..."
-                aria-label="Ask AI Business Advisor"
+                placeholder={t.aiPage.inputPlaceholder}
+                aria-label={t.aiPage.title}
               />
               <Button type="submit" className="usr-btn-primary usr-chat-card__send">
                 <i className="bi bi-send-fill" aria-hidden="true" />
-                <span>Send</span>
+                <span>{t.aiPage.send}</span>
               </Button>
             </Form>
           </section>
@@ -146,19 +137,19 @@ function AiBusinessAdvisor() {
                   <i className="bi bi-chat-left-text-fill" />
                 </span>
                 <div>
-                  <h2 className="usr-panel-title">Suggested Questions</h2>
-                  <p className="usr-panel-subtitle">Tap any topic to ask right away</p>
+                  <h2 className="usr-panel-title">{t.aiPage.suggestedTitle}</h2>
+                  <p className="usr-panel-subtitle">{t.aiPage.suggestedSub}</p>
                 </div>
               </div>
             </div>
 
             <div className="usr-panel-body d-flex flex-column gap-2">
-              {[...AI_SUGGESTED_QUESTIONS, ...EXTRA_TOPICS].map((question) => (
+              {t.aiSuggested.map((question) => (
                 <button
                   key={question}
                   type="button"
                   className="usr-prompt-list-btn"
-                  onClick={() => handlePromptClick(question)}
+                  onClick={() => sendAiMessage(question)}
                 >
                   <i className="bi bi-chat-square-text-fill text-primary" aria-hidden="true" />
                   <span>{question}</span>

@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Button, Form, Modal, Table } from 'react-bootstrap';
+import { Button, Col, Form, Modal, Row, Table } from 'react-bootstrap';
 import ConfirmModal from '../components/common/ConfirmModal';
 import EmptyState from '../components/common/EmptyState';
 import PageHeader from '../components/common/PageHeader';
+import StatCard from '../components/common/StatCard';
 import StatusBadge from '../components/common/StatusBadge';
 import { useAdminData } from '../context/AdminDataContext';
 import './UserManagement.css';
@@ -15,11 +16,19 @@ function UserManagement() {
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
-  const [roleFilter, setRoleFilter] = useState('All');
   const [selectedUser, setSelectedUser] = useState(null);
   const [confirmTarget, setConfirmTarget] = useState(null);
 
-  const roles = useMemo(() => ['All', ...new Set(users.map((u) => u.role))], [users]);
+  const userStats = useMemo(() => {
+    const total = users.length;
+    const approved = users.filter((u) => u.status === 'Approved' || u.status === 'Active').length;
+    const pending = users.filter((u) => u.status === 'Pending' || u.status === 'Inactive').length;
+    return {
+      total,
+      approved,
+      pending,
+    };
+  }, [users]);
 
   const filteredUsers = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -32,10 +41,9 @@ function UserManagement() {
         (u.district || '').toLowerCase().includes(q) ||
         (u.id || '').toLowerCase().includes(q);
       const matchesStatus = statusFilter === 'All' || u.status === statusFilter;
-      const matchesRole = roleFilter === 'All' || u.role === roleFilter;
-      return matchesQuery && matchesStatus && matchesRole;
+      return matchesQuery && matchesStatus;
     });
-  }, [users, search, statusFilter, roleFilter]);
+  }, [users, search, statusFilter]);
 
   const getInitials = (name) =>
     String(name || '')
@@ -66,6 +74,40 @@ function UserManagement() {
         subtitle="Manage registered rural entrepreneurs, SHG leaders, and account access statuses."
       />
 
+      <Row className="g-3 mb-4">
+        <Col xs={12} sm={4}>
+          <StatCard
+            label="Total Users"
+            value={userStats.total}
+            icon="bi-people-fill"
+            tone="navy"
+            helper="Registered accounts"
+          />
+        </Col>
+        <Col xs={12} sm={4}>
+          <StatCard
+            label="Approved Users"
+            value={userStats.approved}
+            icon="bi-person-check-fill"
+            tone="success"
+            helper={
+              userStats.total > 0
+                ? `${Math.round((userStats.approved / userStats.total) * 100)}% of total`
+                : 'Verified accounts'
+            }
+          />
+        </Col>
+        <Col xs={12} sm={4}>
+          <StatCard
+            label="Pending Users"
+            value={userStats.pending}
+            icon="bi-hourglass-split"
+            tone="warning"
+            helper={userStats.pending > 0 ? 'Awaiting approval' : 'No pending accounts'}
+          />
+        </Col>
+      </Row>
+
       <section className="adm-panel">
         <div className="adm-panel-header">
           <div className="adm-filter-bar w-100">
@@ -88,19 +130,6 @@ function UserManagement() {
               <option value="All">All Statuses</option>
               <option value="Active">Active</option>
               <option value="Inactive">Inactive</option>
-            </Form.Select>
-
-            <Form.Select
-              value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value)}
-              style={{ maxWidth: 190 }}
-              aria-label="Filter by role"
-            >
-              {roles.map((role) => (
-                <option key={role} value={role}>
-                  {role === 'All' ? 'All Roles' : role}
-                </option>
-              ))}
             </Form.Select>
 
             <span className="small text-muted ms-auto">

@@ -13,7 +13,7 @@ import './GrowthRecommendations.css';
  */
 function GrowthRecommendations() {
   const navigate = useNavigate();
-  const { recommendations, toggleRecommendationApplied, setPendingAiPrompt } = useCustomerData();
+  const { recommendations, toggleRecommendationApplied, setPendingAiPrompt, t } = useCustomerData();
   const [selectedCategory, setSelectedCategory] = useState('All');
 
   const categories = useMemo(
@@ -36,14 +36,14 @@ function GrowthRecommendations() {
   return (
     <div className="usr-growth-page">
       <PageHeader
-        title="Growth Recommendations"
-        subtitle="Tailored, step-by-step suggestions to increase revenue and reduce store waste."
+        title={t.growth.title}
+        subtitle={t.growth.subtitle}
         icon="bi-graph-up-arrow"
         actions={
           recommendations.length > 0 && (
             <span className="usr-growth-progress">
               <i className="bi bi-check2-circle text-success me-1" aria-hidden="true" />
-              {appliedCount} of {recommendations.length} Actions Applied
+              {appliedCount} / {recommendations.length} {t.growth.actionsApplied}
             </span>
           )
         }
@@ -53,19 +53,19 @@ function GrowthRecommendations() {
         <section className="usr-panel">
           <EmptyState
             icon="bi-graph-up-arrow"
-            title="No growth recommendations yet"
-            message="Connect your advisory API or complete your business profile to receive personalized growth recommendations."
+            title={t.growth.emptyTitle}
+            message={t.growth.emptyMsg}
             action={
               <Button className="usr-btn-primary" onClick={() => navigate('/ai-advisor')}>
                 <i className="bi bi-robot" aria-hidden="true" />
-                <span>Ask AI Advisor</span>
+                <span>{t.growth.askAiAdvisor}</span>
               </Button>
             }
           />
         </section>
       ) : (
         <>
-          <div className="usr-filter-pills mb-4" role="tablist" aria-label="Filter recommendations by category">
+          <div className="usr-filter-pills mb-4" role="tablist" aria-label={t.growth.title}>
             {categories.map((cat) => (
               <button
                 key={cat}
@@ -73,7 +73,7 @@ function GrowthRecommendations() {
                 className={`usr-filter-pill ${selectedCategory === cat ? 'usr-filter-pill--active' : ''}`}
                 onClick={() => setSelectedCategory(cat)}
               >
-                {cat}
+                {cat === 'All' ? t.growth.all : cat}
               </button>
             ))}
           </div>
@@ -94,7 +94,7 @@ function GrowthRecommendations() {
                   <p className="usr-growth-card__summary">{rec.summary}</p>
 
                   <div className="usr-growth-card__steps">
-                    <p className="usr-growth-card__steps-label">Action Steps:</p>
+                    <p className="usr-growth-card__steps-label">{t.growth.actionSteps}</p>
                     <ul>
                       {rec.steps.map((step) => (
                         <li key={step}>{step}</li>
@@ -109,12 +109,12 @@ function GrowthRecommendations() {
                       onClick={() => toggleRecommendationApplied(rec.id)}
                     >
                       <i className={`bi ${rec.applied ? 'bi-check-circle-fill text-success' : 'bi-check2'}`} />
-                      <span>{rec.applied ? 'Applied' : 'Mark as Applied'}</span>
+                      <span>{rec.applied ? t.growth.applied : t.growth.markApplied}</span>
                     </Button>
 
                     <Button className="usr-btn-gold" size="sm" onClick={() => handleAskAi(rec)}>
                       <i className="bi bi-robot" aria-hidden="true" />
-                      <span>Ask AI</span>
+                      <span>{t.growth.askAi}</span>
                     </Button>
                   </div>
                 </article>

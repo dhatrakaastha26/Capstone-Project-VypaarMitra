@@ -2,11 +2,10 @@ import { useMemo, useState } from 'react';
 import { Col, Row } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import IncomeExpenseChart from '../components/charts/IncomeExpenseChart';
+import ChatbotLogo from '../components/common/ChatbotLogo';
 import EmptyState from '../components/common/EmptyState';
 import StatCard from '../components/common/StatCard';
-import StatusBadge from '../components/common/StatusBadge';
 import { useCustomerData } from '../context/CustomerDataContext';
-import { AI_SUGGESTED_QUESTIONS } from '../data/customerMockData';
 import './DashboardHome.css';
 
 /**
@@ -26,12 +25,12 @@ function DashboardHome() {
     recommendations,
     summary,
     setPendingAiPrompt,
+    t,
   } = useCustomerData();
 
   const [chartRange, setChartRange] = useState('6m');
 
-  const displayName = profile.fullName?.trim() || 'Entrepreneur';
-  const displayBizName = business.name?.trim() || 'Set up your business profile';
+  const displayName = profile.fullName?.trim() || t.brand.entrepreneur;
   const displayLocation = [business.village, business.district, business.state]
     .filter(Boolean)
     .join(', ');
@@ -56,20 +55,6 @@ function DashboardHome() {
 
   const topRecommendations = useMemo(() => recommendations.slice(0, 3), [recommendations]);
 
-  const statusTone =
-    business.status === 'Verified'
-      ? 'success'
-      : business.status === 'Rejected'
-      ? 'danger'
-      : 'warning';
-
-  const statusIcon =
-    business.status === 'Verified'
-      ? 'bi-patch-check-fill'
-      : business.status === 'Rejected'
-      ? 'bi-x-circle-fill'
-      : 'bi-hourglass-split';
-
   const handleSuggestedQuestion = (question) => {
     setPendingAiPrompt(question);
     navigate('/ai-advisor');
@@ -84,9 +69,11 @@ function DashboardHome() {
             {initials}
           </span>
           <div className="min-w-0">
-            <h1 className="usr-welcome-card__title">Welcome, {displayName}</h1>
-            <p className="usr-welcome-card__subtitle">
-              <strong>{displayBizName}</strong>
+            <h1 className="usr-welcome-card__title">
+              {t.home.welcomePrefix} {displayName}
+            </h1>
+            <p className="usr-welcome-card__subtitle mb-0">
+              Manage, Grow &amp; Succeed with Vyapar Mitra
               {displayLocation && (
                 <span>
                   {' '}
@@ -95,77 +82,43 @@ function DashboardHome() {
                 </span>
               )}
             </p>
-            <div className="usr-welcome-card__meta">
-              <span className="usr-welcome-card__chip">
-                <i className="bi bi-shop me-1" aria-hidden="true" />
-                {business.category || 'Category not set'}
-              </span>
-              <StatusBadge status={business.status || 'Pending'} />
-            </div>
           </div>
-        </div>
-
-        <div className="usr-welcome-card__actions">
-          <Link to="/profile" className="btn usr-btn-outline">
-            <i className="bi bi-person-fill" aria-hidden="true" />
-            <span>My Profile</span>
-          </Link>
-          <Link to="/my-business" className="btn usr-btn-primary">
-            <i className="bi bi-shop" aria-hidden="true" />
-            <span>My Business</span>
-          </Link>
         </div>
       </section>
 
-      {/* 2. Four Business Summary Cards */}
-      <section className="mb-4" aria-label="Business Financial and Status Summary">
+      {/* 2. Three Business Summary Cards */}
+      <section className="mb-4" aria-label="Business Financial Summary">
         <Row className="g-3">
-          <Col xs={12} sm={6} xl={3}>
+          <Col xs={12} md={4}>
             <StatCard
-              label="Total Income"
+              label={t.home.totalIncome}
               value={`₹${summary.totalIncome.toLocaleString('en-IN')}`}
               icon="bi-cash-stack"
               tone="income"
-              helper={summary.totalIncome > 0 ? 'Recorded business inflows' : 'No income recorded yet'}
+              helper={summary.totalIncome > 0 ? t.home.incomeHelperHasData : t.home.incomeHelperEmpty}
             />
           </Col>
 
-          <Col xs={12} sm={6} xl={3}>
+          <Col xs={12} md={4}>
             <StatCard
-              label="Total Expenses"
+              label={t.home.totalExpenses}
               value={`₹${summary.totalExpenses.toLocaleString('en-IN')}`}
               icon="bi-receipt-cutoff"
               tone="expense"
-              helper={summary.totalExpenses > 0 ? 'Recorded business outflows' : 'No expenses recorded yet'}
+              helper={summary.totalExpenses > 0 ? t.home.expenseHelperHasData : t.home.expenseHelperEmpty}
             />
           </Col>
 
-          <Col xs={12} sm={6} xl={3}>
+          <Col xs={12} md={4}>
             <StatCard
-              label="Estimated Profit"
+              label={t.home.estimatedProfit}
               value={`₹${summary.estimatedProfit.toLocaleString('en-IN')}`}
               icon="bi-graph-up-arrow"
               tone={summary.estimatedProfit >= 0 ? 'profit' : 'danger'}
               helper={
                 summary.totalIncome > 0
-                  ? `${summary.profitMargin}% net margin`
-                  : 'Add entries to calculate profit'
-              }
-            />
-          </Col>
-
-          <Col xs={12} sm={6} xl={3}>
-            <StatCard
-              label="Business Status"
-              icon={statusIcon}
-              tone={statusTone}
-              badge={<StatusBadge status={business.status || 'Pending'} size="lg" />}
-              helper={
-                business.status === 'Verified'
-                  ? 'Verified business account'
-                  : business.status === 'Rejected'
-                  ? 'Update details for re-verification'
-                  : 'Pending verification'
+                  ? `${summary.profitMargin}% ${t.home.profitHelperMargin}`
+                  : t.home.profitHelperEmpty
               }
             />
           </Col>
@@ -180,47 +133,41 @@ function DashboardHome() {
               <i className="bi bi-bar-chart-line-fill" />
             </span>
             <div>
-              <h2 className="usr-panel-title">Business Performance</h2>
-              <p className="usr-panel-subtitle">Simple comparison of income versus expenses</p>
+              <h2 className="usr-panel-title">{t.home.businessPerformance}</h2>
+              <p className="usr-panel-subtitle">{t.home.performanceSub}</p>
             </div>
           </div>
 
-          <div className="d-flex align-items-center gap-2 flex-wrap">
-            {monthlyPerformance.length > 0 && (
-              <div className="usr-range-group" role="group" aria-label="Chart timeframe">
-                <button
-                  type="button"
-                  className={`usr-range-btn ${chartRange === '3m' ? 'usr-range-btn--active' : ''}`}
-                  onClick={() => setChartRange('3m')}
-                >
-                  3 Months
-                </button>
-                <button
-                  type="button"
-                  className={`usr-range-btn ${chartRange === '6m' ? 'usr-range-btn--active' : ''}`}
-                  onClick={() => setChartRange('6m')}
-                >
-                  6 Months
-                </button>
-              </div>
-            )}
-            <Link to="/financial-management" className="btn usr-btn-outline btn-sm">
-              <i className="bi bi-wallet2" aria-hidden="true" />
-              <span>Manage Finances</span>
-            </Link>
-          </div>
+          {monthlyPerformance.length > 0 && (
+            <div className="usr-range-group" role="group" aria-label="Chart timeframe">
+              <button
+                type="button"
+                className={`usr-range-btn ${chartRange === '3m' ? 'usr-range-btn--active' : ''}`}
+                onClick={() => setChartRange('3m')}
+              >
+                {t.home.months3}
+              </button>
+              <button
+                type="button"
+                className={`usr-range-btn ${chartRange === '6m' ? 'usr-range-btn--active' : ''}`}
+                onClick={() => setChartRange('6m')}
+              >
+                {t.home.months6}
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="usr-panel-body">
           {chartData.length === 0 ? (
             <EmptyState
               icon="bi-bar-chart-line-fill"
-              title="No performance data yet"
-              message="Record income and expense entries in Financial Management or connect your backend API to view the chart."
+              title={t.home.noPerfTitle}
+              message={t.home.noPerfMsg}
               action={
                 <Link to="/financial-management" className="btn usr-btn-primary btn-sm">
                   <i className="bi bi-plus-circle-fill" aria-hidden="true" />
-                  <span>Add Financial Entry</span>
+                  <span>{t.home.addFinancialEntry}</span>
                 </Link>
               }
             />
@@ -235,27 +182,25 @@ function DashboardHome() {
         <div className="usr-ai-spotlight__top">
           <div className="usr-ai-spotlight__intro">
             <span className="usr-ai-spotlight__icon" aria-hidden="true">
-              <i className="bi bi-robot" />
+              <ChatbotLogo size={56} />
             </span>
             <div>
-              <span className="usr-ai-spotlight__eyebrow">Smart Advisory</span>
-              <h2 className="usr-ai-spotlight__title">AI Business Advisor</h2>
-              <p className="usr-ai-spotlight__desc">
-                Get instant, practical guidance on seasonal stock planning, profit margins, and rural loan schemes.
-              </p>
+              <span className="usr-ai-spotlight__eyebrow">{t.home.smartAdvisory}</span>
+              <h2 className="usr-ai-spotlight__title">{t.home.aiAdvisorTitle}</h2>
+              <p className="usr-ai-spotlight__desc">{t.home.aiAdvisorDesc}</p>
             </div>
           </div>
 
           <Link to="/ai-advisor" className="btn usr-btn-gold usr-ai-spotlight__cta">
             <i className="bi bi-chat-dots-fill" aria-hidden="true" />
-            <span>Ask AI</span>
+            <span>{t.home.askAiBtn}</span>
           </Link>
         </div>
 
         <div className="usr-ai-spotlight__prompts">
-          <p className="usr-ai-spotlight__prompts-label">Suggested questions:</p>
+          <p className="usr-ai-spotlight__prompts-label">{t.home.suggestedQuestionsLabel}</p>
           <div className="usr-ai-spotlight__chips">
-            {AI_SUGGESTED_QUESTIONS.map((question) => (
+            {t.aiSuggested.map((question) => (
               <button
                 key={question}
                 type="button"
@@ -271,19 +216,19 @@ function DashboardHome() {
       </section>
 
       {/* 5. Recommended for You — Maximum 3 Recommendation Cards */}
-      <section aria-label="Recommended for You">
+      <section aria-label={t.home.recommendedTitle}>
         <div className="usr-home-section-head">
           <div className="usr-panel-heading-wrap">
             <span className="usr-panel-icon" aria-hidden="true">
               <i className="bi bi-graph-up-arrow" />
             </span>
             <div>
-              <h2 className="usr-panel-title">Recommended for You</h2>
-              <p className="usr-panel-subtitle">Personalized actions to grow your business earnings</p>
+              <h2 className="usr-panel-title">{t.home.recommendedTitle}</h2>
+              <p className="usr-panel-subtitle">{t.home.recommendedSub}</p>
             </div>
           </div>
           <Link to="/growth-recommendations" className="small fw-semibold text-decoration-none">
-            View all <i className="bi bi-arrow-right" aria-hidden="true" />
+            {t.home.viewAll} <i className="bi bi-arrow-right" aria-hidden="true" />
           </Link>
         </div>
 
@@ -291,14 +236,8 @@ function DashboardHome() {
           <section className="usr-panel">
             <EmptyState
               icon="bi-graph-up-arrow"
-              title="No recommendations available yet"
-              message="Personalized growth suggestions will appear here once your business profile and advisory feed are connected."
-              action={
-                <Link to="/growth-recommendations" className="btn usr-btn-outline btn-sm">
-                  <i className="bi bi-graph-up-arrow" aria-hidden="true" />
-                  <span>Explore Growth Recommendations</span>
-                </Link>
-              }
+              title={t.home.noRecTitle}
+              message={t.home.noRecMsg}
             />
           </section>
         ) : (
@@ -318,7 +257,7 @@ function DashboardHome() {
                       {rec.category}
                     </span>
                     <Link to="/growth-recommendations" className="usr-rec-card__link">
-                      View Steps <i className="bi bi-chevron-right" aria-hidden="true" />
+                      {t.home.viewSteps} <i className="bi bi-chevron-right" aria-hidden="true" />
                     </Link>
                   </div>
                 </article>

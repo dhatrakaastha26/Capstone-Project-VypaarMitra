@@ -210,54 +210,21 @@
 .usr-topbar__profile-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.25rem 0.6rem 0.25rem 0.25rem;
-  border: 1px solid var(--usr-border);
-  border-radius: var(--usr-radius-sm);
-  background-color: var(--usr-surface);
-  color: var(--usr-text-primary);
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
 }
 
-.usr-topbar__profile-btn::after {
-  display: none !important;
-}
-
-.usr-topbar__profile-btn:hover {
-  background-color: var(--usr-surface-muted);
-}
-
-.usr-topbar__profile-meta {
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-  line-height: 1.2;
-}
-
-.usr-topbar__profile-name {
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--usr-navy-dark);
-}
-
-.usr-topbar__profile-role {
-  font-size: 0.72rem;
-  color: var(--usr-text-muted);
-  max-width: 165px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.usr-topbar__profile-btn:hover .usr-avatar,
+.usr-topbar__profile-btn:focus-visible .usr-avatar {
+  box-shadow: 0 0 0 2px rgba(205, 170, 128, 0.45);
 }
 
 @media (max-width: 575.98px) {
   .usr-topbar {
     padding: 0 0.75rem;
-  }
-
-  .usr-topbar__profile-meta {
-    display: none;
-  }
-
-  .usr-topbar__profile-btn {
-    padding: 0.2rem;
   }
 }

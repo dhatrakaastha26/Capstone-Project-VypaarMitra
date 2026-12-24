@@ -204,6 +204,13 @@
   color: #ffffff;
 }
 
+.usr-btn-primary:disabled {
+  background-color: rgba(22, 41, 72, 0.45);
+  border-color: transparent;
+  color: #ffffff;
+  cursor: not-allowed;
+}
+
 .usr-btn-gold {
   background-color: var(--usr-gold);
   border: 1px solid var(--usr-gold);
@@ -224,6 +231,13 @@
   background-color: var(--usr-gold-hover);
   border-color: var(--usr-gold-hover);
   color: var(--usr-navy-dark);
+}
+
+.usr-btn-gold:disabled {
+  background-color: rgba(205, 170, 128, 0.55);
+  border-color: rgba(205, 170, 128, 0.55);
+  color: var(--usr-navy-dark);
+  cursor: not-allowed;
 }
 
 .usr-btn-outline {

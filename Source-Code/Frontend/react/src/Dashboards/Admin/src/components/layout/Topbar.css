@@ -147,6 +147,17 @@
   color: var(--adm-navy-dark);
 }
 
+.adm-topbar__unread-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--adm-danger);
+  border: 2px solid #ffffff;
+}
+
 .adm-topbar__dot-badge {
   position: absolute;
   top: -4px;

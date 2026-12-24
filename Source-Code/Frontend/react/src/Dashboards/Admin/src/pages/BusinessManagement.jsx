@@ -3,6 +3,7 @@ import { Button, Col, Form, Modal, Row, Table } from 'react-bootstrap';
 import ConfirmModal from '../components/common/ConfirmModal';
 import EmptyState from '../components/common/EmptyState';
 import PageHeader from '../components/common/PageHeader';
+import StatCard from '../components/common/StatCard';
 import StatusBadge from '../components/common/StatusBadge';
 import { useAdminData } from '../context/AdminDataContext';
 import './BusinessManagement.css';
@@ -12,7 +13,7 @@ import './BusinessManagement.css';
  * view business & owner details; edit listings; and remove listings.
  */
 function BusinessManagement() {
-  const { businesses, categories, updateBusiness, deleteBusiness } = useAdminData();
+  const { businesses, categories, summary, updateBusiness, deleteBusiness } = useAdminData();
 
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
@@ -77,6 +78,49 @@ function BusinessManagement() {
         title="Business Management"
         subtitle="Browse, search, edit, and maintain registered rural enterprise listings."
       />
+
+      <Row className="g-3 mb-4">
+        <Col xs={12} sm={6} xl={3}>
+          <StatCard
+            label="Total Businesses"
+            value={summary.totalBusinesses}
+            icon="bi-shop"
+            tone="navy"
+            helper={categories.length > 0 ? `${categories.length} categories` : 'All listings'}
+          />
+        </Col>
+        <Col xs={12} sm={6} xl={3}>
+          <StatCard
+            label="Approved Businesses"
+            value={summary.approvedBusinesses}
+            icon="bi-patch-check-fill"
+            tone="success"
+            helper={
+              summary.totalBusinesses > 0
+                ? `${Math.round((summary.approvedBusinesses / summary.totalBusinesses) * 100)}% of total`
+                : 'Verified listings'
+            }
+          />
+        </Col>
+        <Col xs={12} sm={6} xl={3}>
+          <StatCard
+            label="Pending Approvals"
+            value={summary.pendingBusinesses}
+            icon="bi-hourglass-split"
+            tone="warning"
+            helper={summary.pendingBusinesses > 0 ? 'Awaiting review' : 'No pending items'}
+          />
+        </Col>
+        <Col xs={12} sm={6} xl={3}>
+          <StatCard
+            label="Rejected Businesses"
+            value={summary.rejectedBusinesses}
+            icon="bi-x-circle-fill"
+            tone="danger"
+            helper="Returned listings"
+          />
+        </Col>
+      </Row>
 
       <section className="adm-panel">
         <div className="adm-panel-header">

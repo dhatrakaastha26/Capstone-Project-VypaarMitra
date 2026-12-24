@@ -125,13 +125,10 @@
 }
 
 .usr-ai-spotlight__icon {
-  width: 50px;
-  height: 50px;
-  border-radius: 12px;
-  background-color: rgba(205, 170, 128, 0.18);
-  border: 1.5px solid rgba(205, 170, 128, 0.55);
-  color: var(--usr-gold);
-  font-size: 1.45rem;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background-color: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;

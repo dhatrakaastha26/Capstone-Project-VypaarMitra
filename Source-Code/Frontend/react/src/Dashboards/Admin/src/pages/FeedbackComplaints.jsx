@@ -8,43 +8,44 @@ import { useAdminData } from '../context/AdminDataContext';
 import './FeedbackComplaints.css';
 
 /**
- * Feedback & Complaints page: review user submissions and update ticket resolution status & notes.
+ * Feedback page: review entrepreneur feedback submissions and update resolution notes.
  */
 function FeedbackComplaints() {
   const { feedbacks, updateFeedback } = useAdminData();
 
   const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState('All');
-  const [statusFilter, setStatusFilter] = useState('All');
-
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [draftStatus, setDraftStatus] = useState('Open');
   const [draftNote, setDraftNote] = useState('');
 
+  // Keep only feedback entries (complaints removed)
+  const feedbackItems = useMemo(
+    () => feedbacks.filter((item) => item.type !== 'Complaint'),
+    [feedbacks]
+  );
+
   const counts = useMemo(
     () => ({
-      total: feedbacks.length,
-      open: feedbacks.filter((f) => f.status === 'Open').length,
-      inProgress: feedbacks.filter((f) => f.status === 'In Progress').length,
-      resolved: feedbacks.filter((f) => f.status === 'Resolved').length,
+      total: feedbackItems.length,
+      open: feedbackItems.filter((f) => f.status === 'Open').length,
+      inProgress: feedbackItems.filter((f) => f.status === 'In Progress').length,
+      resolved: feedbackItems.filter((f) => f.status === 'Resolved').length,
     }),
-    [feedbacks]
+    [feedbackItems]
   );
 
   const filteredFeedbacks = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return feedbacks.filter((item) => {
-      const matchesQ =
+    return feedbackItems.filter((item) => {
+      return (
         !q ||
-        item.subject.toLowerCase().includes(q) ||
-        item.userName.toLowerCase().includes(q) ||
-        item.district.toLowerCase().includes(q) ||
-        item.id.toLowerCase().includes(q);
-      const matchesType = typeFilter === 'All' || item.type === typeFilter;
-      const matchesStatus = statusFilter === 'All' || item.status === statusFilter;
-      return matchesQ && matchesType && matchesStatus;
+        (item.subject || '').toLowerCase().includes(q) ||
+        (item.userName || '').toLowerCase().includes(q) ||
+        (item.district || '').toLowerCase().includes(q) ||
+        (item.id || '').toLowerCase().includes(q)
+      );
     });
-  }, [feedbacks, search, typeFilter, statusFilter]);
+  }, [feedbackItems, search]);
 
   const openTicket = (ticket) => {
     setSelectedTicket(ticket);
@@ -62,16 +63,16 @@ function FeedbackComplaints() {
   return (
     <div>
       <PageHeader
-        title="Feedback & Complaints"
-        subtitle="Track entrepreneur feedback, support complaints, and resolution progress."
+        title="Feedback"
+        subtitle="Review entrepreneur feedback submissions and track responses."
       />
 
       <Row className="g-3 mb-4">
         <Col xs={6} lg={3}>
-          <StatCard label="Total Submissions" value={counts.total} icon="bi-chat-left-text-fill" tone="navy" />
+          <StatCard label="Total Feedback" value={counts.total} icon="bi-chat-left-text-fill" tone="navy" />
         </Col>
         <Col xs={6} lg={3}>
-          <StatCard label="Open Tickets" value={counts.open} icon="bi-exclamation-circle-fill" tone="danger" />
+          <StatCard label="Open" value={counts.open} icon="bi-exclamation-circle-fill" tone="danger" />
         </Col>
         <Col xs={6} lg={3}>
           <StatCard label="In Progress" value={counts.inProgress} icon="bi-clock-history" tone="warning" />
@@ -94,45 +95,25 @@ function FeedbackComplaints() {
               />
             </div>
 
-            <Form.Select
-              value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
-              style={{ maxWidth: 160 }}
-              aria-label="Filter by type"
-            >
-              <option value="All">All Types</option>
-              <option value="Feedback">Feedback</option>
-              <option value="Complaint">Complaint</option>
-            </Form.Select>
-
-            <Form.Select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              style={{ maxWidth: 165 }}
-              aria-label="Filter by status"
-            >
-              <option value="All">All Statuses</option>
-              <option value="Open">Open</option>
-              <option value="In Progress">In Progress</option>
-              <option value="Resolved">Resolved</option>
-            </Form.Select>
+            <span className="small text-muted ms-auto">
+              Showing {filteredFeedbacks.length} of {feedbackItems.length} feedback items
+            </span>
           </div>
         </div>
 
         {filteredFeedbacks.length === 0 ? (
           <EmptyState
             icon="bi-chat-square-text"
-            title="No tickets matched"
-            message="Try adjusting your filters or search query."
+            title="No feedback found"
+            message="Entrepreneur feedback submissions will appear here."
           />
         ) : (
           <div className="table-responsive">
             <Table className="adm-table" hover>
               <thead>
                 <tr>
-                  <th>Ticket</th>
+                  <th>Feedback</th>
                   <th>User & District</th>
-                  <th>Type</th>
                   <th>Priority</th>
                   <th>Date</th>
                   <th>Status</th>
@@ -149,9 +130,6 @@ function FeedbackComplaints() {
                     <td>
                       <div>{item.userName}</div>
                       <div className="small text-muted">{item.district}</div>
-                    </td>
-                    <td>
-                      <StatusBadge status={item.type} />
                     </td>
                     <td>
                       <StatusBadge status={item.priority} />
@@ -178,7 +156,7 @@ function FeedbackComplaints() {
         <Form onSubmit={handleSaveTicket}>
           <Modal.Header closeButton>
             <Modal.Title className="h5 mb-0">
-              {selectedTicket?.type} Details — {selectedTicket?.id}
+              Feedback Details — {selectedTicket?.id}
             </Modal.Title>
           </Modal.Header>
           {selectedTicket && (

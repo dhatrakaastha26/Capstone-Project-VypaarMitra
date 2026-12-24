@@ -92,9 +92,6 @@ function Home() {
                   <span>{t.home.ctaRegister}</span>
                   <i className="bi bi-arrow-right"></i>
                 </Link>
-                <Link to="/schemes" className="btn-vm-outline-light vm-hero__cta-secondary">
-                  <span>{t.home.ctaExplore}</span>
-                </Link>
                 <Link to="/about" className="btn-vm-outline-light vm-hero__cta-secondary vm-hero__cta-story">
                   <span>Explore Our Story</span>
                   <i className="bi bi-arrow-right"></i>

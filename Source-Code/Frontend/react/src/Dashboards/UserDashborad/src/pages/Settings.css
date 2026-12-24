@@ -9,3 +9,38 @@
   padding: 1rem;
   font-size: 0.875rem;
 }
+
+.usr-otp-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+
+.usr-otp-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 1px solid var(--usr-border-strong);
+  background-color: var(--usr-surface-muted);
+  color: var(--usr-navy-dark);
+  border-radius: var(--usr-radius-sm);
+  padding: 0.55rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.usr-otp-tab--active {
+  background-color: var(--usr-navy-dark);
+  border-color: var(--usr-navy-dark);
+  color: #ffffff;
+}
+
+.usr-otp-contact-box {
+  background-color: var(--usr-surface-muted);
+  border: 1px solid var(--usr-border);
+  border-radius: var(--usr-radius-md);
+  padding: 0.9rem 1rem;
+}
