@@ -20,7 +20,6 @@ function Register() {
   const [formState, setFormState] = useState({
     ownerName: '',
     email: '',
-    sector: t.auth.sectors[0],
     stageKey: 'micro',
     city: '',
     password: '',
@@ -130,7 +129,7 @@ function Register() {
                         />
                       </Form.Group>
                     </Col>
-                    <Col sm={6}>
+                    <Col xs={12}>
                       <Form.Group controlId="reg-stage">
                         <Form.Label className="fw-semibold">{t.auth.stageLabel}</Form.Label>
                         <Form.Select
@@ -142,23 +141,6 @@ function Register() {
                           {BUSINESS_STAGE_KEYS.filter((k) => k !== 'all').map((key) => (
                             <option key={key} value={key}>
                               {stageLabels[key]}
-                            </option>
-                          ))}
-                        </Form.Select>
-                      </Form.Group>
-                    </Col>
-                    <Col sm={6}>
-                      <Form.Group controlId="reg-sector">
-                        <Form.Label className="fw-semibold">{t.auth.sectorLabel}</Form.Label>
-                        <Form.Select
-                          value={formState.sector}
-                          onChange={(e) =>
-                            setFormState({ ...formState, sector: e.target.value })
-                          }
-                        >
-                          {t.auth.sectors.map((sector) => (
-                            <option key={sector} value={sector}>
-                              {sector}
                             </option>
                           ))}
                         </Form.Select>

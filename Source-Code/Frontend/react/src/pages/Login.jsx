@@ -148,7 +148,7 @@ function Login() {
                         onClick={() => setShowPassword((prev) => !prev)}
                         aria-label={showPassword ? t.auth.hidePwd : t.auth.showPwd}
                       >
-                        <i className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'}`}></i>
+                        <i className={`bi ${showPassword ? 'bi-eye' : 'bi-eye-slash'}`}></i>
                       </Button>
                     </InputGroup>
                     <div className="d-flex justify-content-end mt-2">

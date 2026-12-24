@@ -34,8 +34,11 @@
 .vm-auth__illustration {
   display: block;
   width: 100%;
-  height: auto;
+  flex: 1 1 0;
+  min-height: 260px;
+  height: 0;
   object-fit: cover;
+  object-position: center;
   border-radius: var(--vm-radius-md);
   border: 1px solid rgba(205, 170, 128, 0.25);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);

@@ -5,6 +5,7 @@ import IncomeExpenseChart from '../components/charts/IncomeExpenseChart';
 import ChatbotLogo from '../components/common/ChatbotLogo';
 import EmptyState from '../components/common/EmptyState';
 import StatCard from '../components/common/StatCard';
+import StatusBadge from '../components/common/StatusBadge';
 import { useCustomerData } from '../context/CustomerDataContext';
 import './DashboardHome.css';
 

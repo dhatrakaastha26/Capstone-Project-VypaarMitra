@@ -3,36 +3,16 @@ import adminLogo from '../../assets/admin-logo.jpg';
 import { useAdminData } from '../../context/AdminDataContext';
 import './Sidebar.css';
 
-const NAV_GROUPS = [
-  {
-    heading: 'Overview',
-    items: [
-      { to: '/', label: 'Dashboard Overview', icon: 'bi-grid-1x2-fill', end: true },
-    ],
-  },
-  {
-    heading: 'Directory & Operations',
-    items: [
-      { to: '/users', label: 'User Management', icon: 'bi-people-fill' },
-      { to: '/businesses', label: 'Business Management', icon: 'bi-shop' },
-      { to: '/categories', label: 'Business Categories', icon: 'bi-tags-fill' },
-    ],
-  },
-  {
-    heading: 'Intelligence & Reports',
-    items: [
-      { to: '/ai-monitoring', label: 'AI Advisory Monitoring', materialIcon: 'smart_toy' },
-      { to: '/reports', label: 'Reports & Analytics', icon: 'bi-bar-chart-line-fill' },
-    ],
-  },
-  {
-    heading: 'Communication & Admin',
-    items: [
-      { to: '/notifications', label: 'Notifications', icon: 'bi-bell-fill', badgeKey: 'unreadNotifications' },
-      { to: '/feedback', label: 'Feedback', icon: 'bi-chat-left-text-fill' },
-      { to: '/settings', label: 'Admin Profile', icon: 'bi-person-circle' },
-    ],
-  },
+const NAV_ITEMS = [
+  { to: '/', label: 'Dashboard Overview', icon: 'bi-grid-1x2-fill', end: true },
+  { to: '/users', label: 'User Management', icon: 'bi-people-fill' },
+  { to: '/businesses', label: 'Business Management', icon: 'bi-shop' },
+  { to: '/categories', label: 'Business Categories', icon: 'bi-tags-fill' },
+  { to: '/ai-monitoring', label: 'AI Advisory Monitoring', materialIcon: 'smart_toy' },
+  { to: '/reports', label: 'Reports & Analytics', icon: 'bi-bar-chart-line-fill' },
+  { to: '/notifications', label: 'Notifications', icon: 'bi-bell-fill', badgeKey: 'unreadNotifications' },
+  { to: '/feedback', label: 'Feedback', icon: 'bi-chat-left-text-fill' },
+  { to: '/settings', label: 'Admin Profile', icon: 'bi-person-circle' },
 ];
 
 /**
@@ -78,39 +58,34 @@ function Sidebar({ collapsed, mobileOpen, onCloseMobile, onRequestLogout }) {
 
         {/* Navigation Links */}
         <nav className="adm-sidebar__nav">
-          {NAV_GROUPS.map((group) => (
-            <div key={group.heading}>
-              <p className="adm-sidebar__section-label">{group.heading}</p>
-              {group.items.map((item) => {
-                const badgeCount = item.badgeKey ? summary[item.badgeKey] : 0;
+          {NAV_ITEMS.map((item) => {
+            const badgeCount = item.badgeKey ? summary[item.badgeKey] : 0;
 
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.end}
-                    title={collapsed ? item.label : undefined}
-                    onClick={onCloseMobile}
-                    className={({ isActive }) =>
-                      `adm-sidebar__link ${isActive ? 'adm-sidebar__link--active' : ''}`
-                    }
-                  >
-                    <span className="adm-sidebar__icon" aria-hidden="true">
-                      {item.materialIcon ? (
-                        <span className="material-symbols-rounded" style={{ fontSize: '19px' }}>
-                          {item.materialIcon}
-                        </span>
-                      ) : (
-                        <i className={`bi ${item.icon}`} />
-                      )}
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                title={collapsed ? item.label : undefined}
+                onClick={onCloseMobile}
+                className={({ isActive }) =>
+                  `adm-sidebar__link ${isActive ? 'adm-sidebar__link--active' : ''}`
+                }
+              >
+                <span className="adm-sidebar__icon" aria-hidden="true">
+                  {item.materialIcon ? (
+                    <span className="material-symbols-rounded" style={{ fontSize: '19px' }}>
+                      {item.materialIcon}
                     </span>
-                    <span className="adm-sidebar__label">{item.label}</span>
-                    {badgeCount > 0 && <span className="adm-sidebar__badge">{badgeCount}</span>}
-                  </NavLink>
-                );
-              })}
-            </div>
-          ))}
+                  ) : (
+                    <i className={`bi ${item.icon}`} />
+                  )}
+                </span>
+                <span className="adm-sidebar__label">{item.label}</span>
+                {badgeCount > 0 && <span className="adm-sidebar__badge">{badgeCount}</span>}
+              </NavLink>
+            );
+          })}
         </nav>
 
         {/* Logout Item */}
