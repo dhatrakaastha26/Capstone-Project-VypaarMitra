@@ -1,202 +1,131 @@
-import { useMemo, useState } from 'react';
-import { Button, Col, Form, Row } from 'react-bootstrap';
+import { useState } from 'react';
+import { Alert, Button, Col, Form, Row, Spinner } from 'react-bootstrap';
+import { SUPPORTED_LANGUAGES } from '../../../../utils/languages';
 import PageHeader from '../components/common/PageHeader';
 import { useCustomerData } from '../context/CustomerDataContext';
 import './MyProfile.css';
 
-/**
- * My Profile page: personal entrepreneur details, KYC/verified contact summary, and linked business card.
- */
+const JOURNEYS = [
+  { value: 'ExistingBusiness', label: 'Existing Business' },
+  { value: 'HasIdea', label: 'Have a Business Idea' },
+  { value: 'NeedIdea', label: 'Need a Business Idea' },
+];
+
 function MyProfile() {
-  const { profile, business, updateProfile, t } = useCustomerData();
-  const [formState, setFormState] = useState(profile);
+  const {
+    profile,
+    userApi,
+    updateUserLocal,
+    saveOnboarding,
+    getApiErrorMessage,
+    showToast,
+  } = useCustomerData();
 
-  const displayName = profile.fullName?.trim() || t.brand.entrepreneur;
-  const displayLocation = [profile.village, profile.district, profile.state]
-    .filter(Boolean)
-    .join(', ');
+  const [name, setName] = useState(profile.fullName || '');
+  const [phone, setPhone] = useState(profile.phone || '');
+  const [savingProfile, setSavingProfile] = useState(false);
 
-  const initials = useMemo(() => {
-    const name = profile.fullName?.trim();
-    if (!name) return 'EN';
-    return name
-      .split(/\s+/)
-      .map((p) => p[0])
-      .join('')
-      .slice(0, 2)
-      .toUpperCase();
-  }, [profile.fullName]);
+  const [journey, setJourney] = useState(profile.onboardingJourney || 'NeedIdea');
+  const [prefLang, setPrefLang] = useState(profile.preferredLanguage || 'en');
+  const [savingOb, setSavingOb] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSave = (e) => {
+  const handleSaveProfile = async (e) => {
     e.preventDefault();
-    updateProfile({
-      fullName: formState.fullName.trim(),
-      phone: formState.phone.trim(),
-      email: formState.email.trim(),
-      village: formState.village.trim(),
-      taluka: formState.taluka.trim(),
-      district: formState.district.trim(),
-      state: formState.state.trim(),
-      pincode: formState.pincode.trim(),
-    });
+    setError('');
+    setSavingProfile(true);
+    try {
+      const res = await userApi.updateProfile({ name: name.trim(), phone: phone.trim() });
+      if (res?.user) updateUserLocal(res.user);
+      showToast('Profile updated successfully.');
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Unable to update profile.'));
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const handleSaveJourney = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSavingOb(true);
+    try {
+      await saveOnboarding({ onboardingJourney: journey, preferredLanguage: prefLang });
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Unable to update journey preferences.'));
+    } finally {
+      setSavingOb(false);
+    }
   };
 
   return (
     <div className="usr-profile-page">
       <PageHeader
-        title={t.profile.title}
-        subtitle={t.profile.subtitle}
+        title="My Profile"
+        subtitle="Manage your account details, onboarding journey, and preferred language."
         icon="bi-person-fill"
       />
 
-      <Row className="g-3">
-        <Col xs={12} lg={4}>
-          <section className="usr-panel h-100">
-            <div className="usr-panel-body text-center">
-              <div className="usr-profile-avatar mx-auto mb-3">{initials}</div>
-              <h2 className="usr-panel-title">{displayName}</h2>
-              <p className="small text-muted mb-3">{displayLocation || t.profile.locationNotSet}</p>
+      {error && <Alert variant="danger" className="small">{error}</Alert>}
 
-              <div className="usr-profile-meta text-start">
-                <div className="usr-profile-meta__row">
-                  <span>
-                    <i className="bi bi-calendar-check me-1" aria-hidden="true" />
-                    {t.profile.memberSince}
-                  </span>
-                  <strong>{profile.memberSince || '—'}</strong>
-                </div>
-                <div className="usr-profile-meta__row">
-                  <span>
-                    <i className="bi bi-card-checklist me-1" aria-hidden="true" />
-                    {t.profile.udyamId}
-                  </span>
-                  <strong>{profile.udyamNumber || '—'}</strong>
-                </div>
-                <div className="usr-profile-meta__row">
-                  <span>
-                    <i className="bi bi-shop me-1" aria-hidden="true" />
-                    {t.profile.linkedBusiness}
-                  </span>
-                  <strong>{business.name || t.profile.notAdded}</strong>
-                </div>
-              </div>
+      <Row className="g-3">
+        <Col xs={12} lg={6}>
+          <section className="usr-panel h-100">
+            <div className="usr-panel-header">
+              <h2 className="usr-panel-title mb-0">Account Information</h2>
+            </div>
+            <div className="usr-panel-body">
+              <Form onSubmit={handleSaveProfile}>
+                <Form.Group className="mb-3">
+                  <Form.Label className="small fw-semibold">Full Name</Form.Label>
+                  <Form.Control value={name} onChange={(e) => setName(e.target.value)} required />
+                </Form.Group>
+                <Form.Group className="mb-3">
+                  <Form.Label className="small fw-semibold">Email (read-only)</Form.Label>
+                  <Form.Control value={profile.email} disabled />
+                </Form.Group>
+                <Form.Group className="mb-3">
+                  <Form.Label className="small fw-semibold">Mobile Number (10 digits)</Form.Label>
+                  <Form.Control
+                    maxLength={10}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                    required
+                  />
+                </Form.Group>
+                <Button type="submit" className="usr-btn-primary" disabled={savingProfile}>
+                  {savingProfile ? <Spinner animation="border" size="sm" /> : 'Save Profile'}
+                </Button>
+              </Form>
             </div>
           </section>
         </Col>
 
-        <Col xs={12} lg={8}>
-          <section className="usr-panel">
+        <Col xs={12} lg={6}>
+          <section className="usr-panel h-100">
             <div className="usr-panel-header">
-              <div className="usr-panel-heading-wrap">
-                <span className="usr-panel-icon" aria-hidden="true">
-                  <i className="bi bi-person-vcard-fill" />
-                </span>
-                <div>
-                  <h2 className="usr-panel-title">{t.profile.personalInfo}</h2>
-                  <p className="usr-panel-subtitle">{t.profile.personalInfoSub}</p>
-                </div>
-              </div>
+              <h2 className="usr-panel-title mb-0">Journey & Language Preferences</h2>
             </div>
-
             <div className="usr-panel-body">
-              <Form onSubmit={handleSave}>
-                <Row className="g-3">
-                  <Col xs={12} md={6}>
-                    <Form.Group controlId="prof-name">
-                      <Form.Label className="small fw-semibold">{t.profile.fullName}</Form.Label>
-                      <Form.Control
-                        type="text"
-                        required
-                        value={formState.fullName}
-                        onChange={(e) => setFormState((p) => ({ ...p, fullName: e.target.value }))}
-                      />
-                    </Form.Group>
-                  </Col>
-
-                  <Col xs={12} md={6}>
-                    <Form.Group controlId="prof-phone">
-                      <Form.Label className="small fw-semibold">
-                        {t.profile.mobileNumber}{' '}
-                        {profile.phoneVerified && (
-                          <span className="text-success small">({t.profile.verifiedBadge})</span>
-                        )}
-                      </Form.Label>
-                      <Form.Control
-                        type="text"
-                        required
-                        value={formState.phone}
-                        onChange={(e) => setFormState((p) => ({ ...p, phone: e.target.value }))}
-                      />
-                    </Form.Group>
-                  </Col>
-
-                  <Col xs={12} md={6}>
-                    <Form.Group controlId="prof-email">
-                      <Form.Label className="small fw-semibold">
-                        {t.profile.emailAddress}{' '}
-                        {profile.emailVerified && (
-                          <span className="text-success small">({t.profile.verifiedBadge})</span>
-                        )}
-                      </Form.Label>
-                      <Form.Control
-                        type="email"
-                        value={formState.email}
-                        onChange={(e) => setFormState((p) => ({ ...p, email: e.target.value }))}
-                      />
-                    </Form.Group>
-                  </Col>
-
-                  <Col xs={12} md={6}>
-                    <Form.Group controlId="prof-village">
-                      <Form.Label className="small fw-semibold">{t.profile.villageTown}</Form.Label>
-                      <Form.Control
-                        type="text"
-                        value={formState.village}
-                        onChange={(e) => setFormState((p) => ({ ...p, village: e.target.value }))}
-                      />
-                    </Form.Group>
-                  </Col>
-
-                  <Col xs={12} sm={6} md={4}>
-                    <Form.Group controlId="prof-taluka">
-                      <Form.Label className="small fw-semibold">{t.profile.taluka}</Form.Label>
-                      <Form.Control
-                        type="text"
-                        value={formState.taluka}
-                        onChange={(e) => setFormState((p) => ({ ...p, taluka: e.target.value }))}
-                      />
-                    </Form.Group>
-                  </Col>
-
-                  <Col xs={12} sm={6} md={4}>
-                    <Form.Group controlId="prof-district">
-                      <Form.Label className="small fw-semibold">{t.profile.district}</Form.Label>
-                      <Form.Control
-                        type="text"
-                        value={formState.district}
-                        onChange={(e) => setFormState((p) => ({ ...p, district: e.target.value }))}
-                      />
-                    </Form.Group>
-                  </Col>
-
-                  <Col xs={12} sm={6} md={4}>
-                    <Form.Group controlId="prof-pincode">
-                      <Form.Label className="small fw-semibold">{t.profile.pincode}</Form.Label>
-                      <Form.Control
-                        type="text"
-                        value={formState.pincode}
-                        onChange={(e) => setFormState((p) => ({ ...p, pincode: e.target.value }))}
-                      />
-                    </Form.Group>
-                  </Col>
-
-                  <Col xs={12} className="d-flex justify-content-end pt-2">
-                    <Button type="submit" className="usr-btn-primary">
-                      <i className="bi bi-check2-circle" aria-hidden="true" />
-                      <span>{t.profile.saveProfile}</span>
-                    </Button>
-                  </Col>
-                </Row>
+              <Form onSubmit={handleSaveJourney}>
+                <Form.Group className="mb-3">
+                  <Form.Label className="small fw-semibold">Onboarding Journey</Form.Label>
+                  <Form.Select value={journey} onChange={(e) => setJourney(e.target.value)}>
+                    {JOURNEYS.map((j) => <option key={j.value} value={j.value}>{j.label}</option>)}
+                  </Form.Select>
+                  <Form.Text className="text-muted">
+                    This tailors your dashboard experience — Business Management unlocks automatically once you register an active business.
+                  </Form.Text>
+                </Form.Group>
+                <Form.Group className="mb-3">
+                  <Form.Label className="small fw-semibold">Preferred Language (6 languages)</Form.Label>
+                  <Form.Select value={prefLang} onChange={(e) => setPrefLang(e.target.value)}>
+                    {SUPPORTED_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+                  </Form.Select>
+                </Form.Group>
+                <Button type="submit" className="usr-btn-primary" disabled={savingOb}>
+                  {savingOb ? <Spinner animation="border" size="sm" /> : 'Save Preferences'}
+                </Button>
               </Form>
             </div>
           </section>

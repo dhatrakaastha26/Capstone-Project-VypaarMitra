@@ -1,8 +1,8 @@
 
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
-import connectDB from "./config/db.js";
+import { disconnectPrisma } from "./config/prisma.js";
 import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import businessRoutes from "./routes/businessRoutes.js";
@@ -10,13 +10,58 @@ import adminRoutes from "./routes/adminRoutes.js";
 import financeRoutes from "./routes/financeRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
 import schemeRoutes from "./routes/schemeRoutes.js";
-dotenv.config();
+import ideaRoutes from "./routes/ideaRoutes.js";
+import marketRoutes from "./routes/marketRoutes.js";
+import notificationRoutes from "./routes/notificationRoutes.js";
+import feedbackRoutes from "./routes/feedbackRoutes.js";
 
 const app = express();
 
+const DEFAULT_DEV_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5174",
+    "http://localhost:5175",
+    "http://127.0.0.1:5175",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000"
+];
+
+export const getAllowedCorsOrigins = () => {
+    const rawList = [
+        ...(process.env.CORS_ALLOWED_ORIGINS || "").split(","),
+        process.env.FRONTEND_URL || ""
+    ]
+        .map((s) => s.trim().replace(/\/+$/, ""))
+        .filter(Boolean);
+
+    if (process.env.NODE_ENV === "production") {
+        return [...new Set(rawList.filter((origin) => origin !== "*"))];
+    }
+
+    return [...new Set([...DEFAULT_DEV_ORIGINS, ...rawList])];
+};
+
+const corsOptions = {
+    origin: (origin, callback) => {
+        // Allow server-to-server, Postman, and curl requests with no Origin header
+        if (!origin) return callback(null, true);
+        const normalized = origin.trim().replace(/\/+$/, "");
+        const allowed = getAllowedCorsOrigins();
+        if (allowed.includes(normalized)) {
+            return callback(null, true);
+        }
+        const err = new Error("Origin not allowed by CORS policy.");
+        err.status = 403;
+        return callback(err);
+    },
+    credentials: true
+};
+
 // Middleware
-app.use(cors());
-app.use(express.json());
+app.use(cors(corsOptions));
+app.use(express.json({ limit: "1mb" }));
 
 // Main route
 app.get("/", (req, res) => {
@@ -37,21 +82,70 @@ app.use("/api/finance", financeRoutes);
 app.use("/api/ai", aiRoutes);
 // Scheme routes
 app.use("/api/schemes", schemeRoutes);
-// Start server
-const startServer = async () => {
-    try {
-        await connectDB();
+// Business idea routes
+app.use("/api/ideas", ideaRoutes);
+// Market analysis routes
+app.use("/api/market", marketRoutes);
+// In-app notification routes
+app.use("/api/notifications", notificationRoutes);
+// Customer feedback & public approved testimonials
+app.use("/api/feedback", feedbackRoutes);
 
-        const PORT = process.env.PORT || 8000;
+// 404 handler for unmatched routes
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: "API endpoint not found."
+    });
+});
 
-        app.listen(PORT, () => {
-            console.log(`Server running on port ${PORT}`);
+// Malformed JSON, CORS and fallback error handler
+app.use((err, req, res, next) => {
+    if (err?.status === 403 && err?.message === "Origin not allowed by CORS policy.") {
+        return res.status(403).json({
+            success: false,
+            message: "Origin not allowed by CORS policy."
         });
-
-    } catch (error) {
-        console.error("Server startup failed:", error.message);
-        process.exit(1);
     }
+
+    if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid JSON payload."
+        });
+    }
+
+    console.error("Unhandled Server Error:", err?.message || err);
+    return res.status(500).json({
+        success: false,
+        message: "Internal server error."
+    });
+});
+
+// Start server without opening an eager Neon connection on boot (lazy pool).
+const PORT = process.env.PORT || 8000;
+const server = app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});
+
+// Graceful shutdown
+let isShuttingDown = false;
+const shutdown = async (signal) => {
+    if (isShuttingDown) return;
+    isShuttingDown = true;
+    console.log(`Received ${signal}. Shutting down gracefully...`);
+
+    server.close(async () => {
+        try {
+            await disconnectPrisma();
+            console.log("Database pool closed.");
+        } catch (error) {
+            console.error("Error closing database pool:", error.message);
+        } finally {
+            process.exit(0);
+        }
+    });
 };
 
-startServer();
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("SIGTERM", () => shutdown("SIGTERM"));

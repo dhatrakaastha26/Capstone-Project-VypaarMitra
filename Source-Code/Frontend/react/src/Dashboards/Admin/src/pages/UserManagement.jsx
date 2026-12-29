@@ -1,295 +1,158 @@
-import { useMemo, useState } from 'react';
-import { Button, Col, Form, Modal, Row, Table } from 'react-bootstrap';
+import { useEffect, useState } from 'react';
+import { Alert, Badge, Button, Form, Modal, Spinner, Table } from 'react-bootstrap';
 import ConfirmModal from '../components/common/ConfirmModal';
 import EmptyState from '../components/common/EmptyState';
 import PageHeader from '../components/common/PageHeader';
-import StatCard from '../components/common/StatCard';
-import StatusBadge from '../components/common/StatusBadge';
 import { useAdminData } from '../context/AdminDataContext';
 import './UserManagement.css';
 
-/**
- * User Management page: list all users, search/filter, inspect details, and toggle account status.
- */
 function UserManagement() {
-  const { users, toggleUserStatus } = useAdminData();
+  const { users, totalCustomers, fetchUsers, toggleUserStatus, getApiErrorMessage, showToast } =
+    useAdminData();
 
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
   const [selectedUser, setSelectedUser] = useState(null);
   const [confirmTarget, setConfirmTarget] = useState(null);
 
-  const userStats = useMemo(() => {
-    const total = users.length;
-    const approved = users.filter((u) => u.status === 'Approved' || u.status === 'Active').length;
-    const pending = users.filter((u) => u.status === 'Pending' || u.status === 'Inactive').length;
-    return {
-      total,
-      approved,
-      pending,
-    };
-  }, [users]);
+  useEffect(() => {
+    setLoading(true);
+    fetchUsers({ page: 1, limit: 100 })
+      .catch((err) => setError(getApiErrorMessage(err, 'Unable to load customers.')))
+      .finally(() => setLoading(false));
+  }, [fetchUsers, getApiErrorMessage]);
 
-  const filteredUsers = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return users.filter((u) => {
-      const matchesQuery =
-        !q ||
-        (u.name || '').toLowerCase().includes(q) ||
-        (u.email || '').toLowerCase().includes(q) ||
-        (u.village || '').toLowerCase().includes(q) ||
-        (u.district || '').toLowerCase().includes(q) ||
-        (u.id || '').toLowerCase().includes(q);
-      const matchesStatus = statusFilter === 'All' || u.status === statusFilter;
-      return matchesQuery && matchesStatus;
-    });
-  }, [users, search, statusFilter]);
+  const q = search.trim().toLowerCase();
+  const filtered = users.filter(
+    (u) =>
+      !q ||
+      (u.name || '').toLowerCase().includes(q) ||
+      (u.email || '').toLowerCase().includes(q) ||
+      (u.phone || '').includes(q)
+  );
 
-  const getInitials = (name) =>
-    String(name || '')
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((part) => part[0])
-      .join('')
-      .slice(0, 2)
-      .toUpperCase() || 'U';
-
-  const handleConfirmToggle = () => {
-    if (confirmTarget) {
-      toggleUserStatus(confirmTarget.id);
-      if (selectedUser && selectedUser.id === confirmTarget.id) {
-        setSelectedUser((prev) =>
-          prev ? { ...prev, status: prev.status === 'Active' ? 'Inactive' : 'Active' } : null
-        );
-      }
+  const handleConfirmToggle = async () => {
+    if (!confirmTarget) return;
+    try {
+      await toggleUserStatus(confirmTarget);
+      setConfirmTarget(null);
+    } catch (err) {
+      showToast(getApiErrorMessage(err, 'Unable to update user status.'), 'danger');
+      setConfirmTarget(null);
     }
-    setConfirmTarget(null);
   };
 
   return (
     <div>
       <PageHeader
         title="User Management"
-        subtitle="Manage registered rural entrepreneurs, SHG leaders, and account access statuses."
+        subtitle={`Manage registered customer accounts (${totalCustomers} total in database).`}
       />
 
-      <Row className="g-3 mb-4">
-        <Col xs={12} sm={4}>
-          <StatCard
-            label="Total Users"
-            value={userStats.total}
-            icon="bi-people-fill"
-            tone="navy"
-            helper="Registered accounts"
-          />
-        </Col>
-        <Col xs={12} sm={4}>
-          <StatCard
-            label="Approved Users"
-            value={userStats.approved}
-            icon="bi-person-check-fill"
-            tone="success"
-            helper={
-              userStats.total > 0
-                ? `${Math.round((userStats.approved / userStats.total) * 100)}% of total`
-                : 'Verified accounts'
-            }
-          />
-        </Col>
-        <Col xs={12} sm={4}>
-          <StatCard
-            label="Pending Users"
-            value={userStats.pending}
-            icon="bi-hourglass-split"
-            tone="warning"
-            helper={userStats.pending > 0 ? 'Awaiting approval' : 'No pending accounts'}
-          />
-        </Col>
-      </Row>
+      {error && <Alert variant="danger" className="small">{error}</Alert>}
 
-      <section className="adm-panel">
-        <div className="adm-panel-header">
-          <div className="adm-filter-bar w-100">
-            <div className="adm-search-input-wrap">
-              <i className="bi bi-search" aria-hidden="true" />
-              <Form.Control
-                type="search"
-                placeholder="Search by name, email, village or district..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-
-            <Form.Select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              style={{ maxWidth: 160 }}
-              aria-label="Filter by status"
-            >
-              <option value="All">All Statuses</option>
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </Form.Select>
-
-            <span className="small text-muted ms-auto">
-              Showing {filteredUsers.length} of {users.length} users
-            </span>
-          </div>
+      <section className="adm-panel mb-3">
+        <div className="adm-panel-body d-flex justify-content-between flex-wrap gap-2">
+          <Form.Control
+            type="search"
+            size="sm"
+            style={{ maxWidth: 320 }}
+            placeholder="Search by name, email, or phone…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <Button size="sm" className="adm-btn-outline" onClick={() => fetchUsers({ page: 1, limit: 100 })}>
+            Refresh
+          </Button>
         </div>
-
-        {filteredUsers.length === 0 ? (
-          <EmptyState icon="bi-people" title="No matching users" message="Adjust your search term or status filter." />
-        ) : (
-          <div className="table-responsive">
-            <Table className="adm-table" hover>
-              <thead>
-                <tr>
-                  <th>User</th>
-                  <th>Location</th>
-                  <th>Role</th>
-                  <th>Businesses</th>
-                  <th>AI Queries</th>
-                  <th>Joined</th>
-                  <th>Status</th>
-                  <th className="text-end">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredUsers.map((user) => (
-                  <tr key={user.id}>
-                    <td>
-                      <div className="adm-user-cell">
-                        <span className="adm-avatar">{getInitials(user.name)}</span>
-                        <div>
-                          <div className="fw-semibold text-dark">{user.name}</div>
-                          <div className="small text-muted">{user.email}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td>
-                      <div>{user.village}</div>
-                      <div className="small text-muted">
-                        {user.district}, {user.state}
-                      </div>
-                    </td>
-                    <td>{user.role}</td>
-                    <td>{user.businessesCount}</td>
-                    <td>{user.aiQueriesCount}</td>
-                    <td className="text-nowrap">{user.joinedDate}</td>
-                    <td>
-                      <StatusBadge status={user.status} />
-                    </td>
-                    <td className="text-end text-nowrap">
-                      <div className="d-inline-flex gap-1">
-                        <button
-                          type="button"
-                          className="adm-icon-btn"
-                          title="View user details"
-                          onClick={() => setSelectedUser(user)}
-                        >
-                          <i className="bi bi-eye" />
-                        </button>
-                        <button
-                          type="button"
-                          className={`adm-icon-btn ${
-                            user.status === 'Active' ? 'text-danger' : 'text-success'
-                          }`}
-                          title={user.status === 'Active' ? 'Deactivate account' : 'Activate account'}
-                          onClick={() => setConfirmTarget(user)}
-                        >
-                          <i className={`bi ${user.status === 'Active' ? 'bi-person-slash' : 'bi-person-check'}`} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
-          </div>
-        )}
       </section>
 
-      {/* User Details Modal */}
-      <Modal show={Boolean(selectedUser)} onHide={() => setSelectedUser(null)} centered size="lg">
-        <Modal.Header closeButton>
-          <Modal.Title className="h5 mb-0">User Profile Details</Modal.Title>
-        </Modal.Header>
-        {selectedUser && (
-          <Modal.Body>
-            <div className="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
-              <span className="adm-avatar adm-avatar-gold" style={{ width: 48, height: 48, fontSize: '1rem' }}>
-                {getInitials(selectedUser.name)}
-              </span>
-              <div className="flex-grow-1">
-                <h3 className="h6 mb-1 fw-bold">{selectedUser.name}</h3>
-                <div className="small text-muted">{selectedUser.id} · {selectedUser.role}</div>
-              </div>
-              <StatusBadge status={selectedUser.status} />
+      <section className="adm-panel">
+        <div className="adm-panel-body">
+          {loading ? (
+            <div className="text-center py-5"><Spinner animation="border" variant="primary" /></div>
+          ) : filtered.length === 0 ? (
+            <EmptyState icon="bi-people" title="No customers found" message="Registered customers will appear here." />
+          ) : (
+            <div className="table-responsive">
+              <Table hover className="align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Journey</th>
+                    <th>Language</th>
+                    <th>Status</th>
+                    <th className="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered.map((u) => (
+                    <tr key={u.id}>
+                      <td className="fw-semibold">{u.name}</td>
+                      <td className="small">{u.email}</td>
+                      <td className="small">{u.phone}</td>
+                      <td className="small">{u.onboardingJourney || 'Not set'}</td>
+                      <td className="small">{u.preferredLanguage || 'English'}</td>
+                      <td>
+                        <Badge bg={u.isActive ? 'success' : 'secondary'}>
+                          {u.isActive ? 'Active' : 'Inactive'}
+                        </Badge>
+                      </td>
+                      <td className="text-end">
+                        <div className="d-inline-flex gap-1">
+                          <Button size="sm" variant="outline-secondary" onClick={() => setSelectedUser(u)}>
+                            Details
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant={u.isActive ? 'outline-danger' : 'outline-success'}
+                            onClick={() => setConfirmTarget(u)}
+                          >
+                            {u.isActive ? 'Deactivate' : 'Activate'}
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
             </div>
-
-            <div className="adm-detail-grid">
-              <div>
-                <p className="adm-detail-label">Email Address</p>
-                <p className="adm-detail-value">{selectedUser.email}</p>
-              </div>
-              <div>
-                <p className="adm-detail-label">Phone Number</p>
-                <p className="adm-detail-value">{selectedUser.phone}</p>
-              </div>
-              <div>
-                <p className="adm-detail-label">Village & District</p>
-                <p className="adm-detail-value">
-                  {selectedUser.village}, {selectedUser.district}
-                </p>
-              </div>
-              <div>
-                <p className="adm-detail-label">State</p>
-                <p className="adm-detail-value">{selectedUser.state}</p>
-              </div>
-              <div>
-                <p className="adm-detail-label">Registered Businesses</p>
-                <p className="adm-detail-value">{selectedUser.businessesCount}</p>
-              </div>
-              <div>
-                <p className="adm-detail-label">AI Advisory Requests</p>
-                <p className="adm-detail-value">{selectedUser.aiQueriesCount} queries</p>
-              </div>
-              <div>
-                <p className="adm-detail-label">Joined On</p>
-                <p className="adm-detail-value">{selectedUser.joinedDate}</p>
-              </div>
-            </div>
-          </Modal.Body>
-        )}
-        <Modal.Footer>
-          {selectedUser && (
-            <Button
-              variant={selectedUser.status === 'Active' ? 'outline-danger' : 'outline-success'}
-              onClick={() => setConfirmTarget(selectedUser)}
-            >
-              {selectedUser.status === 'Active' ? 'Deactivate Account' : 'Activate Account'}
-            </Button>
           )}
-          <Button variant="secondary" onClick={() => setSelectedUser(null)}>
-            Close
-          </Button>
-        </Modal.Footer>
+        </div>
+      </section>
+
+      <Modal show={Boolean(selectedUser)} onHide={() => setSelectedUser(null)} centered>
+        <Modal.Header closeButton>
+          <Modal.Title className="h5">Customer Details</Modal.Title>
+        </Modal.Header>
+        <Modal.Body className="small">
+          {selectedUser && (
+            <>
+              <p><strong>ID:</strong> {selectedUser.id}</p>
+              <p><strong>Name:</strong> {selectedUser.name}</p>
+              <p><strong>Email:</strong> {selectedUser.email}</p>
+              <p><strong>Phone:</strong> {selectedUser.phone}</p>
+              <p><strong>Journey:</strong> {selectedUser.onboardingJourney || 'Not set'}</p>
+              <p><strong>Language:</strong> {selectedUser.preferredLanguage || 'English'}</p>
+              <p className="mb-0"><strong>Status:</strong> {selectedUser.isActive ? 'Active' : 'Inactive'}</p>
+            </>
+          )}
+        </Modal.Body>
       </Modal>
 
-      {/* Activate / Deactivate Confirmation */}
       <ConfirmModal
         show={Boolean(confirmTarget)}
-        title={confirmTarget?.status === 'Active' ? 'Deactivate User Account' : 'Activate User Account'}
+        title={confirmTarget?.isActive ? 'Deactivate Customer Account' : 'Activate Customer Account'}
         message={
-          confirmTarget
-            ? `Are you sure you want to ${
-                confirmTarget.status === 'Active' ? 'deactivate' : 'activate'
-              } ${confirmTarget.name}'s account?`
-            : ''
+          confirmTarget?.isActive
+            ? `Deactivating "${confirmTarget?.name}" immediately revokes their active sessions (tokenVersion incremented).`
+            : `Re-activate "${confirmTarget?.name}" so they can sign in again?`
         }
-        confirmLabel={confirmTarget?.status === 'Active' ? 'Deactivate' : 'Activate'}
-        confirmVariant={confirmTarget?.status === 'Active' ? 'danger' : 'success'}
+        confirmLabel={confirmTarget?.isActive ? 'Deactivate' : 'Activate'}
+        confirmVariant={confirmTarget?.isActive ? 'danger' : 'primary'}
         onConfirm={handleConfirmToggle}
         onCancel={() => setConfirmTarget(null)}
       />

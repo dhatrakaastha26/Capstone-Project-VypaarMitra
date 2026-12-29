@@ -3,6 +3,7 @@ import './StatusBadge.css';
 const STATUS_TONE_MAP = {
   active: 'success',
   approved: 'success',
+  verified: 'success',
   resolved: 'success',
   reviewed: 'success',
   low: 'neutral',

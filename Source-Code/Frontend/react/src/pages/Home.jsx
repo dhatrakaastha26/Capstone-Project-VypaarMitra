@@ -1,73 +1,33 @@
+import { useEffect, useState } from 'react';
 import { Col, Container, Row } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
+import { feedbackApi } from '../api/apiClient';
 import { useAppData, useLanguage } from '../hooks/usePortalContext';
 import './Home.css';
 
 const PILLAR_ICONS = ['bi-search-heart', 'bi-bar-chart-line', 'bi-clipboard2-check'];
-const FEEDBACK_STORAGE_KEY = 'vm_home_user_feedback';
-
-const DEFAULT_FEEDBACKS = [
-  {
-    id: 'fb-1',
-    name: 'Ramesh Patel',
-    business: 'Patel Agro Processing, Anand',
-    rating: 5,
-    message:
-      'VyapaarMitra made comparing Mudra and PMEGP eligibility straightforward. We prepared our documents in one weekend without confusion.',
-    date: 'Recent',
-  },
-  {
-    id: 'fb-2',
-    name: 'Sunita Deshmukh',
-    business: 'Shakti Handloom Collective, Kolhapur',
-    rating: 5,
-    message:
-      'Having clear scheme summaries in our regional language saved us multiple trips and helped our self-help group plan funding better.',
-    date: 'Recent',
-  },
-  {
-    id: 'fb-3',
-    name: 'Vikram Yadav',
-    business: 'Yadav Dairy & Feed, Varanasi',
-    rating: 4,
-    message:
-      'Very clean portal with practical guidance. The Help Centre and scheme checklists make it easy for small business owners to get started.',
-    date: 'Recent',
-  },
-];
-
-function loadInitialFeedbacks() {
-  try {
-    const saved = localStorage.getItem(FEEDBACK_STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    }
-  } catch {
-    // Fallback to default feedback entries if storage is unavailable
-  }
-  return DEFAULT_FEEDBACKS;
-}
 
 /**
- * Home Page — preserves the exact wireframe Hero Section & visual identity
- * while translating every element dynamically via LanguageContext.
+ * Home Page — preserves existing Hero & visual identity.
+ * Public testimonials load strictly from GET /api/feedback/public (admin-approved only, zero personal info, zero fake testimonials).
  */
 function Home() {
   const { t } = useLanguage();
   const { isAuthenticated } = useAppData();
+  const [feedbacks, setFeedbacks] = useState([]);
 
-  const feedbacks = loadInitialFeedbacks();
-
-  const getInitials = (name) =>
-    String(name || '')
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((part) => part[0])
-      .join('')
-      .slice(0, 2)
-      .toUpperCase() || 'U';
+  useEffect(() => {
+    const controller = new AbortController();
+    feedbackApi
+      .getPublic(6, { signal: controller.signal })
+      .then((res) => {
+        setFeedbacks(Array.isArray(res?.feedback) ? res.feedback : []);
+      })
+      .catch(() => {
+        setFeedbacks([]);
+      });
+    return () => controller.abort();
+  }, []);
 
   return (
     <div className="vm-home">
@@ -140,6 +100,8 @@ function Home() {
       </section>
 
       {/* ================= USER FEEDBACK SECTION ================= */}
+      {/* ================= USER FEEDBACK (admin-approved only; hidden if none) ================= */}
+      {feedbacks.length > 0 && (
       <section className="vm-section vm-section-white">
         <Container>
           <div className="text-center mx-auto mb-5 vm-home__heading-wrap">
@@ -166,16 +128,20 @@ function Home() {
                         ></i>
                       ))}
                     </div>
-                    <span className="vm-feedback-date">{item.date}</span>
+                    <span className="vm-feedback-date">
+                      {item.createdAt ? new Date(item.createdAt).toLocaleDateString('en-IN') : ''}
+                    </span>
                   </div>
 
                   <p className="vm-feedback-text mb-4">“{item.message}”</p>
 
                   <div className="d-flex align-items-center gap-3 mt-auto min-w-0">
-                    <span className="vm-feedback-avatar">{getInitials(item.name)}</span>
+                    <span className="vm-feedback-avatar" aria-hidden="true">
+                      <i className="bi bi-chat-quote-fill" />
+                    </span>
                     <div className="min-w-0 flex-grow-1">
-                      <h3 className="vm-feedback-name mb-0 text-truncate">{item.name}</h3>
-                      <p className="vm-feedback-meta mb-0 text-truncate">{item.business}</p>
+                      <h3 className="vm-feedback-name mb-0 text-truncate">{item.subject}</h3>
+                      <p className="vm-feedback-meta mb-0 text-truncate">{item.category}</p>
                     </div>
                   </div>
                 </article>
@@ -184,6 +150,7 @@ function Home() {
           </Row>
         </Container>
       </section>
+      )}
 
       {/* ================= 3-STEP WORKFLOW ================= */}
       <section className="vm-section vm-section-light">

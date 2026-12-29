@@ -3,26 +3,23 @@ import customerLogo from '../../assets/customer-logo.jpg';
 import { useCustomerData } from '../../context/CustomerDataContext';
 import './Sidebar.css';
 
-/* Sidebar navigation items (Notifications removed from sidebar; accessible via Topbar bell) */
+/* Sidebar navigation items prefixed under /dashboard */
 const NAV_ITEMS = [
-  { to: '/', labelKey: 'dashboard', icon: 'bi-grid-1x2-fill', end: true },
-  { to: '/my-business', labelKey: 'myBusiness', icon: 'bi-shop' },
-  { to: '/ai-advisor', labelKey: 'aiAdvisor', icon: 'bi-robot' },
-  { to: '/financial-management', labelKey: 'financialManagement', icon: 'bi-wallet2' },
-  { to: '/growth-recommendations', labelKey: 'growthRecommendations', icon: 'bi-graph-up-arrow' },
-  { to: '/government-schemes', labelKey: 'governmentSchemes', icon: 'bi-bank2' },
-  { to: '/local-market-insights', labelKey: 'localMarketInsights', icon: 'bi-geo-alt-fill' },
-  { to: '/business-resources', labelKey: 'businessResources', icon: 'bi-journal-bookmark-fill' },
-  { to: '/feedback', labelKey: 'feedback', icon: 'bi-chat-left-text-fill' },
-  { to: '/profile', labelKey: 'myProfile', icon: 'bi-person-fill' },
-  { to: '/settings', labelKey: 'settings', icon: 'bi-gear-fill' },
+  { to: '/dashboard', labelKey: 'dashboard', icon: 'bi-grid-1x2-fill', end: true },
+  { to: '/dashboard/my-business', labelKey: 'myBusiness', icon: 'bi-shop' },
+  { to: '/dashboard/growth-recommendations', labelKey: 'growthRecommendations', icon: 'bi-lightbulb-fill' },
+  { to: '/dashboard/ai-advisor', labelKey: 'aiAdvisor', icon: 'bi-robot' },
+  { to: '/dashboard/financial-management', labelKey: 'financialManagement', icon: 'bi-wallet2' },
+  { to: '/dashboard/government-schemes', labelKey: 'governmentSchemes', icon: 'bi-bank2' },
+  { to: '/dashboard/local-market-insights', labelKey: 'localMarketInsights', icon: 'bi-geo-alt-fill' },
+  { to: '/dashboard/business-resources', labelKey: 'businessResources', icon: 'bi-journal-bookmark-fill' },
+  { to: '/dashboard/feedback', labelKey: 'feedback', icon: 'bi-chat-left-text-fill' },
+  { to: '/dashboard/profile', labelKey: 'myProfile', icon: 'bi-person-fill' },
+  { to: '/dashboard/settings', labelKey: 'settings', icon: 'bi-gear-fill' },
 ];
 
-/**
- * Collapsible left-hand sidebar navigation with Entrepreneur brand header.
- */
 function Sidebar({ collapsed, mobileOpen, onCloseMobile, onRequestLogout }) {
-  const { t } = useCustomerData();
+  const { hasActiveBusiness, t } = useCustomerData();
 
   return (
     <>
@@ -38,9 +35,8 @@ function Sidebar({ collapsed, mobileOpen, onCloseMobile, onRequestLogout }) {
         }`}
         aria-label="Entrepreneur Navigation"
       >
-        {/* Brand Header */}
         <div className="usr-sidebar__brand">
-          <NavLink to="/" className="usr-sidebar__brand-link" onClick={onCloseMobile}>
+          <NavLink to="/dashboard" className="usr-sidebar__brand-link" onClick={onCloseMobile}>
             <span className="usr-sidebar__logo-mark">
               <img src={customerLogo} alt="Entrepreneur Dashboard Logo" className="usr-sidebar__logo-img" />
             </span>
@@ -59,10 +55,10 @@ function Sidebar({ collapsed, mobileOpen, onCloseMobile, onRequestLogout }) {
           </button>
         </div>
 
-        {/* Navigation Links */}
         <nav className="usr-sidebar__nav">
           {NAV_ITEMS.map((item) => {
             const label = t.nav[item.labelKey];
+            const isBizRestricted = item.to === '/dashboard/my-business' && !hasActiveBusiness;
 
             return (
               <NavLink
@@ -78,13 +74,19 @@ function Sidebar({ collapsed, mobileOpen, onCloseMobile, onRequestLogout }) {
                 <span className="usr-sidebar__icon" aria-hidden="true">
                   <i className={`bi ${item.icon}`} />
                 </span>
-                <span className="usr-sidebar__label">{label}</span>
+                <span className="usr-sidebar__label">
+                  {label}
+                  {isBizRestricted && !collapsed && (
+                    <span className="ms-2 badge bg-secondary bg-opacity-50 fw-normal" style={{ fontSize: '0.62rem' }}>
+                      + Add
+                    </span>
+                  )}
+                </span>
               </NavLink>
             );
           })}
         </nav>
 
-        {/* Logout Item */}
         <div className="usr-sidebar__footer">
           <button
             type="button"

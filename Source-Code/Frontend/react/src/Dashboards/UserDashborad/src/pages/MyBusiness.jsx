@@ -1,496 +1,384 @@
-import { useState } from 'react';
-import { Button, Col, Form, Row } from 'react-bootstrap';
+import { useEffect, useState } from 'react';
+import { Alert, Button, Col, Form, Modal, Row, Spinner } from 'react-bootstrap';
+import ConfirmModal from '../components/common/ConfirmModal';
 import EmptyState from '../components/common/EmptyState';
 import PageHeader from '../components/common/PageHeader';
 import StatusBadge from '../components/common/StatusBadge';
 import { useCustomerData } from '../context/CustomerDataContext';
 import './MyBusiness.css';
 
-const BUSINESS_CATEGORIES = [
-  'Agri-Inputs & Rural Retail',
-  'Dairy & Animal Husbandry',
-  'Kirana & General Store',
-  'Handloom & Handicrafts',
-  'Tailoring & Apparel',
-  'Food Processing & Flour Mill',
-  'Hardware & Farm Tools',
-];
+const BUSINESS_TYPES = ['Retail', 'Wholesale', 'Manufacturing', 'Service', 'Other'];
 
-/**
- * My Business page: view and edit core business profile, registered email/phone,
- * location, products, and verification status.
- */
+const EMPTY_FORM = {
+  businessName: '',
+  category: '',
+  businessType: 'Retail',
+  description: '',
+  village: '',
+  taluka: '',
+  district: '',
+  state: 'Maharashtra',
+  pincode: '',
+  contactNumber: '',
+};
+
 function MyBusiness() {
-  const { business, profile, updateBusiness, t } = useCustomerData();
-  const [isEditing, setIsEditing] = useState(false);
-  const [formState, setFormState] = useState({
-    ...business,
-    productsText: (business.productsOffered || []).join(', '),
-  });
+  const {
+    businesses,
+    fetchBusinesses,
+    fetchDashboard,
+    businessApi,
+    getApiErrorMessage,
+    showToast,
+    profile,
+    t,
+  } = useCustomerData();
 
-  const hasBusinessDetails = Boolean(business.name?.trim());
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [showModal, setShowModal] = useState(false);
+  const [editingBiz, setEditingBiz] = useState(null);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
-  const handleFieldChange = (field, value) => {
-    setFormState((prev) => ({ ...prev, [field]: value }));
+  const load = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      await fetchBusinesses();
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Unable to load businesses.'));
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleStartEdit = () => {
-    setFormState({
-      ...business,
-      email: business.email || profile.email || '',
-      phone: business.phone || profile.phone || '',
-      category: business.category || BUSINESS_CATEGORIES[0],
-      productsText: (business.productsOffered || []).join(', '),
+  useEffect(() => {
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const openCreate = () => {
+    setEditingBiz(null);
+    setForm({ ...EMPTY_FORM, contactNumber: profile.phone || '' });
+    setFormError('');
+    setShowModal(true);
+  };
+
+  const openEdit = (biz) => {
+    setEditingBiz(biz);
+    setForm({
+      businessName: biz.businessName || '',
+      category: biz.category || '',
+      businessType: biz.businessType || 'Retail',
+      description: biz.description || '',
+      village: biz.address?.village || '',
+      taluka: biz.address?.taluka || '',
+      district: biz.address?.district || '',
+      state: biz.address?.state || 'Maharashtra',
+      pincode: biz.address?.pincode || '',
+      contactNumber: biz.contactNumber || '',
     });
-    setIsEditing(true);
+    setFormError('');
+    setShowModal(true);
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
-    const productsOffered = formState.productsText
-      .split(',')
-      .map((item) => item.trim())
-      .filter(Boolean);
+    if (form.businessName.trim().length < 6) {
+      setFormError('Business name must be at least 6 characters.');
+      return;
+    }
+    if (!form.category.trim() || !form.village.trim() || !form.taluka.trim() || !form.district.trim()) {
+      setFormError('Category, village, taluka, and district are required.');
+      return;
+    }
+    if (!/^\d{6}$/.test(form.pincode.trim())) {
+      setFormError('Pincode must be a valid 6-digit number.');
+      return;
+    }
+    if (!/^[6-9]\d{9}$/.test(form.contactNumber.trim())) {
+      setFormError('Contact number must be a valid 10-digit Indian mobile number.');
+      return;
+    }
 
-    updateBusiness({
-      name: formState.name.trim(),
-      category: formState.category,
-      ownerName: formState.ownerName.trim(),
-      registrationType: formState.registrationType.trim(),
-      establishedYear: formState.establishedYear.trim(),
-      employeesCount: formState.employeesCount.trim(),
-      village: formState.village.trim(),
-      taluka: formState.taluka.trim(),
-      district: formState.district.trim(),
-      state: formState.state.trim(),
-      pincode: formState.pincode.trim(),
-      gstNumber: formState.gstNumber.trim(),
-      phone: formState.phone.trim(),
-      email: formState.email.trim(),
-      openingHours: formState.openingHours.trim(),
-      upiEnabled: Boolean(formState.upiEnabled),
-      description: formState.description.trim(),
-      productsOffered,
-    });
-    setIsEditing(false);
+    setSaving(true);
+    setFormError('');
+    const payload = {
+      businessName: form.businessName.trim(),
+      category: form.category.trim(),
+      businessType: form.businessType,
+      description: form.description.trim() || undefined,
+      address: {
+        village: form.village.trim(),
+        taluka: form.taluka.trim(),
+        district: form.district.trim(),
+        state: form.state.trim() || 'Maharashtra',
+        pincode: form.pincode.trim(),
+      },
+      contactNumber: form.contactNumber.trim(),
+    };
+
+    try {
+      if (editingBiz) {
+        await businessApi.update(editingBiz.id, payload);
+        showToast('Business updated successfully.');
+      } else {
+        await businessApi.register(payload);
+        showToast('Business registered successfully! Pending admin verification.');
+      }
+      setShowModal(false);
+      await fetchBusinesses();
+      fetchDashboard();
+    } catch (err) {
+      setFormError(getApiErrorMessage(err, 'Unable to save business.'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      await businessApi.softDelete(deleteTarget.id);
+      showToast('Business deactivated.');
+      setDeleteTarget(null);
+      await fetchBusinesses();
+      fetchDashboard();
+    } catch (err) {
+      showToast(getApiErrorMessage(err, 'Unable to deactivate business.'), 'danger');
+      setDeleteTarget(null);
+    }
   };
 
   return (
     <div className="usr-my-business">
       <PageHeader
         title={t.myBusiness.title}
-        subtitle={t.myBusiness.subtitle}
+        subtitle="Manage your registered businesses, nested address details, and verification status."
         icon="bi-shop"
         actions={
-          isEditing ? (
-            <Button className="usr-btn-outline" onClick={() => setIsEditing(false)}>
-              <i className="bi bi-x-lg" aria-hidden="true" />
-              <span>{t.myBusiness.cancel}</span>
-            </Button>
-          ) : hasBusinessDetails ? (
-            <Button className="usr-btn-primary" onClick={handleStartEdit}>
-              <i className="bi bi-pencil-square" aria-hidden="true" />
-              <span>{t.myBusiness.editBtn}</span>
-            </Button>
-          ) : null
+          <Button className="usr-btn-primary" onClick={openCreate}>
+            <i className="bi bi-plus-lg" />
+            <span>Register Business</span>
+          </Button>
         }
       />
 
-      <Row className="g-3">
-        <Col xs={12} lg={8}>
-          <section className="usr-panel">
-            <div className="usr-panel-header">
-              <div className="usr-panel-heading-wrap">
-                <span className="usr-panel-icon" aria-hidden="true">
-                  <i className="bi bi-shop" />
-                </span>
-                <div>
-                  <h2 className="usr-panel-title">{business.name || t.myBusiness.businessProfile}</h2>
-                  <p className="usr-panel-subtitle">{business.category || t.myBusiness.addSubHint}</p>
+      {error && (
+        <Alert variant="danger" className="d-flex justify-content-between align-items-center">
+          <span>{error}</span>
+          <Button size="sm" variant="outline-danger" onClick={load}>
+            Retry
+          </Button>
+        </Alert>
+      )}
+
+      {loading ? (
+        <div className="text-center py-5">
+          <Spinner animation="border" variant="primary" />
+        </div>
+      ) : businesses.length === 0 ? (
+        <section className="usr-panel">
+          <EmptyState
+            icon="bi-shop"
+            title="No active registered businesses"
+            message="You do not need a registered business to explore ideas, schemes, or AI guidance. Register your first business when you are ready."
+            action={
+              <Button className="usr-btn-primary" onClick={openCreate}>
+                Register Your First Business
+              </Button>
+            }
+          />
+        </section>
+      ) : (
+        <Row className="g-3">
+          {businesses.map((biz) => (
+            <Col key={biz.id} xs={12} lg={6}>
+              <section className="usr-panel h-100">
+                <div className="usr-panel-header">
+                  <div className="usr-panel-heading-wrap min-w-0">
+                    <span className="usr-panel-icon">
+                      <i className="bi bi-shop" />
+                    </span>
+                    <div className="min-w-0">
+                      <h2 className="usr-panel-title text-truncate">{biz.businessName}</h2>
+                      <p className="usr-panel-subtitle mb-0">
+                        {biz.category} · {biz.businessType}
+                      </p>
+                    </div>
+                  </div>
+                  <StatusBadge status={biz.verificationStatus || 'Pending'} />
                 </div>
-              </div>
-              <StatusBadge status={business.status || 'Pending'} size="lg" />
-            </div>
 
-            <div className="usr-panel-body">
-              {isEditing ? (
-                <Form onSubmit={handleSave}>
-                  <Row className="g-3">
-                    <Col xs={12} md={6}>
-                      <Form.Group controlId="biz-name">
-                        <Form.Label className="small fw-semibold">{t.myBusiness.businessName}</Form.Label>
-                        <Form.Control
-                          type="text"
-                          required
-                          value={formState.name}
-                          onChange={(e) => handleFieldChange('name', e.target.value)}
-                        />
-                      </Form.Group>
-                    </Col>
+                <div className="usr-panel-body">
+                  {biz.description && <p className="small text-muted mb-3">{biz.description}</p>}
+                  <div className="small mb-3">
+                    <div className="mb-1">
+                      <i className="bi bi-geo-alt me-2 text-muted" />
+                      {[
+                        biz.address?.village,
+                        biz.address?.taluka,
+                        biz.address?.district,
+                        biz.address?.state,
+                        biz.address?.pincode,
+                      ]
+                        .filter(Boolean)
+                        .join(', ')}
+                    </div>
+                    <div>
+                      <i className="bi bi-telephone me-2 text-muted" />
+                      {biz.contactNumber}
+                    </div>
+                  </div>
 
-                    <Col xs={12} md={6}>
-                      <Form.Group controlId="biz-category">
-                        <Form.Label className="small fw-semibold">{t.myBusiness.category}</Form.Label>
-                        <Form.Select
-                          value={formState.category}
-                          onChange={(e) => handleFieldChange('category', e.target.value)}
-                        >
-                          {BUSINESS_CATEGORIES.map((cat) => (
-                            <option key={cat} value={cat}>
-                              {cat}
-                            </option>
-                          ))}
-                        </Form.Select>
-                      </Form.Group>
-                    </Col>
-
-                    <Col xs={12} md={6}>
-                      <Form.Group controlId="biz-owner">
-                        <Form.Label className="small fw-semibold">{t.myBusiness.ownerName}</Form.Label>
-                        <Form.Control
-                          type="text"
-                          required
-                          value={formState.ownerName}
-                          onChange={(e) => handleFieldChange('ownerName', e.target.value)}
-                        />
-                      </Form.Group>
-                    </Col>
-
-                    <Col xs={12} md={6}>
-                      <Form.Group controlId="biz-phone">
-                        <Form.Label className="small fw-semibold">{t.myBusiness.contactNumber}</Form.Label>
-                        <Form.Control
-                          type="text"
-                          value={formState.phone}
-                          onChange={(e) => handleFieldChange('phone', e.target.value)}
-                        />
-                      </Form.Group>
-                    </Col>
-
-                    <Col xs={12} md={6}>
-                      <Form.Group controlId="biz-email">
-                        <Form.Label className="small fw-semibold">{t.myBusiness.emailLabel}</Form.Label>
-                        <Form.Control
-                          type="email"
-                          value={formState.email}
-                          onChange={(e) => handleFieldChange('email', e.target.value)}
-                        />
-                      </Form.Group>
-                    </Col>
-
-                    <Col xs={12} md={6}>
-                      <Form.Group controlId="biz-gst">
-                        <Form.Label className="small fw-semibold">{t.myBusiness.gstId}</Form.Label>
-                        <Form.Control
-                          type="text"
-                          value={formState.gstNumber}
-                          onChange={(e) => handleFieldChange('gstNumber', e.target.value)}
-                        />
-                      </Form.Group>
-                    </Col>
-
-                    <Col xs={12} sm={6} md={4}>
-                      <Form.Group controlId="biz-village">
-                        <Form.Label className="small fw-semibold">{t.myBusiness.village}</Form.Label>
-                        <Form.Control
-                          type="text"
-                          value={formState.village}
-                          onChange={(e) => handleFieldChange('village', e.target.value)}
-                        />
-                      </Form.Group>
-                    </Col>
-
-                    <Col xs={12} sm={6} md={4}>
-                      <Form.Group controlId="biz-taluka">
-                        <Form.Label className="small fw-semibold">{t.myBusiness.taluka}</Form.Label>
-                        <Form.Control
-                          type="text"
-                          value={formState.taluka}
-                          onChange={(e) => handleFieldChange('taluka', e.target.value)}
-                        />
-                      </Form.Group>
-                    </Col>
-
-                    <Col xs={12} sm={6} md={4}>
-                      <Form.Group controlId="biz-district">
-                        <Form.Label className="small fw-semibold">{t.myBusiness.district}</Form.Label>
-                        <Form.Control
-                          type="text"
-                          value={formState.district}
-                          onChange={(e) => handleFieldChange('district', e.target.value)}
-                        />
-                      </Form.Group>
-                    </Col>
-
-                    <Col xs={12} sm={6} md={4}>
-                      <Form.Group controlId="biz-state">
-                        <Form.Label className="small fw-semibold">{t.myBusiness.state}</Form.Label>
-                        <Form.Control
-                          type="text"
-                          value={formState.state}
-                          onChange={(e) => handleFieldChange('state', e.target.value)}
-                        />
-                      </Form.Group>
-                    </Col>
-
-                    <Col xs={12} sm={6} md={4}>
-                      <Form.Group controlId="biz-year">
-                        <Form.Label className="small fw-semibold">{t.myBusiness.establishedYear}</Form.Label>
-                        <Form.Control
-                          type="text"
-                          value={formState.establishedYear}
-                          onChange={(e) => handleFieldChange('establishedYear', e.target.value)}
-                        />
-                      </Form.Group>
-                    </Col>
-
-                    <Col xs={12} sm={6} md={4}>
-                      <Form.Group controlId="biz-employees">
-                        <Form.Label className="small fw-semibold">{t.myBusiness.staffCount}</Form.Label>
-                        <Form.Control
-                          type="number"
-                          min="1"
-                          value={formState.employeesCount}
-                          onChange={(e) => handleFieldChange('employeesCount', e.target.value)}
-                        />
-                      </Form.Group>
-                    </Col>
-
-                    <Col xs={12}>
-                      <Form.Group controlId="biz-hours">
-                        <Form.Label className="small fw-semibold">{t.myBusiness.openingHours}</Form.Label>
-                        <Form.Control
-                          type="text"
-                          value={formState.openingHours}
-                          onChange={(e) => handleFieldChange('openingHours', e.target.value)}
-                        />
-                      </Form.Group>
-                    </Col>
-
-                    <Col xs={12}>
-                      <Form.Group controlId="biz-products">
-                        <Form.Label className="small fw-semibold">{t.myBusiness.productsLabel}</Form.Label>
-                        <Form.Control
-                          type="text"
-                          value={formState.productsText}
-                          onChange={(e) => handleFieldChange('productsText', e.target.value)}
-                        />
-                      </Form.Group>
-                    </Col>
-
-                    <Col xs={12}>
-                      <Form.Group controlId="biz-desc">
-                        <Form.Label className="small fw-semibold">{t.myBusiness.descriptionLabel}</Form.Label>
-                        <Form.Control
-                          as="textarea"
-                          rows={3}
-                          value={formState.description}
-                          onChange={(e) => handleFieldChange('description', e.target.value)}
-                        />
-                      </Form.Group>
-                    </Col>
-
-                    <Col xs={12}>
-                      <Form.Check
-                        type="switch"
-                        id="biz-upi-switch"
-                        label={t.myBusiness.upiSwitch}
-                        checked={formState.upiEnabled}
-                        onChange={(e) => handleFieldChange('upiEnabled', e.target.checked)}
-                      />
-                    </Col>
-
-                    <Col xs={12} className="d-flex justify-content-end gap-2 pt-2">
-                      <Button variant="light" className="border" onClick={() => setIsEditing(false)}>
-                        {t.myBusiness.cancel}
-                      </Button>
-                      <Button type="submit" className="usr-btn-primary">
-                        <i className="bi bi-check2-circle" aria-hidden="true" />
-                        <span>{t.myBusiness.saveChanges}</span>
-                      </Button>
-                    </Col>
-                  </Row>
-                </Form>
-              ) : !hasBusinessDetails ? (
-                <EmptyState
-                  icon="bi-shop"
-                  title={t.myBusiness.emptyTitle}
-                  message={t.myBusiness.emptyMsg}
-                  action={
-                    <Button className="usr-btn-primary" onClick={handleStartEdit}>
-                      <i className="bi bi-plus-lg" aria-hidden="true" />
-                      <span>{t.myBusiness.addBtn}</span>
+                  <div className="d-flex gap-2 flex-wrap">
+                    <Button size="sm" className="usr-btn-outline" onClick={() => openEdit(biz)}>
+                      <i className="bi bi-pencil-square me-1" />
+                      Edit Details
                     </Button>
-                  }
+                    <Button
+                      size="sm"
+                      variant="outline-danger"
+                      onClick={() => setDeleteTarget(biz)}
+                    >
+                      <i className="bi bi-archive me-1" />
+                      Deactivate
+                    </Button>
+                  </div>
+                </div>
+              </section>
+            </Col>
+          ))}
+        </Row>
+      )}
+
+      <Modal show={showModal} onHide={() => setShowModal(false)} size="lg" centered>
+        <Modal.Header closeButton>
+          <Modal.Title className="h5">
+            {editingBiz ? 'Edit Business Details' : 'Register a Business'}
+          </Modal.Title>
+        </Modal.Header>
+        <Form onSubmit={handleSave} noValidate>
+          <Modal.Body>
+            {formError && <Alert variant="danger" className="small">{formError}</Alert>}
+            <Row className="g-3">
+              <Col md={6}>
+                <Form.Label className="small fw-semibold">Business Name (6–100 chars) *</Form.Label>
+                <Form.Control
+                  value={form.businessName}
+                  onChange={(e) => setForm({ ...form, businessName: e.target.value })}
+                  required
                 />
-              ) : (
-                <div>
-                  {business.description && <p className="usr-biz-desc">{business.description}</p>}
+              </Col>
+              <Col md={6}>
+                <Form.Label className="small fw-semibold">Category *</Form.Label>
+                <Form.Control
+                  value={form.category}
+                  onChange={(e) => setForm({ ...form, category: e.target.value })}
+                  placeholder="e.g., Grocery, Dairy, Tailoring"
+                  required
+                />
+              </Col>
+              <Col md={6}>
+                <Form.Label className="small fw-semibold">Business Type *</Form.Label>
+                <Form.Select
+                  value={form.businessType}
+                  onChange={(e) => setForm({ ...form, businessType: e.target.value })}
+                >
+                  {BUSINESS_TYPES.map((bt) => (
+                    <option key={bt} value={bt}>{bt}</option>
+                  ))}
+                </Form.Select>
+              </Col>
+              <Col md={6}>
+                <Form.Label className="small fw-semibold">Contact Number *</Form.Label>
+                <Form.Control
+                  value={form.contactNumber}
+                  maxLength={10}
+                  onChange={(e) =>
+                    setForm({ ...form, contactNumber: e.target.value.replace(/\D/g, '').slice(0, 10) })
+                  }
+                  required
+                />
+              </Col>
+              <Col md={4}>
+                <Form.Label className="small fw-semibold">Village *</Form.Label>
+                <Form.Control
+                  value={form.village}
+                  onChange={(e) => setForm({ ...form, village: e.target.value })}
+                  required
+                />
+              </Col>
+              <Col md={4}>
+                <Form.Label className="small fw-semibold">Taluka *</Form.Label>
+                <Form.Control
+                  value={form.taluka}
+                  onChange={(e) => setForm({ ...form, taluka: e.target.value })}
+                  required
+                />
+              </Col>
+              <Col md={4}>
+                <Form.Label className="small fw-semibold">District *</Form.Label>
+                <Form.Control
+                  value={form.district}
+                  onChange={(e) => setForm({ ...form, district: e.target.value })}
+                  required
+                />
+              </Col>
+              <Col md={6}>
+                <Form.Label className="small fw-semibold">State *</Form.Label>
+                <Form.Control
+                  value={form.state}
+                  onChange={(e) => setForm({ ...form, state: e.target.value })}
+                  required
+                />
+              </Col>
+              <Col md={6}>
+                <Form.Label className="small fw-semibold">Pincode (6 digits) *</Form.Label>
+                <Form.Control
+                  value={form.pincode}
+                  maxLength={6}
+                  onChange={(e) =>
+                    setForm({ ...form, pincode: e.target.value.replace(/\D/g, '').slice(0, 6) })
+                  }
+                  required
+                />
+              </Col>
+              <Col xs={12}>
+                <Form.Label className="small fw-semibold">Description (optional)</Form.Label>
+                <Form.Control
+                  as="textarea"
+                  rows={2}
+                  maxLength={500}
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                />
+              </Col>
+            </Row>
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="outline-secondary" onClick={() => setShowModal(false)} disabled={saving}>
+              Cancel
+            </Button>
+            <Button type="submit" className="usr-btn-primary" disabled={saving}>
+              {saving ? <Spinner animation="border" size="sm" /> : editingBiz ? 'Save Changes' : 'Register'}
+            </Button>
+          </Modal.Footer>
+        </Form>
+      </Modal>
 
-                  <Row className="g-3 mt-1">
-                    <Col xs={12} sm={6}>
-                      <div className="usr-detail-box">
-                        <span className="usr-detail-box__label">
-                          <i className="bi bi-person-fill me-1" aria-hidden="true" />
-                          {t.myBusiness.owner}
-                        </span>
-                        <span className="usr-detail-box__val">{business.ownerName || '—'}</span>
-                      </div>
-                    </Col>
-                    <Col xs={12} sm={6}>
-                      <div className="usr-detail-box">
-                        <span className="usr-detail-box__label">
-                          <i className="bi bi-geo-alt-fill me-1" aria-hidden="true" />
-                          {t.myBusiness.location}
-                        </span>
-                        <span className="usr-detail-box__val">
-                          {[business.village, business.taluka, business.district, business.state]
-                            .filter(Boolean)
-                            .join(', ') || '—'}
-                        </span>
-                      </div>
-                    </Col>
-                    <Col xs={12} sm={6}>
-                      <div className="usr-detail-box">
-                        <span className="usr-detail-box__label">
-                          <i className="bi bi-telephone-fill me-1" aria-hidden="true" />
-                          {t.myBusiness.contactNumber}
-                        </span>
-                        <span className="usr-detail-box__val">{business.phone || profile.phone || '—'}</span>
-                      </div>
-                    </Col>
-                    <Col xs={12} sm={6}>
-                      <div className="usr-detail-box">
-                        <span className="usr-detail-box__label">
-                          <i className="bi bi-envelope-fill me-1" aria-hidden="true" />
-                          {t.myBusiness.emailLabel}
-                        </span>
-                        <span className="usr-detail-box__val">{business.email || profile.email || '—'}</span>
-                      </div>
-                    </Col>
-                    <Col xs={12} sm={6}>
-                      <div className="usr-detail-box">
-                        <span className="usr-detail-box__label">
-                          <i className="bi bi-file-earmark-text-fill me-1" aria-hidden="true" />
-                          {t.myBusiness.gstRef}
-                        </span>
-                        <span className="usr-detail-box__val">{business.gstNumber || '—'}</span>
-                      </div>
-                    </Col>
-                    <Col xs={12} sm={6}>
-                      <div className="usr-detail-box">
-                        <span className="usr-detail-box__label">
-                          <i className="bi bi-clock-fill me-1" aria-hidden="true" />
-                          {t.myBusiness.openingHours}
-                        </span>
-                        <span className="usr-detail-box__val">{business.openingHours || '—'}</span>
-                      </div>
-                    </Col>
-                  </Row>
-
-                  {business.productsOffered?.length > 0 && (
-                    <div className="mt-4">
-                      <h3 className="usr-subhead">{t.myBusiness.productsHeading}</h3>
-                      <div className="d-flex flex-wrap gap-2 mt-2">
-                        {business.productsOffered.map((item) => (
-                          <span key={item} className="usr-product-tag">
-                            <i className="bi bi-check2 text-success me-1" aria-hidden="true" />
-                            {item}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </section>
-        </Col>
-
-        {/* Right: Verification Checklist */}
-        <Col xs={12} lg={4}>
-          <section className="usr-panel h-100">
-            <div className="usr-panel-header">
-              <div className="usr-panel-heading-wrap">
-                <span className="usr-panel-icon" aria-hidden="true">
-                  <i className="bi bi-patch-check-fill" />
-                </span>
-                <div>
-                  <h2 className="usr-panel-title">{t.myBusiness.checklistTitle}</h2>
-                  <p className="usr-panel-subtitle">{t.myBusiness.checklistSub}</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="usr-panel-body">
-              <ul className="usr-check-list">
-                <li className="usr-check-item">
-                  <i
-                    className={`bi ${
-                      hasBusinessDetails ? 'bi-check-circle-fill text-success' : 'bi-hourglass-split text-warning'
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <div className="fw-semibold small">{t.myBusiness.checkProfile}</div>
-                    <div className="text-muted small">
-                      {hasBusinessDetails ? t.profile.verifiedBadge : t.home.statusPending}
-                    </div>
-                  </div>
-                </li>
-                <li className="usr-check-item">
-                  <i
-                    className={`bi ${
-                      profile.emailVerified || profile.phoneVerified
-                        ? 'bi-check-circle-fill text-success'
-                        : 'bi-hourglass-split text-warning'
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <div className="fw-semibold small">{t.myBusiness.checkContact}</div>
-                    <div className="text-muted small">
-                      {profile.emailVerified || profile.phoneVerified
-                        ? t.profile.verifiedBadge
-                        : t.profile.unverifiedBadge}
-                    </div>
-                  </div>
-                </li>
-                <li className="usr-check-item">
-                  <i
-                    className={`bi ${
-                      business.upiEnabled ? 'bi-check-circle-fill text-success' : 'bi-clock-fill text-warning'
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <div className="fw-semibold small">{t.myBusiness.checkUpi}</div>
-                    <div className="text-muted small">
-                      {business.upiEnabled ? t.profile.verifiedBadge : t.home.statusPending}
-                    </div>
-                  </div>
-                </li>
-                <li className="usr-check-item">
-                  <i
-                    className={`bi ${
-                      business.status === 'Verified'
-                        ? 'bi-check-circle-fill text-success'
-                        : business.status === 'Rejected'
-                        ? 'bi-x-circle-fill text-danger'
-                        : 'bi-hourglass-split text-warning'
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <div className="fw-semibold small">{t.myBusiness.checkDistrict}</div>
-                    <div className="text-muted small">{business.status || 'Pending'}</div>
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </section>
-        </Col>
-      </Row>
+      <ConfirmModal
+        show={Boolean(deleteTarget)}
+        title="Deactivate Business"
+        message={`Are you sure you want to deactivate "${deleteTarget?.businessName}"? Historical finance records are preserved safely as Inactive.`}
+        confirmLabel="Deactivate"
+        confirmVariant="danger"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

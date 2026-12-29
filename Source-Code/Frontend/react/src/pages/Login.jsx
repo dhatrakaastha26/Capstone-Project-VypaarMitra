@@ -8,18 +8,21 @@ import {
   InputGroup,
   Modal,
   Row,
+  Spinner,
 } from 'react-bootstrap';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { authApi, getApiErrorMessage } from '../api/apiClient';
 import authShowcaseImg from '../assets/images/auth-registration.jpg';
 import BrandLogo from '../components/BrandLogo';
 import { useAppData, useLanguage } from '../hooks/usePortalContext';
 import './Login.css';
 
 /**
- * Login Page — fully localized, redirects authenticated users to intended protected route or /dashboard.
+ * Login Page — connected to POST /api/auth/login and POST /api/auth/forgot-password.
+ * Redirects admins to /admin and customers to /dashboard (or intended authorized route).
  */
 function Login() {
-  const { isAuthenticated, loginUser } = useAppData();
+  const { isAuthenticated, user, authNotice, clearAuthNotice, loginUser } = useAppData();
   const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
@@ -27,25 +30,35 @@ function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotSubmitting, setForgotSubmitting] = useState(false);
   const [forgotError, setForgotError] = useState('');
-  const [forgotSent, setForgotSent] = useState(false);
-
-  const rawFrom = location.state?.from;
-  const destination =
-    rawFrom && rawFrom.pathname && !rawFrom.pathname.startsWith('/dashboard')
-      ? `${rawFrom.pathname}${rawFrom.search || ''}`
-      : '/';
+  const [forgotMessage, setForgotMessage] = useState('');
 
   if (isAuthenticated) {
-    return <Navigate to="/" replace />;
+    const target = user?.role === 'admin' ? '/admin' : '/dashboard';
+    return <Navigate to={target} replace />;
   }
 
-  const handleLogin = (e) => {
+  const resolveDestination = (role) => {
+    const rawFrom = location.state?.from;
+    const fromPath = rawFrom?.pathname || '';
+    if (role === 'admin') {
+      if (fromPath.startsWith('/admin')) return `${fromPath}${rawFrom.search || ''}`;
+      return '/admin';
+    }
+    if (fromPath.startsWith('/dashboard')) return `${fromPath}${rawFrom.search || ''}`;
+    return '/dashboard';
+  };
+
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (!email.trim() || !password.trim()) {
+    clearAuthNotice();
+    if (!email.trim() || !password) {
       setError(t.auth.loginValidationEmpty);
       return;
     }
@@ -53,31 +66,46 @@ function Login() {
       setError(t.auth.loginValidationEmail);
       return;
     }
-    if (password.length < 6) {
-      setError(t.auth.loginValidationPwd);
-      return;
-    }
 
     setError('');
-    loginUser({ email: email.trim() });
-    navigate(destination, { replace: true });
+    setSubmitting(true);
+    try {
+      const loggedInUser = await loginUser({ email: email.trim(), password });
+      navigate(resolveDestination(loggedInUser?.role), { replace: true });
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Invalid email or password.'));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const openForgotModal = () => {
     setForgotEmail(email.trim());
     setForgotError('');
-    setForgotSent(false);
+    setForgotMessage('');
     setShowForgotModal(true);
   };
 
-  const handleForgotSubmit = (e) => {
+  const handleForgotSubmit = async (e) => {
     e.preventDefault();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(forgotEmail.trim())) {
       setForgotError(t.auth.loginValidationEmail);
       return;
     }
     setForgotError('');
-    setForgotSent(true);
+    setForgotSubmitting(true);
+    try {
+      const res = await authApi.forgotPassword(forgotEmail.trim());
+      setForgotMessage(
+        res?.message || 'If an account with that email exists, a password reset link has been sent.'
+      );
+    } catch (err) {
+      setForgotError(
+        getApiErrorMessage(err, 'Unable to send password reset request right now.')
+      );
+    } finally {
+      setForgotSubmitting(false);
+    }
   };
 
   return (
@@ -85,8 +113,10 @@ function Login() {
       <Container>
         <div className="vm-auth__shell">
           <Row className="g-0 align-items-stretch">
-            {/* Left Showcase Panel */}
-            <Col lg={5} className="vm-auth__visual-panel d-none d-lg-flex flex-column justify-content-between p-4 p-xl-5">
+            <Col
+              lg={5}
+              className="vm-auth__visual-panel d-none d-lg-flex flex-column justify-content-between p-4 p-xl-5"
+            >
               <div>
                 <BrandLogo variant="light" size="md" />
                 <h1 className="vm-auth__panel-title mt-4">{t.auth.loginPanelTitle}</h1>
@@ -99,14 +129,20 @@ function Login() {
               />
             </Col>
 
-            {/* Right Form Panel */}
             <Col lg={7} className="bg-white p-4 p-sm-5">
               <div className="vm-auth__form-wrap mx-auto">
                 <span className="vm-eyebrow mb-2">{t.auth.loginEyebrow}</span>
                 <h2 className="h3 mb-1">{t.auth.loginTitle}</h2>
                 <p className="text-muted small mb-4">{t.auth.loginSubtitle}</p>
 
-                {location.state?.authRequired && !error && (
+                {authNotice && !error && (
+                  <Alert variant="warning" className="small">
+                    <i className="bi bi-clock-history me-2"></i>
+                    {authNotice}
+                  </Alert>
+                )}
+
+                {location.state?.authRequired && !error && !authNotice && (
                   <Alert variant="secondary" className="vm-auth__error-alert">
                     <i className="bi bi-shield-lock-fill me-2"></i>
                     {t.auth.loginAlertRedirect}
@@ -114,7 +150,7 @@ function Login() {
                 )}
 
                 {error && (
-                  <Alert variant="secondary" className="vm-auth__error-alert">
+                  <Alert variant="danger" className="small">
                     <i className="bi bi-exclamation-circle-fill me-2"></i>
                     {error}
                   </Alert>
@@ -128,6 +164,7 @@ function Login() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder={t.auth.emailPlaceholder}
+                      autoComplete="email"
                       required
                     />
                   </Form.Group>
@@ -140,6 +177,7 @@ function Login() {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder={t.auth.passwordPlaceholder}
+                        autoComplete="current-password"
                         required
                       />
                       <Button
@@ -163,9 +201,18 @@ function Login() {
                   </Form.Group>
 
                   <div className="d-grid">
-                    <Button type="submit" className="btn-vm-primary">
-                      <span>{t.auth.signInBtn}</span>
-                      <i className="bi bi-arrow-right"></i>
+                    <Button type="submit" className="btn-vm-primary" disabled={submitting}>
+                      {submitting ? (
+                        <>
+                          <Spinner animation="border" size="sm" className="me-2" />
+                          <span>Signing in…</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>{t.auth.signInBtn}</span>
+                          <i className="bi bi-arrow-right"></i>
+                        </>
+                      )}
                     </Button>
                   </div>
                 </Form>
@@ -182,7 +229,6 @@ function Login() {
         </div>
       </Container>
 
-      {/* Forgot Password Modal */}
       <Modal
         show={showForgotModal}
         onHide={() => setShowForgotModal(false)}
@@ -195,16 +241,16 @@ function Login() {
           </Modal.Title>
         </Modal.Header>
         <Modal.Body className="p-4">
-          {forgotSent ? (
-            <Alert variant="secondary" className="vm-auth__error-alert mb-0">
+          {forgotMessage ? (
+            <Alert variant="success" className="small mb-0">
               <i className="bi bi-check-circle-fill me-2"></i>
-              {t.auth.forgotSuccess} <strong>{forgotEmail.trim()}</strong>
+              {forgotMessage}
             </Alert>
           ) : (
             <Form onSubmit={handleForgotSubmit} noValidate>
               <p className="text-muted small mb-3">{t.auth.forgotDesc}</p>
               {forgotError && (
-                <Alert variant="secondary" className="vm-auth__error-alert">
+                <Alert variant="danger" className="small">
                   <i className="bi bi-exclamation-circle-fill me-2"></i>
                   {forgotError}
                 </Alert>
@@ -224,17 +270,18 @@ function Login() {
                   type="button"
                   className="btn-vm-outline-dark"
                   onClick={() => setShowForgotModal(false)}
+                  disabled={forgotSubmitting}
                 >
                   {t.auth.forgotCancelBtn}
                 </Button>
-                <Button type="submit" className="btn-vm-primary">
-                  {t.auth.forgotSendBtn}
+                <Button type="submit" className="btn-vm-primary" disabled={forgotSubmitting}>
+                  {forgotSubmitting ? <Spinner animation="border" size="sm" /> : t.auth.forgotSendBtn}
                 </Button>
               </div>
             </Form>
           )}
         </Modal.Body>
-        {forgotSent && (
+        {forgotMessage && (
           <Modal.Footer className="bg-light">
             <Button
               type="button"

@@ -1,413 +1,305 @@
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
-  AI_USAGE_TREND_SERIES,
-  BUSINESS_GROWTH_SERIES,
-  DISTRICT_SUMMARY_DATA,
-  INITIAL_ACTIVITIES,
-  INITIAL_ADMIN_PROFILE,
-  INITIAL_ADMIN_SETTINGS,
-  INITIAL_ADVISORY_CATEGORIES,
-  INITIAL_AI_STATS,
-  INITIAL_ANNOUNCEMENTS,
-  INITIAL_BUSINESSES,
-  INITIAL_CATEGORIES,
-  INITIAL_FAILED_AI_REQUESTS,
-  INITIAL_FEEDBACKS,
-  INITIAL_NOTIFICATIONS,
-  INITIAL_REPORTED_RESPONSES,
-  INITIAL_USERS,
-  USER_GROWTH_SERIES,
-} from '../data/adminMockData';
+  AUTH_CLEARED_EVENT,
+  adminApi,
+  getApiErrorMessage,
+  notificationApi,
+  schemeApi,
+  userApi,
+} from '../../../../api/apiClient';
+import { useAppData, useLanguage } from '../../../../hooks/usePortalContext';
+import { toApiLanguage, toLangCode } from '../../../../utils/languages';
 
 const AdminDataContext = createContext(null);
 
 /**
- * Centralized state provider for the Vyapaar Mitra Admin Dashboard.
- * Initialized with empty API-ready states and exposes actions to update records.
+ * Live backend-backed state provider for the Admin Dashboard.
+ * Communicates strictly with admin-authorized endpoints (/api/admin/*, /api/schemes writes,
+ * /api/notifications, /api/users/profile & /change-password).
+ * Zero mock stats or fake records.
  */
 export function AdminDataProvider({ children }) {
-  const [isSignedIn, setIsSignedIn] = useState(true);
-  const [adminProfile, setAdminProfile] = useState(INITIAL_ADMIN_PROFILE);
-  const [adminSettings, setAdminSettings] = useState(INITIAL_ADMIN_SETTINGS);
+  const { user, isAuthenticated, logoutUser, updateUserLocal } = useAppData();
+  const { language, apiLanguage, setLanguage: setRootLanguage } = useLanguage();
 
-  const [users, setUsers] = useState(INITIAL_USERS);
-  const [businesses, setBusinesses] = useState(INITIAL_BUSINESSES);
-  const [categories, setCategories] = useState(INITIAL_CATEGORIES);
+  const [stats, setStats] = useState(null);
+  const [statsLoading, setStatsLoading] = useState(false);
+  const [statsError, setStatsError] = useState('');
 
-  const [aiStats, setAiStats] = useState(INITIAL_AI_STATS);
-  const [advisoryCategories, setAdvisoryCategories] = useState(INITIAL_ADVISORY_CATEGORIES);
-  const [failedAiRequests, setFailedAiRequests] = useState(INITIAL_FAILED_AI_REQUESTS);
-  const [reportedResponses, setReportedResponses] = useState(INITIAL_REPORTED_RESPONSES);
+  const [users, setUsers] = useState([]);
+  const [totalCustomers, setTotalCustomers] = useState(0);
 
-  const [userGrowthSeries, setUserGrowthSeries] = useState(USER_GROWTH_SERIES);
-  const [businessGrowthSeries, setBusinessGrowthSeries] = useState(BUSINESS_GROWTH_SERIES);
-  const [aiUsageTrendSeries, setAiUsageTrendSeries] = useState(AI_USAGE_TREND_SERIES);
-  const [districtSummary, setDistrictSummary] = useState(DISTRICT_SUMMARY_DATA);
+  const [businesses, setBusinesses] = useState([]);
+  const [totalBusinessesCount, setTotalBusinessesCount] = useState(0);
 
-  const [announcements, setAnnouncements] = useState(INITIAL_ANNOUNCEMENTS);
-  const [feedbacks, setFeedbacks] = useState(INITIAL_FEEDBACKS);
-  const [activities, setActivities] = useState(INITIAL_ACTIVITIES);
-  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState([]);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
+
   const [toast, setToast] = useState(null);
 
-  const showToast = (message, variant = 'success') => {
+  const showToast = useCallback((message, variant = 'success') => {
     setToast({ id: Date.now(), message, variant });
-  };
+  }, []);
 
-  const dismissToast = () => setToast(null);
+  const dismissToast = useCallback(() => setToast(null), []);
 
-  const logActivity = (title, detail, icon = 'bi-check-circle-fill', tone = 'navy') => {
-    setActivities((prev) => [
-      { id: `ACT-${Date.now()}`, title, detail, icon, tone, time: 'Just now' },
-      ...prev.slice(0, 14),
-    ]);
-  };
+  const fetchStats = useCallback(
+    async (signal) => {
+      if (!isAuthenticated || user?.role !== 'admin') return;
+      setStatsLoading(true);
+      setStatsError('');
+      try {
+        const res = await adminApi.getDashboardStats(signal ? { signal } : undefined);
+        setStats(res?.stats || null);
+        if (typeof res?.stats?.unreadNotifications === 'number') {
+          setUnreadNotifications(res.stats.unreadNotifications);
+        }
+      } catch (err) {
+        const msg = getApiErrorMessage(err, 'Unable to load admin statistics.');
+        if (msg) setStatsError(msg);
+      } finally {
+        setStatsLoading(false);
+      }
+    },
+    [isAuthenticated, user?.role]
+  );
 
-  const pushNotification = (title, subtitle, link = '/') => {
-    setNotifications((prev) => [
-      { id: `NOT-${Date.now()}`, title, subtitle, time: 'Just now', read: false, link },
-      ...prev.slice(0, 14),
-    ]);
-  };
+  const fetchUsers = useCallback(
+    async (params = { page: 1, limit: 50 }) => {
+      if (!isAuthenticated || user?.role !== 'admin') return [];
+      const res = await adminApi.listUsers(params);
+      setUsers(res?.users || []);
+      setTotalCustomers(res?.totalCustomers ?? (res?.users || []).length);
+      return res?.users || [];
+    },
+    [isAuthenticated, user?.role]
+  );
 
-  /* ---------- User Actions ---------- */
-  const toggleUserStatus = (userId) => {
-    const target = users.find((u) => u.id === userId);
-    if (!target) return;
-    const nextStatus = target.status === 'Active' ? 'Inactive' : 'Active';
-    setUsers((prev) =>
-      prev.map((user) => (user.id === userId ? { ...user, status: nextStatus } : user))
-    );
-    logActivity(
-      nextStatus === 'Active' ? 'Activated user account' : 'Deactivated user account',
-      `${target.name} (${target.district}) marked ${nextStatus}.`,
-      nextStatus === 'Active' ? 'bi-person-check-fill' : 'bi-person-dash-fill',
-      nextStatus === 'Active' ? 'success' : 'warning'
-    );
-    showToast(`${target.name} is now ${nextStatus}.`, nextStatus === 'Active' ? 'success' : 'warning');
-  };
+  const fetchBusinesses = useCallback(
+    async (params = { page: 1, limit: 50 }) => {
+      if (!isAuthenticated || user?.role !== 'admin') return [];
+      const res = await adminApi.listBusinesses(params);
+      setBusinesses(res?.businesses || []);
+      setTotalBusinessesCount(res?.count ?? (res?.businesses || []).length);
+      return res?.businesses || [];
+    },
+    [isAuthenticated, user?.role]
+  );
 
-  /* ---------- Business Actions ---------- */
-  const updateBusiness = (businessId, updatedFields) => {
-    setBusinesses((prev) =>
-      prev.map((biz) => (biz.id === businessId ? { ...biz, ...updatedFields } : biz))
-    );
-    logActivity(
-      'Updated business listing',
-      `${updatedFields.name || businessId} details updated by admin.`,
-      'bi-pencil-square',
-      'info'
-    );
-    showToast('Business listing updated successfully.');
-  };
+  const fetchNotifications = useCallback(
+    async (params = { page: 1, limit: 50 }) => {
+      if (!isAuthenticated || user?.role !== 'admin') return;
+      const res = await notificationApi.list(params);
+      setNotifications(res?.notifications || []);
+      setUnreadNotifications(res?.unreadCount || 0);
+    },
+    [isAuthenticated, user?.role]
+  );
 
-  const deleteBusiness = (businessId) => {
-    const target = businesses.find((b) => b.id === businessId);
-    if (!target) return;
-    setBusinesses((prev) => prev.filter((biz) => biz.id !== businessId));
-    logActivity(
-      'Removed business listing',
-      `${target.name} (${target.district}) removed from directory.`,
-      'bi-trash-fill',
-      'danger'
-    );
-    showToast(`Removed ${target.name} from listings.`, 'danger');
-  };
-
-  /* ---------- Verification Actions ---------- */
-  const verifyBusiness = (businessId, decision, reviewNotes = '') => {
-    const target = businesses.find((b) => b.id === businessId);
-    if (!target) return;
-    setBusinesses((prev) =>
-      prev.map((biz) =>
-        biz.id === businessId
-          ? {
-              ...biz,
-              status: decision,
-              reviewNotes: reviewNotes || biz.reviewNotes,
-            }
-          : biz
-      )
-    );
-    const isApproved = decision === 'Approved';
-    logActivity(
-      isApproved ? 'Approved business listing' : 'Rejected application',
-      `${target.name} (${target.district})${reviewNotes ? ` — ${reviewNotes}` : ''}`,
-      isApproved ? 'bi-patch-check-fill' : 'bi-x-circle-fill',
-      isApproved ? 'success' : 'danger'
-    );
-    showToast(
-      `${target.name} marked as ${decision}.`,
-      isApproved ? 'success' : 'warning'
-    );
-  };
-
-  /* ---------- Category Actions ---------- */
-  const addCategory = (payload) => {
-    const newCat = {
-      id: `CAT-${String(categories.length + 1).padStart(2, '0')}-${Date.now().toString().slice(-2)}`,
-      name: payload.name.trim(),
-      description: payload.description.trim(),
-      status: payload.status || 'Active',
-      createdAt: new Date().toISOString().slice(0, 10),
+  // Immediately wipe all in-memory admin data when session clears or switches accounts
+  useEffect(() => {
+    const onClear = () => {
+      setStats(null);
+      setStatsError('');
+      setUsers([]);
+      setTotalCustomers(0);
+      setBusinesses([]);
+      setTotalBusinessesCount(0);
+      setNotifications([]);
+      setUnreadNotifications(0);
     };
-    setCategories((prev) => [newCat, ...prev]);
-    logActivity('Added business category', `${newCat.name} added to taxonomy.`, 'bi-tags-fill', 'navy');
-    showToast(`Category "${newCat.name}" added.`);
-  };
+    window.addEventListener(AUTH_CLEARED_EVENT, onClear);
+    return () => window.removeEventListener(AUTH_CLEARED_EVENT, onClear);
+  }, []);
 
-  const updateCategory = (categoryId, payload) => {
-    const previous = categories.find((c) => c.id === categoryId);
-    setCategories((prev) =>
-      prev.map((cat) =>
-        cat.id === categoryId
-          ? {
-              ...cat,
-              name: payload.name.trim(),
-              description: payload.description.trim(),
-              status: payload.status || cat.status,
-            }
-          : cat
-      )
-    );
-    if (previous && previous.name !== payload.name.trim()) {
-      setBusinesses((prev) =>
-        prev.map((biz) =>
-          biz.category === previous.name ? { ...biz, category: payload.name.trim() } : biz
-        )
-      );
-    }
-    logActivity('Updated business category', `${payload.name.trim()} updated.`, 'bi-pencil-square', 'info');
-    showToast(`Category "${payload.name.trim()}" updated.`);
-  };
+  useEffect(() => {
+    if (!isAuthenticated || user?.role !== 'admin') return undefined;
+    const controller = new AbortController();
+    fetchStats(controller.signal);
+    return () => controller.abort();
+  }, [isAuthenticated, user?.role, fetchStats]);
 
-  const deleteCategory = (categoryId) => {
-    const target = categories.find((c) => c.id === categoryId);
-    if (!target) return;
-    setCategories((prev) => prev.filter((cat) => cat.id !== categoryId));
-    logActivity('Deleted business category', `${target.name} removed.`, 'bi-trash-fill', 'danger');
-    showToast(`Category "${target.name}" deleted.`, 'danger');
-  };
+  const setLanguage = useCallback(
+    async (langCode) => {
+      const code = toLangCode(langCode);
+      setRootLanguage(code);
+      if (isAuthenticated && user?.role === 'admin') {
+        try {
+          await userApi.updateOnboarding({ preferredLanguage: toApiLanguage(code) });
+          updateUserLocal({ preferredLanguage: toApiLanguage(code) });
+        } catch {
+          // Non-blocking
+        }
+      }
+    },
+    [isAuthenticated, user?.role, setRootLanguage, updateUserLocal]
+  );
 
-  /* ---------- AI Monitoring Actions ---------- */
-  const updateAiRequestStatus = (reqId, nextStatus) => {
-    setFailedAiRequests((prev) =>
-      prev.map((req) => (req.id === reqId ? { ...req, status: nextStatus } : req))
-    );
-    logActivity(
-      'Updated AI request status',
-      `Request ${reqId} marked as ${nextStatus}.`,
-      'bi-robot',
-      nextStatus === 'Resolved' ? 'success' : 'info'
-    );
-    showToast(`Request ${reqId} marked as ${nextStatus}.`);
-  };
+  const toggleUserStatus = useCallback(
+    async (targetUser) => {
+      const nextActive = !targetUser.isActive;
+      const res = await adminApi.updateUserStatus(targetUser.id, nextActive);
+      showToast(res?.message || `Account ${nextActive ? 'activated' : 'deactivated'}.`, nextActive ? 'success' : 'warning');
+      await Promise.all([fetchUsers(), fetchStats()]);
+      return res;
+    },
+    [fetchUsers, fetchStats, showToast]
+  );
 
-  const updateReportedResponse = (reportId, nextStatus, correctionNote) => {
-    setReportedResponses((prev) =>
-      prev.map((rpt) =>
-        rpt.id === reportId
-          ? {
-              ...rpt,
-              status: nextStatus,
-              correctionNote: correctionNote ?? rpt.correctionNote,
-            }
-          : rpt
-      )
-    );
-    logActivity(
-      'Reviewed flagged AI response',
-      `Report ${reportId} moved to ${nextStatus}.`,
-      'bi-shield-check',
-      'success'
-    );
-    showToast(`Report ${reportId} updated to ${nextStatus}.`);
-  };
+  const verifyBusiness = useCallback(
+    async (businessId, verificationStatus) => {
+      const res = await adminApi.updateBusinessVerification(businessId, verificationStatus);
+      showToast(res?.message || `Business marked ${verificationStatus}.`);
+      await Promise.all([fetchBusinesses(), fetchStats()]);
+      return res;
+    },
+    [fetchBusinesses, fetchStats, showToast]
+  );
 
-  /* ---------- Announcements Actions ---------- */
-  const publishAnnouncement = (payload) => {
-    const newItem = {
-      id: `ANN-${Date.now().toString().slice(-4)}`,
-      title: payload.title.trim(),
-      message: payload.message.trim(),
-      audience: payload.audience,
-      channel: payload.channel,
-      priority: payload.priority,
-      publishedAt: new Date().toISOString().slice(0, 10),
-      status: 'Active',
-    };
-    setAnnouncements((prev) => [newItem, ...prev]);
-    pushNotification(`New announcement: ${newItem.title}`, `Audience: ${newItem.audience}`, '/notifications');
-    logActivity('Published announcement', newItem.title, 'bi-megaphone-fill', 'info');
-    showToast('Announcement published successfully.');
-  };
+  const markNotificationRead = useCallback(
+    async (id) => {
+      await notificationApi.markRead(id);
+      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)));
+      setUnreadNotifications((prev) => Math.max(0, prev - 1));
+    },
+    []
+  );
 
-  const toggleAnnouncementStatus = (annId) => {
-    const target = announcements.find((a) => a.id === annId);
-    if (!target) return;
-    const nextStatus = target.status === 'Active' ? 'Archived' : 'Active';
-    setAnnouncements((prev) =>
-      prev.map((item) => (item.id === annId ? { ...item, status: nextStatus } : item))
-    );
-    showToast(`Announcement marked ${nextStatus}.`);
-  };
+  const markAllNotificationsRead = useCallback(async () => {
+    await notificationApi.markAllRead();
+    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    setUnreadNotifications(0);
+    showToast('All notifications marked read.');
+  }, [showToast]);
 
-  const deleteAnnouncement = (annId) => {
-    setAnnouncements((prev) => prev.filter((item) => item.id !== annId));
-    showToast('Announcement removed.', 'danger');
-  };
+  const deleteNotification = useCallback(
+    async (id) => {
+      const target = notifications.find((n) => n.id === id);
+      await notificationApi.remove(id);
+      setNotifications((prev) => prev.filter((n) => n.id !== id));
+      if (target && !target.isRead) setUnreadNotifications((prev) => Math.max(0, prev - 1));
+      showToast('Notification deleted.');
+    },
+    [notifications, showToast]
+  );
 
-  /* ---------- Feedback & Complaints Actions ---------- */
-  const updateFeedback = (fbkId, nextStatus, adminNote) => {
-    const target = feedbacks.find((f) => f.id === fbkId);
-    setFeedbacks((prev) =>
-      prev.map((item) =>
-        item.id === fbkId
-          ? { ...item, status: nextStatus, adminNote: adminNote ?? item.adminNote }
-          : item
-      )
-    );
-    logActivity(
-      'Updated complaint status',
-      `${target ? target.subject : fbkId} marked ${nextStatus}.`,
-      'bi-chat-left-text-fill',
-      nextStatus === 'Resolved' ? 'success' : 'warning'
-    );
-    showToast(`Ticket ${fbkId} updated to ${nextStatus}.`);
-  };
-
-  /* ---------- Notification Actions ---------- */
-  const markNotificationRead = (notId) => {
-    setNotifications((prev) => prev.map((n) => (n.id === notId ? { ...n, read: true } : n)));
-  };
-
-  const markAllNotificationsRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-    showToast('All notifications marked as read.');
-  };
-
-  /* ---------- Profile, Settings & Auth ---------- */
-  const updateAdminProfile = (updates) => {
-    setAdminProfile((prev) => ({ ...prev, ...updates }));
-    logActivity('Updated admin profile', 'Profile contact information saved.', 'bi-person-gear', 'navy');
-    showToast('Admin profile saved.');
-  };
-
-  const updateAdminSettings = (updates) => {
-    setAdminSettings((prev) => ({ ...prev, ...updates }));
-    showToast('Account settings updated.');
-  };
-
-  const logout = () => {
-    setIsSignedIn(false);
-  };
-
-  const signIn = (email) => {
-    if (email && email.trim()) {
-      setAdminProfile((prev) => ({
-        ...prev,
-        email: email.trim(),
-        lastLogin: new Date().toLocaleString(),
-      }));
-    }
-    setIsSignedIn(true);
-    showToast('Signed in to Vyapaar Mitra Admin Console.');
-  };
-
-  /* ---------- Derived Summary Counts ---------- */
-  const summary = useMemo(() => {
-    const pendingBusinesses = businesses.filter((b) => b.status === 'Pending').length;
-    const approvedBusinesses = businesses.filter((b) => b.status === 'Approved').length;
-    const rejectedBusinesses = businesses.filter((b) => b.status === 'Rejected').length;
-    const openComplaints = feedbacks.filter((f) => f.status !== 'Resolved').length;
-    const unreadNotifications = notifications.filter((n) => !n.read).length;
-    const openAiFailures = failedAiRequests.filter((r) => r.status === 'Open').length;
-    const pendingAiReports = reportedResponses.filter((r) => r.status === 'Pending Review').length;
-
-    return {
-      totalUsers: users.length,
-      activeUsers: users.filter((u) => u.status === 'Active').length,
-      totalBusinesses: businesses.length,
-      pendingBusinesses,
-      approvedBusinesses,
-      rejectedBusinesses,
-      totalAiRequests: aiStats.totalRequests,
-      openComplaints,
+  const summary = useMemo(
+    () => ({
+      totalUsers: stats?.totalUsers ?? 0,
+      totalCustomers: stats?.totalCustomers ?? totalCustomers,
+      activeUsers: stats?.activeCustomers ?? 0,
+      inactiveUsers: stats?.inactiveCustomers ?? 0,
+      aspiringEntrepreneurs: stats?.aspiringEntrepreneurs ?? 0,
+      totalBusinesses: stats?.totalBusinesses ?? totalBusinessesCount,
+      activeBusinesses: stats?.activeBusinesses ?? 0,
+      inactiveBusinesses: stats?.inactiveBusinesses ?? 0,
+      pendingBusinesses: stats?.pendingBusinesses ?? 0,
+      savedIdeas: stats?.savedIdeas ?? 0,
+      archivedIdeas: stats?.archivedIdeas ?? 0,
+      totalEvaluations: stats?.totalEvaluations ?? 0,
+      totalMarketAnalyses: stats?.totalMarketAnalyses ?? 0,
+      totalSchemes: stats?.totalSchemes ?? 0,
+      totalConversations: stats?.totalConversations ?? 0,
       unreadNotifications,
-      openAiFailures,
-      pendingAiReports,
-    };
-  }, [users, businesses, feedbacks, notifications, failedAiRequests, reportedResponses, aiStats]);
+    }),
+    [stats, totalCustomers, totalBusinessesCount, unreadNotifications]
+  );
 
-  const value = {
-    isSignedIn,
-    adminProfile,
-    adminSettings,
-    users,
-    businesses,
-    categories,
-    aiStats,
-    advisoryCategories,
-    failedAiRequests,
-    reportedResponses,
-    userGrowthSeries,
-    businessGrowthSeries,
-    aiUsageTrendSeries,
-    districtSummary,
-    announcements,
-    feedbacks,
-    activities,
-    notifications,
-    toast,
-    summary,
-    setUsers,
-    setBusinesses,
-    setCategories,
-    setAiStats,
-    setAdvisoryCategories,
-    setFailedAiRequests,
-    setReportedResponses,
-    setUserGrowthSeries,
-    setBusinessGrowthSeries,
-    setAiUsageTrendSeries,
-    setDistrictSummary,
-    setAnnouncements,
-    setFeedbacks,
-    setActivities,
-    setNotifications,
-    showToast,
-    dismissToast,
-    toggleUserStatus,
-    updateBusiness,
-    deleteBusiness,
-    verifyBusiness,
-    addCategory,
-    updateCategory,
-    deleteCategory,
-    updateAiRequestStatus,
-    updateReportedResponse,
-    publishAnnouncement,
-    toggleAnnouncementStatus,
-    deleteAnnouncement,
-    updateFeedback,
-    markNotificationRead,
-    markAllNotificationsRead,
-    updateAdminProfile,
-    updateAdminSettings,
-    logout,
-    signIn,
-  };
+  const adminProfile = useMemo(
+    () => ({
+      id: user?.id || '',
+      name: user?.name || 'Admin',
+      email: user?.email || '',
+      phone: user?.phone || '',
+      role: user?.role || 'admin',
+    }),
+    [user]
+  );
+
+  const value = useMemo(
+    () => ({
+      isSignedIn: isAuthenticated && user?.role === 'admin',
+      logout: logoutUser,
+      adminProfile,
+      updateUserLocal,
+
+      language,
+      apiLanguage,
+      setLanguage,
+
+      stats,
+      statsLoading,
+      statsError,
+      fetchStats,
+      summary,
+
+      users,
+      totalCustomers,
+      fetchUsers,
+      toggleUserStatus,
+
+      businesses,
+      totalBusinessesCount,
+      fetchBusinesses,
+      verifyBusiness,
+
+      notifications,
+      unreadNotifications,
+      fetchNotifications,
+      markNotificationRead,
+      markAllNotificationsRead,
+      deleteNotification,
+
+      adminApi,
+      schemeApi,
+      userApi,
+      getApiErrorMessage,
+
+      toast,
+      showToast,
+      dismissToast,
+    }),
+    [
+      isAuthenticated,
+      user,
+      logoutUser,
+      adminProfile,
+      updateUserLocal,
+      language,
+      apiLanguage,
+      setLanguage,
+      stats,
+      statsLoading,
+      statsError,
+      fetchStats,
+      summary,
+      users,
+      totalCustomers,
+      fetchUsers,
+      toggleUserStatus,
+      businesses,
+      totalBusinessesCount,
+      fetchBusinesses,
+      verifyBusiness,
+      notifications,
+      unreadNotifications,
+      fetchNotifications,
+      markNotificationRead,
+      markAllNotificationsRead,
+      deleteNotification,
+      toast,
+      showToast,
+      dismissToast,
+    ]
+  );
 
   return <AdminDataContext.Provider value={value}>{children}</AdminDataContext.Provider>;
 }
 
-/**
- * Convenience hook to consume Vyapaar Mitra admin state and actions.
- */
 export function useAdminData() {
-  const ctx = useContext(AdminDataContext);
-  if (!ctx) {
+  const context = useContext(AdminDataContext);
+  if (!context) {
     throw new Error('useAdminData must be used inside AdminDataProvider');
   }
-  return ctx;
+  return context;
 }

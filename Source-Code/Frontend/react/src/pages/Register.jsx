@@ -1,56 +1,78 @@
 import { useState } from 'react';
-import { Alert, Button, Col, Container, Form, Row } from 'react-bootstrap';
+import { Alert, Button, Col, Container, Form, InputGroup, Row, Spinner } from 'react-bootstrap';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { getApiErrorMessage } from '../api/apiClient';
 import authShowcaseImg from '../assets/images/auth-registration.jpg';
 import BrandLogo from '../components/BrandLogo';
-import { BUSINESS_STAGE_KEYS, STAGE_LABELS } from '../data/schemesData';
 import { useAppData, useLanguage } from '../hooks/usePortalContext';
 import './Register.css';
 
 /**
- * Register Page — fully localized onboarding flow redirecting into the protected Dashboard.
+ * Register Page — connected to POST /api/auth/register (customer role only).
+ * Backend expects: { name (2-50), email, phone (10-digit Indian mobile), password (8-128) }.
  */
 function Register() {
-  const { isAuthenticated, registerUser } = useAppData();
-  const { language, t } = useLanguage();
+  const { isAuthenticated, user, registerUser } = useAppData();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
-  const stageLabels = STAGE_LABELS[language] || STAGE_LABELS.en;
-
   const [formState, setFormState] = useState({
-    ownerName: '',
+    name: '',
     email: '',
-    stageKey: 'micro',
-    city: '',
+    phone: '',
     password: '',
   });
+  const [showPassword, setShowPassword] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
   if (isAuthenticated) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={user?.role === 'admin' ? '/admin' : '/dashboard'} replace />;
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formState.email.trim());
-    if (
-      !formState.ownerName.trim() ||
-      !validEmail ||
-      formState.password.length < 6
-    ) {
-      setError(t.auth.regValidationError);
+    const cleanName = formState.name.trim();
+    const cleanEmail = formState.email.trim();
+    const cleanPhone = formState.phone.replace(/\D/g, '').slice(-10);
+
+    if (cleanName.length < 2 || cleanName.length > 50) {
+      setError('Full name must be between 2 and 50 characters.');
       return;
     }
-
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+      setError('Please enter a valid 10-digit Indian mobile number.');
+      return;
+    }
+    if (formState.password.length < 8) {
+      setError('Password must be at least 8 characters.');
+      return;
+    }
     if (!agreedToTerms) {
       setError(t.auth.regTermsError);
       return;
     }
 
     setError('');
-    registerUser(formState);
-    navigate('/', { replace: true });
+    setSubmitting(true);
+    try {
+      await registerUser({
+        name: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone,
+        password: formState.password,
+      });
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Unable to create your account right now.'));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -58,8 +80,10 @@ function Register() {
       <Container>
         <div className="vm-register__shell">
           <Row className="g-0 align-items-stretch">
-            {/* Left Showcase Panel */}
-            <Col lg={5} className="vm-register__visual-panel d-none d-lg-flex flex-column justify-content-between p-4 p-xl-5">
+            <Col
+              lg={5}
+              className="vm-register__visual-panel d-none d-lg-flex flex-column justify-content-between p-4 p-xl-5"
+            >
               <div>
                 <BrandLogo variant="light" size="md" />
                 <h1 className="vm-register__panel-title mt-4">{t.auth.regPanelTitle}</h1>
@@ -72,7 +96,6 @@ function Register() {
               />
             </Col>
 
-            {/* Right Registration Form */}
             <Col lg={7} className="bg-white p-4 p-sm-5">
               <div className="vm-register__form-wrap mx-auto">
                 <span className="vm-eyebrow mb-2">{t.auth.regEyebrow}</span>
@@ -80,7 +103,7 @@ function Register() {
                 <p className="text-muted small mb-4">{t.auth.regSubtitle}</p>
 
                 {error && (
-                  <Alert variant="secondary" className="vm-register__error-alert">
+                  <Alert variant="danger" className="small">
                     <i className="bi bi-exclamation-circle-fill me-2"></i>
                     {error}
                   </Alert>
@@ -93,73 +116,76 @@ function Register() {
                         <Form.Label className="fw-semibold">{t.auth.ownerLabel}</Form.Label>
                         <Form.Control
                           type="text"
-                          value={formState.ownerName}
-                          onChange={(e) =>
-                            setFormState({ ...formState, ownerName: e.target.value })
-                          }
+                          value={formState.name}
+                          onChange={(e) => setFormState({ ...formState, name: e.target.value })}
                           placeholder={t.auth.ownerPlaceholder}
+                          autoComplete="name"
                           required
                         />
                       </Form.Group>
                     </Col>
+
                     <Col sm={6}>
                       <Form.Group controlId="reg-email">
                         <Form.Label className="fw-semibold">{t.auth.workEmailLabel}</Form.Label>
                         <Form.Control
                           type="email"
                           value={formState.email}
-                          onChange={(e) =>
-                            setFormState({ ...formState, email: e.target.value })
-                          }
+                          onChange={(e) => setFormState({ ...formState, email: e.target.value })}
                           placeholder={t.auth.workEmailPlaceholder}
+                          autoComplete="email"
                           required
                         />
                       </Form.Group>
                     </Col>
+
                     <Col sm={6}>
-                      <Form.Group controlId="reg-city">
-                        <Form.Label className="fw-semibold">{t.auth.cityLabel}</Form.Label>
+                      <Form.Group controlId="reg-phone">
+                        <Form.Label className="fw-semibold">Mobile Number *</Form.Label>
                         <Form.Control
-                          type="text"
-                          value={formState.city}
+                          type="tel"
+                          inputMode="numeric"
+                          maxLength={10}
+                          value={formState.phone}
                           onChange={(e) =>
-                            setFormState({ ...formState, city: e.target.value })
+                            setFormState({
+                              ...formState,
+                              phone: e.target.value.replace(/\D/g, '').slice(0, 10),
+                            })
                           }
-                          placeholder={t.auth.cityPlaceholder}
+                          placeholder="10-digit Indian mobile"
+                          autoComplete="tel"
+                          required
                         />
                       </Form.Group>
                     </Col>
-                    <Col xs={12}>
-                      <Form.Group controlId="reg-stage">
-                        <Form.Label className="fw-semibold">{t.auth.stageLabel}</Form.Label>
-                        <Form.Select
-                          value={formState.stageKey}
-                          onChange={(e) =>
-                            setFormState({ ...formState, stageKey: e.target.value })
-                          }
-                        >
-                          {BUSINESS_STAGE_KEYS.filter((k) => k !== 'all').map((key) => (
-                            <option key={key} value={key}>
-                              {stageLabels[key]}
-                            </option>
-                          ))}
-                        </Form.Select>
-                      </Form.Group>
-                    </Col>
+
                     <Col xs={12}>
                       <Form.Group controlId="reg-password">
                         <Form.Label className="fw-semibold">{t.auth.regPasswordLabel}</Form.Label>
-                        <Form.Control
-                          type="password"
-                          value={formState.password}
-                          onChange={(e) =>
-                            setFormState({ ...formState, password: e.target.value })
-                          }
-                          placeholder={t.auth.regPasswordPlaceholder}
-                          required
-                        />
+                        <InputGroup>
+                          <Form.Control
+                            type={showPassword ? 'text' : 'password'}
+                            value={formState.password}
+                            onChange={(e) =>
+                              setFormState({ ...formState, password: e.target.value })
+                            }
+                            placeholder="Minimum 8 characters"
+                            autoComplete="new-password"
+                            required
+                          />
+                          <Button
+                            type="button"
+                            variant="outline-secondary"
+                            onClick={() => setShowPassword((prev) => !prev)}
+                            aria-label={showPassword ? t.auth.hidePwd : t.auth.showPwd}
+                          >
+                            <i className={`bi ${showPassword ? 'bi-eye' : 'bi-eye-slash'}`}></i>
+                          </Button>
+                        </InputGroup>
                       </Form.Group>
                     </Col>
+
                     <Col xs={12}>
                       <Form.Group controlId="reg-terms">
                         <Form.Check
@@ -187,9 +213,18 @@ function Register() {
                     </Col>
                   </Row>
 
-                  <Button type="submit" className="btn-vm-primary w-100 mt-4">
-                    <span>{t.auth.createAccountBtn}</span>
-                    <i className="bi bi-arrow-right"></i>
+                  <Button type="submit" className="btn-vm-primary w-100 mt-4" disabled={submitting}>
+                    {submitting ? (
+                      <>
+                        <Spinner animation="border" size="sm" className="me-2" />
+                        <span>Creating Account…</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>{t.auth.createAccountBtn}</span>
+                        <i className="bi bi-arrow-right"></i>
+                      </>
+                    )}
                   </Button>
                 </Form>
 

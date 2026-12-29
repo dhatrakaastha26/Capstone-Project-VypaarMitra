@@ -7,6 +7,7 @@ import {
     getFinanceRecords,
     getFinanceSummary,
     getMonthlyReport,
+    getFinanceForecast,
     updateFinanceRecord,
     deleteFinanceRecord
 } from "../controllers/financeController.js";
@@ -29,6 +30,9 @@ router.get("/summary", protect, getFinanceSummary);
 
 // Get monthly financial report
 router.get("/monthly-report", protect, getMonthlyReport);
+
+// Get deterministic financial forecast (must stay above /:id)
+router.get("/forecast", protect, getFinanceForecast);
 
 // Update individual finance record
 router.put("/:id", protect, updateFinanceRecord);

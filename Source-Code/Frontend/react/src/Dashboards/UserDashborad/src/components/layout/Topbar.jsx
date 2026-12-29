@@ -1,32 +1,30 @@
 import { useMemo, useState } from 'react';
 import { Dropdown } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
+import { SUPPORTED_LANGUAGES } from '../../../../../utils/languages';
 import { useCustomerData } from '../../context/CustomerDataContext';
 import './Topbar.css';
 
 const QUICK_PAGES = [
-  { labelKey: 'dashboard', path: '/', icon: 'bi-grid-1x2-fill' },
-  { labelKey: 'myBusiness', path: '/my-business', icon: 'bi-shop' },
-  { labelKey: 'aiAdvisor', path: '/ai-advisor', icon: 'bi-robot' },
-  { labelKey: 'financialManagement', path: '/financial-management', icon: 'bi-wallet2' },
-  { labelKey: 'growthRecommendations', path: '/growth-recommendations', icon: 'bi-graph-up-arrow' },
-  { labelKey: 'governmentSchemes', path: '/government-schemes', icon: 'bi-bank2' },
-  { labelKey: 'localMarketInsights', path: '/local-market-insights', icon: 'bi-geo-alt-fill' },
-  { labelKey: 'businessResources', path: '/business-resources', icon: 'bi-journal-bookmark-fill' },
-  { labelKey: 'feedback', path: '/feedback', icon: 'bi-chat-left-text-fill' },
-  { labelKey: 'notifications', path: '/notifications', icon: 'bi-bell-fill' },
-  { labelKey: 'myProfile', path: '/profile', icon: 'bi-person-fill' },
-  { labelKey: 'settings', path: '/settings', icon: 'bi-gear-fill' },
+  { labelKey: 'dashboard', path: '/dashboard', icon: 'bi-grid-1x2-fill' },
+  { labelKey: 'myBusiness', path: '/dashboard/my-business', icon: 'bi-shop' },
+  { labelKey: 'growthRecommendations', path: '/dashboard/growth-recommendations', icon: 'bi-lightbulb-fill' },
+  { labelKey: 'aiAdvisor', path: '/dashboard/ai-advisor', icon: 'bi-robot' },
+  { labelKey: 'financialManagement', path: '/dashboard/financial-management', icon: 'bi-wallet2' },
+  { labelKey: 'governmentSchemes', path: '/dashboard/government-schemes', icon: 'bi-bank2' },
+  { labelKey: 'localMarketInsights', path: '/dashboard/local-market-insights', icon: 'bi-geo-alt-fill' },
+  { labelKey: 'businessResources', path: '/dashboard/business-resources', icon: 'bi-journal-bookmark-fill' },
+  { labelKey: 'notifications', path: '/dashboard/notifications', icon: 'bi-bell-fill' },
+  { labelKey: 'myProfile', path: '/dashboard/profile', icon: 'bi-person-fill' },
+  { labelKey: 'settings', path: '/dashboard/settings', icon: 'bi-gear-fill' },
 ];
 
-/**
- * Sticky top navigation bar with sidebar toggle, quick search, notifications dropdown, and profile avatar button.
- */
 function Topbar({ collapsed, onToggleDesktop, onToggleMobile }) {
   const navigate = useNavigate();
   const {
     profile,
-    schemes,
+    language,
+    setLanguage,
     notifications,
     summary,
     t,
@@ -48,18 +46,13 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile }) {
       .toUpperCase();
   }, [profile.fullName]);
 
+  const currentLang = SUPPORTED_LANGUAGES.find((l) => l.code === language) || SUPPORTED_LANGUAGES[0];
+
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return { pages: [], schemeMatches: [] };
-    return {
-      pages: QUICK_PAGES.filter((p) => t.nav[p.labelKey].toLowerCase().includes(q)).slice(0, 4),
-      schemeMatches: schemes
-        .filter((s) => s.name?.toLowerCase().includes(q) || s.category?.toLowerCase().includes(q))
-        .slice(0, 3),
-    };
-  }, [query, schemes, t]);
-
-  const hasResults = searchResults.pages.length > 0 || searchResults.schemeMatches.length > 0;
+    if (!q) return [];
+    return QUICK_PAGES.filter((p) => (t.nav[p.labelKey] || '').toLowerCase().includes(q)).slice(0, 5);
+  }, [query, t]);
 
   const jumpTo = (path) => {
     setQuery('');
@@ -75,7 +68,6 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile }) {
           className="usr-topbar__toggle d-none d-lg-inline-flex"
           onClick={onToggleDesktop}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           <i className={`bi ${collapsed ? 'bi-layout-sidebar-inset' : 'bi-layout-sidebar'}`} />
         </button>
@@ -89,7 +81,6 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile }) {
           <i className="bi bi-list fs-5" />
         </button>
 
-        {/* Quick Search */}
         <div className="usr-topbar__search">
           <i className="bi bi-search usr-topbar__search-icon" aria-hidden="true" />
           <input
@@ -105,48 +96,27 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile }) {
 
           {searchFocused && query.trim().length > 0 && (
             <div className="usr-topbar__search-results">
-              {!hasResults ? (
+              {searchResults.length === 0 ? (
                 <div className="p-3 small text-muted text-center">
                   {t.topbar.noMatches} "{query}"
                 </div>
               ) : (
                 <>
-                  {searchResults.pages.length > 0 && (
-                    <>
-                      <div className="usr-topbar__search-group">{t.topbar.sectionsGroup}</div>
-                      {searchResults.pages.map((page) => (
-                        <button
-                          key={page.path}
-                          type="button"
-                          className="usr-topbar__search-item"
-                          onMouseDown={() => jumpTo(page.path)}
-                        >
-                          <span className="d-inline-flex align-items-center gap-2">
-                            <i className={`bi ${page.icon} text-muted`} aria-hidden="true" />
-                            <span>{t.nav[page.labelKey]}</span>
-                          </span>
-                          <i className="bi bi-arrow-right-short text-muted" />
-                        </button>
-                      ))}
-                    </>
-                  )}
-
-                  {searchResults.schemeMatches.length > 0 && (
-                    <>
-                      <div className="usr-topbar__search-group">{t.topbar.schemesGroup}</div>
-                      {searchResults.schemeMatches.map((scheme) => (
-                        <button
-                          key={scheme.id}
-                          type="button"
-                          className="usr-topbar__search-item"
-                          onMouseDown={() => jumpTo('/government-schemes')}
-                        >
-                          <span className="text-truncate">{scheme.name}</span>
-                          <span className="small text-muted text-nowrap">{scheme.category}</span>
-                        </button>
-                      ))}
-                    </>
-                  )}
+                  <div className="usr-topbar__search-group">{t.topbar.sectionsGroup}</div>
+                  {searchResults.map((page) => (
+                    <button
+                      key={page.path}
+                      type="button"
+                      className="usr-topbar__search-item"
+                      onMouseDown={() => jumpTo(page.path)}
+                    >
+                      <span className="d-inline-flex align-items-center gap-2">
+                        <i className={`bi ${page.icon} text-muted`} aria-hidden="true" />
+                        <span>{t.nav[page.labelKey]}</span>
+                      </span>
+                      <i className="bi bi-arrow-right-short text-muted" />
+                    </button>
+                  ))}
                 </>
               )}
             </div>
@@ -154,10 +124,37 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile }) {
         </div>
       </div>
 
-      {/* Right Controls: Notifications Bell + Profile */}
-      <div className="usr-topbar__right">
+      <div className="usr-topbar__right d-flex align-items-center gap-2">
         <Dropdown align="end">
-          <Dropdown.Toggle as="button" type="button" className="usr-topbar__icon-btn" aria-label={t.topbar.notificationsTitle}>
+          <Dropdown.Toggle
+            as="button"
+            type="button"
+            className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+            aria-label="Select Language"
+          >
+            <i className="bi bi-globe2" />
+            <span>{currentLang.short}</span>
+          </Dropdown.Toggle>
+          <Dropdown.Menu>
+            {SUPPORTED_LANGUAGES.map((lang) => (
+              <Dropdown.Item
+                key={lang.code}
+                active={language === lang.code}
+                onClick={() => setLanguage(lang.code)}
+              >
+                {lang.label}
+              </Dropdown.Item>
+            ))}
+          </Dropdown.Menu>
+        </Dropdown>
+
+        <Dropdown align="end">
+          <Dropdown.Toggle
+            as="button"
+            type="button"
+            className="usr-topbar__icon-btn"
+            aria-label={t.topbar.notificationsTitle}
+          >
             <i className="bi bi-bell-fill" />
             {summary.unreadNotifications > 0 && (
               <span className="usr-topbar__dot-badge">{summary.unreadNotifications}</span>
@@ -185,25 +182,28 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile }) {
               {notifications.length === 0 ? (
                 <div className="p-3 text-center small text-muted">{t.topbar.noNotifications}</div>
               ) : (
-                notifications.slice(0, 5).map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`usr-topbar__notif-item ${!item.read ? 'usr-topbar__notif-item--unread' : ''}`}
-                    onClick={() => {
-                      markNotificationRead(item.id);
-                      navigate(item.link || '/notifications');
-                    }}
-                  >
-                    <div className="d-flex justify-content-between align-items-start gap-2">
-                      <span className="small fw-semibold text-dark">{item.title}</span>
-                      <span className="text-muted" style={{ fontSize: '0.7rem', whiteSpace: 'nowrap' }}>
-                        {item.time}
-                      </span>
-                    </div>
-                    <div className="small text-muted mt-1">{item.message}</div>
-                  </button>
-                ))
+                notifications.slice(0, 5).map((item) => {
+                  const isRead = Boolean(item.isRead ?? item.read);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`usr-topbar__notif-item ${!isRead ? 'usr-topbar__notif-item--unread' : ''}`}
+                      onClick={() => {
+                        if (!isRead) markNotificationRead(item.id);
+                        navigate('/dashboard/notifications');
+                      }}
+                    >
+                      <div className="d-flex justify-content-between align-items-start gap-2">
+                        <span className="small fw-semibold text-dark">{item.title}</span>
+                        <span className="text-muted" style={{ fontSize: '0.7rem', whiteSpace: 'nowrap' }}>
+                          {item.createdAt ? new Date(item.createdAt).toLocaleDateString('en-IN') : ''}
+                        </span>
+                      </div>
+                      <div className="small text-muted mt-1">{item.message}</div>
+                    </button>
+                  );
+                })
               )}
             </div>
 
@@ -211,7 +211,7 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile }) {
               <button
                 type="button"
                 className="btn btn-link btn-sm p-0 text-decoration-none fw-medium"
-                onClick={() => navigate('/notifications')}
+                onClick={() => navigate('/dashboard/notifications')}
               >
                 {t.topbar.viewAllNotifications}
               </button>
@@ -219,11 +219,10 @@ function Topbar({ collapsed, onToggleDesktop, onToggleMobile }) {
           </Dropdown.Menu>
         </Dropdown>
 
-        {/* User Avatar — Opens My Profile */}
         <button
           type="button"
           className="usr-topbar__profile-btn"
-          onClick={() => navigate('/profile')}
+          onClick={() => navigate('/dashboard/profile')}
           aria-label={t.nav.myProfile}
           title={t.nav.myProfile}
         >

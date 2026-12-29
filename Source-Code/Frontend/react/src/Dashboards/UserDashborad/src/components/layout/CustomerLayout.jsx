@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useNavigate } from 'react-router-dom';
 import { useCustomerData } from '../../context/CustomerDataContext';
 import ConfirmModal from '../common/ConfirmModal';
-import CustomerAuthScreen from '../common/CustomerAuthScreen';
 import FirstTimeSetupModal from '../common/FirstTimeSetupModal';
-import FloatingAiAdvisor from '../common/FloatingAiAdvisor';
 import ToastNotice from '../common/ToastNotice';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
@@ -12,22 +10,20 @@ import './CustomerLayout.css';
 
 /**
  * Primary Customer Dashboard layout containing collapsible Sidebar,
- * sticky Topbar, routed page content, First-Time Setup modal,
- * fixed right-hand-side AI Business Advisor, Logout dialog, and toast alerts.
+ * sticky Topbar, routed page content, 3-Journey Onboarding modal,
+ * Logout dialog, and toast alerts.
  */
 function CustomerLayout() {
-  const { isSignedIn, logout, toast, dismissToast, t } = useCustomerData();
+  const navigate = useNavigate();
+  const { logout, toast, dismissToast, t } = useCustomerData();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
-  if (!isSignedIn) {
-    return <CustomerAuthScreen />;
-  }
-
   const handleConfirmLogout = () => {
     setShowLogoutModal(false);
     logout();
+    navigate('/login', { replace: true });
   };
 
   return (
@@ -57,10 +53,7 @@ function CustomerLayout() {
         </footer>
       </div>
 
-      {/* Fixed Right-Hand-Side Sticky AI Business Advisor */}
-      <FloatingAiAdvisor />
-
-      {/* First-Time Login Setup Option Panel */}
+      {/* 3-Journey Onboarding & 6-Language Setup Modal */}
       <FirstTimeSetupModal />
 
       <ConfirmModal

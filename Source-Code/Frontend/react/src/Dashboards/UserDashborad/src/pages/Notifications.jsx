@@ -1,137 +1,119 @@
-import { useMemo, useState } from 'react';
-import { Button } from 'react-bootstrap';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Alert, Badge, Button, Spinner } from 'react-bootstrap';
+import { getCommonLabels } from '../../../../data/dashboardCommonLabels';
+import { useDynamicTranslation } from '../../../../hooks/useDynamicTranslation';
 import EmptyState from '../components/common/EmptyState';
 import PageHeader from '../components/common/PageHeader';
-import StatusBadge from '../components/common/StatusBadge';
 import { useCustomerData } from '../context/CustomerDataContext';
 import './Notifications.css';
 
-const TONE_ICON_MAP = {
-  success: 'bi-patch-check-fill',
-  warning: 'bi-exclamation-triangle-fill',
-  info: 'bi-geo-alt-fill',
-  navy: 'bi-bell-fill',
-};
-
-/**
- * Notifications page: accessible from Topbar bell dropdown.
- */
 function Notifications() {
-  const navigate = useNavigate();
   const {
     notifications,
-    summary,
+    unreadNotifications,
+    fetchNotifications,
     markNotificationRead,
     markAllNotificationsRead,
     deleteNotification,
+    language,
     t,
   } = useCustomerData();
 
-  const [tab, setTab] = useState('All');
+  const labels = getCommonLabels(language);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState('all'); // all | unread
 
-  const visibleNotifications = useMemo(() => {
-    if (tab === 'Unread') return notifications.filter((n) => !n.read);
-    return notifications;
-  }, [notifications, tab]);
+  const textsToTranslate = useMemo(() => {
+    const out = [];
+    for (const n of notifications) {
+      if (n.title) out.push(n.title);
+      if (n.message) out.push(n.message);
+    }
+    return out;
+  }, [notifications]);
+  const { tr, unavailable: translationUnavailable } = useDynamicTranslation(textsToTranslate, language);
+
+  useEffect(() => {
+    setLoading(true);
+    fetchNotifications(filter === 'unread' ? { isRead: 'false' } : {})
+      .finally(() => setLoading(false));
+  }, [fetchNotifications, filter]);
 
   return (
-    <div className="usr-notif-page">
+    <div className="usr-notifications-page">
       <PageHeader
-        title={t.notifications.title}
-        subtitle={t.notifications.subtitle}
+        title={t.nav?.notifications || 'Notifications'}
+        subtitle={`${unreadNotifications} unread alert${unreadNotifications === 1 ? '' : 's'}`}
         icon="bi-bell-fill"
         actions={
-          summary.unreadNotifications > 0 && (
-            <Button className="usr-btn-outline" onClick={markAllNotificationsRead}>
-              <i className="bi bi-check2-all" aria-hidden="true" />
-              <span>{t.notifications.markAllRead}</span>
+          <div className="d-flex gap-2">
+            <Button size="sm" variant={filter === 'all' ? 'primary' : 'outline-secondary'} onClick={() => setFilter('all')}>
+              All
             </Button>
-          )
+            <Button size="sm" variant={filter === 'unread' ? 'primary' : 'outline-secondary'} onClick={() => setFilter('unread')}>
+              Unread ({unreadNotifications})
+            </Button>
+            {unreadNotifications > 0 && (
+              <Button size="sm" className="usr-btn-outline" onClick={markAllNotificationsRead}>
+                {t.topbar?.markAllRead || 'Mark All Read'}
+              </Button>
+            )}
+          </div>
         }
       />
 
-      <div className="usr-filter-pills mb-3">
-        <button
-          type="button"
-          className={`usr-filter-pill ${tab === 'All' ? 'usr-filter-pill--active' : ''}`}
-          onClick={() => setTab('All')}
-        >
-          {t.notifications.all} ({notifications.length})
-        </button>
-        <button
-          type="button"
-          className={`usr-filter-pill ${tab === 'Unread' ? 'usr-filter-pill--active' : ''}`}
-          onClick={() => setTab('Unread')}
-        >
-          {t.notifications.unread} ({summary.unreadNotifications})
-        </button>
-      </div>
+      {translationUnavailable && language !== 'en' && (
+        <Alert variant="warning" className="small py-2">{labels.translationUnavailable}</Alert>
+      )}
 
       <section className="usr-panel">
-        {visibleNotifications.length === 0 ? (
-          <EmptyState
-            icon="bi-bell-slash"
-            title={t.notifications.emptyTitle}
-            message={t.notifications.emptyMsg}
-          />
-        ) : (
-          <ul className="usr-notif-list">
-            {visibleNotifications.map((item) => (
-              <li
-                key={item.id}
-                className={`usr-notif-row ${!item.read ? 'usr-notif-row--unread' : ''}`}
-              >
-                <span className={`usr-notif-row__icon usr-notif-row__icon--${item.tone}`} aria-hidden="true">
-                  <i className={`bi ${TONE_ICON_MAP[item.tone] || 'bi-bell-fill'}`} />
-                </span>
-
-                <div className="flex-grow-1 min-w-0">
-                  <div className="d-flex align-items-center flex-wrap gap-2 mb-1">
-                    <h2 className="usr-notif-row__title">{item.title}</h2>
-                    <StatusBadge status={item.category} tone={item.tone === 'navy' ? 'navy' : item.tone} />
-                    {!item.read && <span className="usr-unread-dot" title="Unread" />}
-                  </div>
-                  <p className="usr-notif-row__msg">{item.message}</p>
-                  <span className="usr-notif-row__time">{item.time}</span>
-                </div>
-
-                <div className="usr-notif-row__actions">
-                  {item.link && (
-                    <Button
-                      className="usr-btn-outline"
-                      size="sm"
-                      onClick={() => {
-                        markNotificationRead(item.id);
-                        navigate(item.link);
-                      }}
-                    >
-                      {t.notifications.open}
-                    </Button>
-                  )}
-                  {!item.read && (
-                    <Button
-                      variant="light"
-                      size="sm"
-                      className="border"
-                      onClick={() => markNotificationRead(item.id)}
-                    >
-                      {t.notifications.markRead}
-                    </Button>
-                  )}
-                  <button
-                    type="button"
-                    className="usr-txn-del-btn"
-                    aria-label="Delete notification"
-                    onClick={() => deleteNotification(item.id)}
+        <div className="usr-panel-body">
+          {loading ? (
+            <div className="text-center py-4"><Spinner animation="border" size="sm" /></div>
+          ) : notifications.length === 0 ? (
+            <EmptyState
+              icon="bi-bell-slash"
+              title="No notifications"
+              message={filter === 'unread' ? 'You are all caught up!' : 'System, verification, evaluation, and market alerts will appear here.'}
+            />
+          ) : (
+            <div className="d-flex flex-column gap-2">
+              {notifications.map((n) => {
+                const isRead = Boolean(n.isRead ?? n.read);
+                return (
+                  <div
+                    key={n.id}
+                    className={`p-3 rounded-3 border d-flex justify-content-between align-items-start gap-3 ${
+                      isRead ? 'bg-white' : 'bg-primary bg-opacity-10 border-primary-subtle'
+                    }`}
                   >
-                    <i className="bi bi-trash" />
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+                    <div className="min-w-0">
+                      <div className="d-flex align-items-center gap-2 flex-wrap">
+                        <span className="fw-semibold text-dark text-break">{tr(n.title)}</span>
+                        {!isRead && <Badge bg="primary">New</Badge>}
+                        <Badge bg="secondary">{n.type}</Badge>
+                      </div>
+                      <p className="small text-muted mb-1 mt-1 text-break">{tr(n.message)}</p>
+                      <span className="text-muted" style={{ fontSize: '0.75rem' }}>
+                        {n.createdAt ? new Date(n.createdAt).toLocaleString('en-IN') : ''}
+                      </span>
+                    </div>
+                    <div className="d-flex gap-1 flex-shrink-0">
+                      {!isRead && (
+                        <Button size="sm" variant="outline-primary" onClick={() => markNotificationRead(n.id)}>
+                          Mark Read
+                        </Button>
+                      )}
+                      <Button size="sm" variant="outline-danger" onClick={() => deleteNotification(n.id)}>
+                        <i className="bi bi-trash" />
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </section>
     </div>
   );

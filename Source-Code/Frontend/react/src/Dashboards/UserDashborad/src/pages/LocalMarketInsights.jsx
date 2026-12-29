@@ -1,190 +1,195 @@
-import { Col, Row, Table } from 'react-bootstrap';
-import LocalDemandChart from '../components/charts/LocalDemandChart';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Alert, Badge, Button, Col, Form, Row, Spinner } from 'react-bootstrap';
+import { getCommonLabels } from '../../../../data/dashboardCommonLabels';
+import { useDynamicTranslation } from '../../../../hooks/useDynamicTranslation';
 import EmptyState from '../components/common/EmptyState';
 import PageHeader from '../components/common/PageHeader';
-import StatusBadge from '../components/common/StatusBadge';
 import { useCustomerData } from '../context/CustomerDataContext';
-import {
-  LOCAL_MARKET_TRENDS,
-  LOCAL_OPPORTUNITIES,
-  SEASONAL_CALENDAR,
-} from '../data/customerMockData';
 import './LocalMarketInsights.css';
 
-/**
- * Local Market Insights page: hyperlocal product demand trends, nearby
- * business opportunities, and seasonal demand calendar.
- */
 function LocalMarketInsights() {
-  const { business, t } = useCustomerData();
-  const locationLabel = [business.village, business.taluka, business.district]
-    .filter(Boolean)
-    .join(', ');
+  const {
+    activeBusinesses,
+    ideas,
+    fetchBusinesses,
+    fetchIdeas,
+    marketApi,
+    language,
+    apiLanguage,
+    getApiErrorMessage,
+    showToast,
+  } = useCustomerData();
+
+  const labels = getCommonLabels(language);
+
+  const [analyses, setAnalyses] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [error, setError] = useState('');
+  const [targetValue, setTargetValue] = useState('');
+  const [includeGuidance, setIncludeGuidance] = useState(false);
+
+  const textsToTranslate = useMemo(() => {
+    const out = [];
+    for (const a of analyses) {
+      if (a.category) out.push(a.category);
+      if (a.limitations) out.push(a.limitations);
+    }
+    return out;
+  }, [analyses]);
+  const { tr, unavailable: translationUnavailable } = useDynamicTranslation(textsToTranslate, language);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [mRes] = await Promise.all([
+        marketApi.list({ page: 1, limit: 50 }),
+        fetchBusinesses(),
+        fetchIdeas(),
+      ]);
+      setAnalyses(mRes?.analyses || []);
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Unable to load market analyses.'));
+    } finally {
+      setLoading(false);
+    }
+  }, [marketApi, fetchBusinesses, fetchIdeas, getApiErrorMessage]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const handleAnalyze = async (e) => {
+    e.preventDefault();
+    if (!targetValue) {
+      showToast('Select a business or idea to analyze.', 'warning');
+      return;
+    }
+    setAnalyzing(true);
+    setError('');
+    try {
+      const payload = {
+        language: apiLanguage,
+        includeQualitativeGuidance: includeGuidance,
+      };
+      if (targetValue.startsWith('biz:')) payload.businessId = targetValue.slice(4);
+      if (targetValue.startsWith('idea:')) payload.ideaId = targetValue.slice(5);
+
+      const res = await marketApi.analyze(payload);
+      showToast(res?.message || 'Market analysis completed.');
+      await loadData();
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Unable to run market analysis.'));
+    } finally {
+      setAnalyzing(false);
+    }
+  };
 
   return (
     <div className="usr-market-page">
       <PageHeader
-        title={t.market.title}
-        subtitle={locationLabel || t.market.subtitleDefault}
+        title="Local Market Analysis"
+        subtitle="Transparent source-backed market checks for businesses or ideas. Missing external metrics are never fabricated."
         icon="bi-geo-alt-fill"
-        actions={
-          <span className="usr-location-chip">
-            <i className="bi bi-geo-alt-fill text-danger me-1" aria-hidden="true" />
-            {business.district ? `${business.district}` : t.market.setLocationBadge}
-          </span>
-        }
       />
 
-      <Row className="g-3 mb-4">
-        <Col xs={12} lg={7}>
-          <section className="usr-panel h-100">
-            <div className="usr-panel-header">
-              <div className="usr-panel-heading-wrap">
-                <span className="usr-panel-icon" aria-hidden="true">
-                  <i className="bi bi-bar-chart-fill" />
-                </span>
-                <div>
-                  <h2 className="usr-panel-title">{t.market.topDemanded}</h2>
-                  <p className="usr-panel-subtitle">{t.market.topDemandedSub}</p>
-                </div>
-              </div>
-            </div>
-            <div className="usr-panel-body">
-              {LOCAL_MARKET_TRENDS.length === 0 ? (
-                <EmptyState
-                  icon="bi-bar-chart"
-                  title={t.market.noDemandTitle}
-                  message={t.market.noDemandMsg}
-                />
-              ) : (
-                <LocalDemandChart data={LOCAL_MARKET_TRENDS} height={265} />
-              )}
-            </div>
-          </section>
-        </Col>
+      <Alert variant="warning" className="small">
+        <i className="bi bi-exclamation-triangle-fill me-2" />
+        External live market-data providers are not currently configured. Analyses accurately return <strong>Unavailable</strong> instead of inventing competitor counts, demand, or market size.
+      </Alert>
 
-        <Col xs={12} lg={5}>
-          <section className="usr-panel h-100">
-            <div className="usr-panel-header">
-              <div className="usr-panel-heading-wrap">
-                <span className="usr-panel-icon" aria-hidden="true">
-                  <i className="bi bi-graph-up-arrow" />
-                </span>
-                <div>
-                  <h2 className="usr-panel-title">{t.market.growthSnapshot}</h2>
-                  <p className="usr-panel-subtitle">{t.market.growthSnapshotSub}</p>
-                </div>
-              </div>
-            </div>
-            <div className="usr-panel-body d-flex flex-column gap-3">
-              {LOCAL_MARKET_TRENDS.length === 0 ? (
-                <EmptyState
-                  icon="bi-geo-alt"
-                  title={t.market.noTrendTitle}
-                  message={t.market.noTrendMsg}
-                />
-              ) : (
-                LOCAL_MARKET_TRENDS.map((item) => (
-                  <div key={item.product} className="usr-trend-row">
-                    <div className="d-flex justify-content-between align-items-center mb-1">
-                      <span className="small fw-semibold text-dark">{item.product}</span>
-                      <span className="usr-trend-growth">{item.growthPct}</span>
-                    </div>
-                    <div className="usr-trend-bar">
-                      <div className="usr-trend-bar__fill" style={{ width: `${item.demandScore}%` }} />
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </section>
-        </Col>
-      </Row>
-
-      <section className="mb-4">
-        <div className="usr-panel-heading-wrap mb-3">
-          <span className="usr-panel-icon" aria-hidden="true">
-            <i className="bi bi-geo-alt-fill" />
-          </span>
-          <h2 className="usr-panel-title">{t.market.opportunitiesTitle}</h2>
-        </div>
-
-        {LOCAL_OPPORTUNITIES.length === 0 ? (
-          <section className="usr-panel">
-            <EmptyState
-              icon="bi-pin-map"
-              title={t.market.noOppTitle}
-              message={t.market.noOppMsg}
-            />
-          </section>
-        ) : (
-          <Row className="g-3">
-            {LOCAL_OPPORTUNITIES.map((opp) => (
-              <Col key={opp.id} xs={12} md={4}>
-                <article className="usr-opp-card">
-                  <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
-                    <span className="small fw-semibold text-muted">
-                      <i className="bi bi-geo-alt-fill me-1 text-danger" aria-hidden="true" />
-                      {opp.area}
-                    </span>
-                    <StatusBadge status={opp.demandTag} tone="gold" />
-                  </div>
-                  <h3 className="usr-opp-card__title">{opp.title}</h3>
-                  <p className="usr-opp-card__insight">{opp.insight}</p>
-                  <div className="usr-opp-card__hint">
-                    <i className="bi bi-lightbulb-fill me-1" aria-hidden="true" />
-                    {opp.actionHint}
-                  </div>
-                </article>
-              </Col>
-            ))}
-          </Row>
-        )}
-      </section>
-
-      <section className="usr-panel">
-        <div className="usr-panel-header">
-          <div className="usr-panel-heading-wrap">
-            <span className="usr-panel-icon" aria-hidden="true">
-              <i className="bi bi-calendar-event-fill" />
-            </span>
-            <div>
-              <h2 className="usr-panel-title">{t.market.calendarTitle}</h2>
-              <p className="usr-panel-subtitle">{t.market.calendarSub}</p>
-            </div>
-          </div>
-        </div>
-        {SEASONAL_CALENDAR.length === 0 ? (
-          <EmptyState
-            icon="bi-calendar3"
-            title={t.market.noCalTitle}
-            message={t.market.noCalMsg}
-          />
-        ) : (
-          <div className="table-responsive">
-            <Table className="usr-table" hover>
-              <thead>
-                <tr>
-                  <th>Season Window</th>
-                  <th>High-Demand Products</th>
-                  <th>Expected Margin</th>
-                </tr>
-              </thead>
-              <tbody>
-                {SEASONAL_CALENDAR.map((row) => (
-                  <tr key={row.season}>
-                    <td className="fw-semibold text-nowrap">{row.season}</td>
-                    <td>{row.focus}</td>
-                    <td>
-                      <StatusBadge status={row.margin} tone="success" />
-                    </td>
-                  </tr>
+      <section className="usr-panel mb-4">
+        <div className="usr-panel-body">
+          <Form onSubmit={handleAnalyze} className="row g-3 align-items-end">
+            <Col md={6}>
+              <Form.Label className="small fw-semibold">Select Business or Business Idea</Form.Label>
+              <Form.Select value={targetValue} onChange={(e) => setTargetValue(e.target.value)} required>
+                <option value="">Choose target…</option>
+                {activeBusinesses.map((b) => (
+                  <option key={b.id} value={`biz:${b.id}`}>Business: {b.businessName} ({b.address?.district})</option>
                 ))}
-              </tbody>
-            </Table>
-          </div>
-        )}
+                {ideas.map((i) => (
+                  <option key={i.id} value={`idea:${i.id}`}>Idea: {i.title} {i.district ? `(${i.district})` : '(add district/state)'}</option>
+                ))}
+              </Form.Select>
+            </Col>
+            <Col md={3}>
+              <Form.Check
+                type="checkbox"
+                id="include-guidance"
+                label="Include qualitative AI guidance"
+                checked={includeGuidance}
+                onChange={(e) => setIncludeGuidance(e.target.checked)}
+              />
+            </Col>
+            <Col md={3} className="d-grid">
+              <Button type="submit" className="usr-btn-primary" disabled={analyzing}>
+                {analyzing ? <Spinner animation="border" size="sm" /> : 'Run Analysis'}
+              </Button>
+            </Col>
+          </Form>
+        </div>
       </section>
+
+      {translationUnavailable && language !== 'en' && (
+        <Alert variant="warning" className="small py-2">{labels.translationUnavailable}</Alert>
+      )}
+      {error && <Alert variant="danger">{error}</Alert>}
+
+      {loading ? (
+        <div className="text-center py-5"><Spinner animation="border" variant="primary" /></div>
+      ) : analyses.length === 0 ? (
+        <section className="usr-panel">
+          <EmptyState
+            icon="bi-geo-alt"
+            title="No market analyses yet"
+            message="Choose a registered business or an idea with district and state to record your first analysis."
+          />
+        </section>
+      ) : (
+        <Row className="g-3">
+          {analyses.map((a) => (
+            <Col key={a.id} xs={12} lg={6}>
+              <section className="usr-panel h-100">
+                <div className="usr-panel-header">
+                  <div>
+                    <h2 className="usr-panel-title mb-0 text-break">{tr(a.category)}</h2>
+                    <p className="usr-panel-subtitle mb-0 text-break">
+                      {a.targetType} · {a.district}, {a.state}
+                    </p>
+                  </div>
+                  <Badge bg={a.dataAvailability === 'LiveData' ? 'success' : a.dataAvailability === 'CachedData' ? 'info' : 'secondary'}>
+                    {labels.enums[a.dataAvailability] || a.dataAvailability}
+                  </Badge>
+                </div>
+                <div className="usr-panel-body small">
+                  <div className="text-muted mb-2">
+                    <strong>Provider:</strong> {a.providerName || 'None configured'} ·{' '}
+                    <strong>Fetched:</strong> {a.sourceFetchedAt ? new Date(a.sourceFetchedAt).toLocaleString('en-IN') : 'N/A'}
+                  </div>
+                  {a.sourceUrl && (
+                    <div className="mb-2">
+                      <strong>Source:</strong>{' '}
+                      <a href={a.sourceUrl} target="_blank" rel="noopener noreferrer">{a.sourceUrl}</a>
+                    </div>
+                  )}
+                  {a.limitations && <Alert variant="secondary" className="small py-2 mb-2 text-break">{tr(a.limitations)}</Alert>}
+                  {a.marketMetrics && (
+                    <pre className="p-2 bg-light rounded border small mb-2">{JSON.stringify(a.marketMetrics, null, 2)}</pre>
+                  )}
+                  {a.aiSummary && (
+                    <div className="p-2 bg-light-subtle border rounded">
+                      <strong>Qualitative AI Interpretation ({a.language}):</strong>
+                      <p className="mb-0 mt-1" style={{ whiteSpace: 'pre-wrap' }}>{a.aiSummary}</p>
+                    </div>
+                  )}
+                </div>
+              </section>
+            </Col>
+          ))}
+        </Row>
+      )}
     </div>
   );
 }

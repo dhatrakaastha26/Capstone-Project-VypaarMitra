@@ -332,3 +332,107 @@
     break-inside: avoid;
   }
 }
+
+/* ==========================================================================
+   Unified Interactive Colour System (Admin Dashboard only)
+   Primary/default buttons & unselected controls: #0f1e3f (Deep Navy)
+   Active / pressed / selected controls & tabs:   #cdaa80 (Champagne Gold)
+   ========================================================================== */
+.adm-app-root,
+.adm-auth-screen {
+  --vm-dash-navy: #0f1e3f;
+  --vm-dash-navy-hover: #1b315e;
+  --vm-dash-gold: #cdaa80;
+  --vm-dash-gold-hover: #be9768;
+}
+
+.adm-app-root .adm-btn-primary,
+.adm-app-root .btn-primary,
+.adm-auth-screen .adm-btn-primary {
+  background-color: var(--vm-dash-navy);
+  border-color: var(--vm-dash-navy);
+  color: #ffffff;
+}
+
+.adm-app-root .adm-btn-primary:hover,
+.adm-app-root .btn-primary:hover,
+.adm-auth-screen .adm-btn-primary:hover {
+  background-color: var(--vm-dash-navy-hover);
+  border-color: var(--vm-dash-navy-hover);
+  color: #ffffff;
+}
+
+.adm-app-root .adm-btn-primary:active,
+.adm-app-root .adm-btn-primary.active,
+.adm-app-root .btn-primary:active,
+.adm-app-root .btn-primary.active,
+.adm-app-root .btn-check:checked + .btn,
+.adm-app-root .nav-tabs .nav-link.active,
+.adm-app-root .dropdown-item.active,
+.adm-app-root .dropdown-item:active,
+.adm-app-root .page-item.active .page-link,
+.adm-auth-screen .adm-btn-primary:active {
+  background-color: var(--vm-dash-gold) !important;
+  border-color: var(--vm-dash-gold) !important;
+  color: var(--vm-dash-navy) !important;
+  font-weight: 600;
+}
+
+.adm-app-root .adm-btn-outline,
+.adm-app-root .btn-outline-secondary,
+.adm-app-root .btn-outline-primary {
+  border-color: var(--vm-dash-navy);
+  color: var(--vm-dash-navy);
+}
+
+.adm-app-root .adm-btn-outline:hover,
+.adm-app-root .btn-outline-secondary:hover,
+.adm-app-root .btn-outline-primary:hover {
+  background-color: var(--vm-dash-navy);
+  border-color: var(--vm-dash-navy);
+  color: #ffffff;
+}
+
+.adm-app-root .adm-btn-outline:active,
+.adm-app-root .btn-outline-secondary:active,
+.adm-app-root .btn-outline-primary:active {
+  background-color: var(--vm-dash-gold);
+  border-color: var(--vm-dash-gold);
+  color: var(--vm-dash-navy);
+}
+
+.adm-app-root .adm-sidebar__link--active {
+  background-color: var(--vm-dash-gold) !important;
+  color: var(--vm-dash-navy) !important;
+  font-weight: 600;
+}
+
+.adm-app-root .adm-sidebar__link--active .adm-sidebar__icon,
+.adm-app-root .adm-sidebar__link--active i,
+.adm-app-root .adm-sidebar__link--active .material-symbols-rounded {
+  color: var(--vm-dash-navy) !important;
+}
+
+.adm-app-root .btn:focus-visible,
+.adm-app-root .adm-btn-primary:focus-visible,
+.adm-app-root .adm-btn-outline:focus-visible,
+.adm-app-root .adm-sidebar__link:focus-visible,
+.adm-app-root .nav-link:focus-visible,
+.adm-auth-screen .btn:focus-visible {
+  outline: 2px solid var(--vm-dash-gold);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgba(205, 170, 128, 0.35);
+}
+
+.adm-app-root .btn:disabled,
+.adm-auth-screen .btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.adm-app-root .btn-outline-danger:hover,
+.adm-app-root .btn-outline-danger:active {
+  background-color: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
+}

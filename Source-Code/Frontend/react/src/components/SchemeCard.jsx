@@ -1,22 +1,23 @@
 import { Button, Card } from 'react-bootstrap';
+import { useNavigate } from 'react-router-dom';
 import { useAppData, useLanguage } from '../hooks/usePortalContext';
 import './SchemeCard.css';
 
 /**
  * Reusable SchemeCard displayed on Home (featured) and Schemes (directory).
- * Fully localized via LanguageContext.
+ * Directs authenticated customers to the live Dashboard Schemes module for backend bookmarking & eligibility.
  */
 function SchemeCard({ scheme, onSelect }) {
-  const { isAuthenticated, isSchemeSaved, toggleSaveScheme } = useAppData();
+  const { isAuthenticated, user } = useAppData();
   const { t } = useLanguage();
-  const saved = isSchemeSaved(scheme.id);
+  const navigate = useNavigate();
 
   const handleBookmarkClick = () => {
     if (!isAuthenticated) {
-      onSelect(scheme);
+      navigate('/login', { state: { from: { pathname: '/dashboard/government-schemes' }, authRequired: true } });
       return;
     }
-    toggleSaveScheme(scheme.id);
+    navigate(user?.role === 'admin' ? '/admin/categories' : '/dashboard/government-schemes');
   };
 
   return (
@@ -28,11 +29,11 @@ function SchemeCard({ scheme, onSelect }) {
           <Button
             variant="link"
             onClick={handleBookmarkClick}
-            className={`vm-scheme-card__bookmark ${saved ? 'is-saved' : ''}`}
-            aria-label={saved ? t.schemes.card.removeAria : t.schemes.card.saveAria}
-            title={saved ? t.schemes.card.savedTitle : t.schemes.card.saveTitle}
+            className="vm-scheme-card__bookmark"
+            aria-label={t.schemes.card.saveAria}
+            title={isAuthenticated ? 'Manage & bookmark in Dashboard' : t.schemes.card.saveTitle}
           >
-            <i className={`bi ${saved ? 'bi-bookmark-fill' : 'bi-bookmark'}`}></i>
+            <i className="bi bi-bookmark"></i>
           </Button>
         </div>
 

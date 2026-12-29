@@ -1,204 +1,286 @@
-import { useMemo, useState } from 'react';
-import { Button, Col, Form, Modal, Row } from 'react-bootstrap';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Alert, Badge, Button, Col, Form, Modal, Row, Spinner } from 'react-bootstrap';
+import { getCommonLabels } from '../../../../data/dashboardCommonLabels';
+import { useDynamicTranslation } from '../../../../hooks/useDynamicTranslation';
 import EmptyState from '../components/common/EmptyState';
 import PageHeader from '../components/common/PageHeader';
-import StatusBadge from '../components/common/StatusBadge';
 import { useCustomerData } from '../context/CustomerDataContext';
 import './GovernmentSchemes.css';
 
-/**
- * Government Schemes page: browse central/state rural business schemes,
- * inspect eligibility criteria & required documents, bookmark, and track applications.
- */
 function GovernmentSchemes() {
-  const { schemes, toggleSchemeBookmark, markSchemeApplied, t } = useCustomerData();
+  const {
+    schemes,
+    savedSchemeIds,
+    activeBusinesses,
+    ideas,
+    fetchSchemes,
+    fetchBusinesses,
+    fetchIdeas,
+    schemeApi,
+    language,
+    getApiErrorMessage,
+    showToast,
+    t,
+  } = useCustomerData();
+
+  const labels = getCommonLabels(language);
+
+  const [tab, setTab] = useState('all'); // all | recommended | saved
   const [searchQuery, setSearchQuery] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('All');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [recommended, setRecommended] = useState([]);
+  const [targetValue, setTargetValue] = useState('');
   const [selectedScheme, setSelectedScheme] = useState(null);
 
-  const categories = useMemo(
-    () => ['All', ...Array.from(new Set(schemes.map((s) => s.category)))],
-    [schemes]
+  const loadAll = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      await Promise.all([fetchSchemes(), fetchBusinesses(), fetchIdeas()]);
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Unable to load government schemes.'));
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchSchemes, fetchBusinesses, fetchIdeas, getApiErrorMessage]);
+
+  useEffect(() => {
+    loadAll();
+  }, [loadAll]);
+
+  const handleLoadRecommended = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const params = { includeIneligible: 'true' };
+      if (targetValue.startsWith('biz:')) params.businessId = targetValue.slice(4);
+      if (targetValue.startsWith('idea:')) params.ideaId = targetValue.slice(5);
+      const res = await schemeApi.recommended(params);
+      setRecommended(res?.schemes || []);
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Unable to evaluate scheme recommendations.'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const toggleSave = async (schemeId) => {
+    const isSaved = savedSchemeIds.includes(schemeId);
+    try {
+      if (isSaved) {
+        await schemeApi.unsave(schemeId);
+        showToast('Removed from saved schemes.');
+      } else {
+        await schemeApi.save(schemeId);
+        showToast('Scheme saved.');
+      }
+      await fetchSchemes();
+    } catch (err) {
+      showToast(getApiErrorMessage(err, 'Unable to update saved scheme.'), 'danger');
+    }
+  };
+
+  const baseList =
+    tab === 'saved'
+      ? schemes.filter((s) => savedSchemeIds.includes(s.id))
+      : tab === 'recommended'
+        ? recommended
+        : schemes;
+
+  const q = searchQuery.trim().toLowerCase();
+  const filtered = baseList.filter(
+    (s) =>
+      !q ||
+      (s.schemeName || '').toLowerCase().includes(q) ||
+      (s.description || '').toLowerCase().includes(q) ||
+      (s.benefits || '').toLowerCase().includes(q)
   );
 
-  const filteredSchemes = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return schemes.filter((s) => {
-      const matchesCategory = categoryFilter === 'All' || s.category === categoryFilter;
-      const matchesQuery =
-        !q ||
-        s.name.toLowerCase().includes(q) ||
-        s.ministry.toLowerCase().includes(q) ||
-        s.benefit.toLowerCase().includes(q);
-      return matchesCategory && matchesQuery;
-    });
-  }, [schemes, categoryFilter, searchQuery]);
+  const textsToTranslate = useMemo(() => {
+    const out = [];
+    for (const s of filtered) {
+      if (s.schemeName) out.push(s.schemeName);
+      if (s.description) out.push(s.description);
+      if (s.benefits) out.push(s.benefits);
+      if (s.eligibilityAssessment?.eligibilityStatus) out.push(s.eligibilityAssessment.eligibilityStatus);
+      if (s.eligibilityAssessment?.note) out.push(s.eligibilityAssessment.note);
+    }
+    return out;
+  }, [filtered]);
+  const { tr, unavailable: translationUnavailable } = useDynamicTranslation(textsToTranslate, language);
 
   return (
     <div className="usr-schemes-page">
       <PageHeader
         title={t.schemes.title}
-        subtitle={t.schemes.subtitle}
+        subtitle="Browse active schemes, inspect required documents, and check preliminary (non-guaranteed) eligibility."
         icon="bi-bank2"
       />
 
-      {schemes.length > 0 && (
-        <section className="usr-panel mb-4">
-          <div className="usr-panel-body d-flex flex-wrap align-items-center justify-content-between gap-3">
-            <div className="usr-search-input-wrap">
-              <i className="bi bi-search" aria-hidden="true" />
-              <Form.Control
-                type="search"
-                placeholder={t.schemes.searchPlaceholder}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label={t.schemes.searchPlaceholder}
-              />
-            </div>
+      <Alert variant="info" className="small">
+        <i className="bi bi-info-circle-fill me-2" />
+        Eligibility assessments are preliminary rule-based matches only — approval is never guaranteed. Verify final criteria on official government portals.
+      </Alert>
 
-            <div className="usr-filter-pills">
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  className={`usr-filter-pill ${categoryFilter === cat ? 'usr-filter-pill--active' : ''}`}
-                  onClick={() => setCategoryFilter(cat)}
-                >
-                  {cat === 'All' ? t.growth.all : cat}
-                </button>
-              ))}
-            </div>
+      <div className="usr-panel mb-4">
+        <div className="usr-panel-body d-flex flex-wrap gap-3 align-items-center justify-content-between">
+          <div className="d-flex gap-2 flex-wrap">
+            <Button size="sm" variant={tab === 'all' ? 'primary' : 'outline-secondary'} onClick={() => setTab('all')}>
+              All Schemes ({schemes.length})
+            </Button>
+            <Button size="sm" variant={tab === 'saved' ? 'primary' : 'outline-secondary'} onClick={() => setTab('saved')}>
+              Saved ({savedSchemeIds.length})
+            </Button>
+            <Button
+              size="sm"
+              variant={tab === 'recommended' ? 'primary' : 'outline-secondary'}
+              onClick={() => {
+                setTab('recommended');
+                handleLoadRecommended();
+              }}
+            >
+              Check Eligibility
+            </Button>
           </div>
-        </section>
-      )}
 
-      {filteredSchemes.length === 0 ? (
+          <Form.Control
+            type="search"
+            size="sm"
+            style={{ maxWidth: 280 }}
+            placeholder="Search schemes…"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+
+        {tab === 'recommended' && (
+          <div className="px-3 pb-3 d-flex flex-wrap gap-2 align-items-center">
+            <Form.Select
+              size="sm"
+              style={{ maxWidth: 320 }}
+              value={targetValue}
+              onChange={(e) => setTargetValue(e.target.value)}
+            >
+              <option value="">First Active Business (default)</option>
+              {activeBusinesses.map((b) => (
+                <option key={b.id} value={`biz:${b.id}`}>Business: {b.businessName}</option>
+              ))}
+              {ideas.map((i) => (
+                <option key={i.id} value={`idea:${i.id}`}>Idea: {i.title}</option>
+              ))}
+            </Form.Select>
+            <Button size="sm" className="usr-btn-primary" onClick={handleLoadRecommended}>
+              Run Match
+            </Button>
+          </div>
+        )}
+      </div>
+
+      {translationUnavailable && language !== 'en' && (
+        <Alert variant="warning" className="small py-2">{labels.translationUnavailable}</Alert>
+      )}
+      {error && <Alert variant="danger">{error}</Alert>}
+
+      {loading ? (
+        <div className="text-center py-5">
+          <Spinner animation="border" variant="primary" />
+        </div>
+      ) : filtered.length === 0 ? (
         <section className="usr-panel">
           <EmptyState
             icon="bi-bank2"
-            title={t.schemes.emptyTitle}
-            message={t.schemes.emptyMsg}
+            title="No schemes available"
+            message={tab === 'saved' ? 'You have not saved any schemes yet.' : 'No active government schemes matched your query.'}
           />
         </section>
       ) : (
         <Row className="g-3">
-          {filteredSchemes.map((scheme) => (
-            <Col key={scheme.id} xs={12} lg={6}>
-              <article className="usr-scheme-card">
-                <div className="usr-scheme-card__top">
-                  <div className="d-flex align-items-center gap-2 flex-wrap">
-                    <span className="usr-scheme-card__icon" aria-hidden="true">
-                      <i className="bi bi-bank2" />
-                    </span>
-                    <StatusBadge status={scheme.applied ? 'Applied' : scheme.eligibilityStatus} />
+          {filtered.map((s) => {
+            const isSaved = savedSchemeIds.includes(s.id);
+            const elig = s.eligibilityAssessment;
+            return (
+              <Col key={s.id} xs={12} lg={6}>
+                <article className="usr-scheme-card h-100">
+                  <div className="usr-scheme-card__top">
+                    <div className="d-flex gap-2 flex-wrap align-items-center">
+                      {elig ? (
+                        <Badge
+                          bg={
+                            elig.eligibilityStatus === 'Appears eligible'
+                              ? 'success'
+                              : elig.eligibilityStatus === 'Appears ineligible'
+                                ? 'danger'
+                                : 'warning'
+                          }
+                        >
+                          {tr(elig.eligibilityStatus)}
+                        </Badge>
+                      ) : (
+                        <Badge bg="secondary">{labels.enums.Active}</Badge>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      className={`usr-bookmark-btn ${isSaved ? 'usr-bookmark-btn--saved' : ''}`}
+                      onClick={() => toggleSave(s.id)}
+                      aria-label={isSaved ? 'Remove saved scheme' : 'Save scheme'}
+                    >
+                      <i className={`bi ${isSaved ? 'bi-bookmark-fill' : 'bi-bookmark'}`} />
+                    </button>
                   </div>
-
-                  <button
-                    type="button"
-                    className={`usr-bookmark-btn ${scheme.bookmarked ? 'usr-bookmark-btn--saved' : ''}`}
-                    onClick={() => toggleSchemeBookmark(scheme.id)}
-                    aria-label={scheme.bookmarked ? 'Remove bookmark' : 'Save scheme'}
-                  >
-                    <i className={`bi ${scheme.bookmarked ? 'bi-bookmark-fill' : 'bi-bookmark'}`} />
-                  </button>
-                </div>
-
-                <h2 className="usr-scheme-card__title">{scheme.name}</h2>
-                <p className="usr-scheme-card__ministry">{scheme.ministry}</p>
-                <p className="usr-scheme-card__desc">{scheme.description}</p>
-
-                <div className="usr-scheme-card__highlights">
-                  <div>
-                    <span className="usr-scheme-meta-label">{t.schemes.keyBenefit}</span>
-                    <span className="usr-scheme-meta-val">{scheme.benefit}</span>
+                  <h2 className="usr-scheme-card__title text-break">{tr(s.schemeName)}</h2>
+                  <p className="usr-scheme-card__desc text-break">{tr(s.description)}</p>
+                  <p className="small mb-2 text-break"><strong>Benefits:</strong> {tr(s.benefits)}</p>
+                  {s.requiredDocuments?.length > 0 && (
+                    <p className="small text-muted mb-3">
+                      <strong>Documents:</strong> {s.requiredDocuments.join(', ')}
+                    </p>
+                  )}
+                  <div className="d-flex gap-2 flex-wrap">
+                    <Button size="sm" className="usr-btn-outline" onClick={() => setSelectedScheme(s)}>
+                      Details
+                    </Button>
+                    {s.officialWebsite && (
+                      <a href={s.officialWebsite} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-outline-primary">
+                        Official Portal
+                      </a>
+                    )}
                   </div>
-                  <div>
-                    <span className="usr-scheme-meta-label">{t.schemes.rateSubsidy}</span>
-                    <span className="usr-scheme-meta-val">{scheme.interestOrSubsidy}</span>
-                  </div>
-                  <div>
-                    <span className="usr-scheme-meta-label">{t.schemes.deadline}</span>
-                    <span className="usr-scheme-meta-val">{scheme.deadline}</span>
-                  </div>
-                </div>
-
-                <div className="usr-scheme-card__footer">
-                  <Button
-                    className="usr-btn-outline"
-                    size="sm"
-                    onClick={() => setSelectedScheme(scheme)}
-                  >
-                    <i className="bi bi-file-earmark-text" aria-hidden="true" />
-                    <span>{t.schemes.eligibilityDocs}</span>
-                  </Button>
-
-                  <Button
-                    className={scheme.applied ? 'usr-btn-outline' : 'usr-btn-primary'}
-                    size="sm"
-                    disabled={scheme.applied}
-                    onClick={() => markSchemeApplied(scheme.id)}
-                  >
-                    <i className={`bi ${scheme.applied ? 'bi-check-circle-fill text-success' : 'bi-send-check'}`} />
-                    <span>{scheme.applied ? t.schemes.applicationTracked : t.schemes.markApplied}</span>
-                  </Button>
-                </div>
-              </article>
-            </Col>
-          ))}
+                </article>
+              </Col>
+            );
+          })}
         </Row>
       )}
 
       <Modal show={Boolean(selectedScheme)} onHide={() => setSelectedScheme(null)} centered size="lg">
-        {selectedScheme && (
-          <>
-            <Modal.Header closeButton>
-              <Modal.Title className="fs-6 fw-bold">{selectedScheme.name}</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>
-              <p className="small text-muted mb-2">{selectedScheme.ministry}</p>
-              <p className="small mb-3">{selectedScheme.description}</p>
-
-              <Row className="g-3">
-                <Col xs={12} md={6}>
-                  <div className="usr-scheme-modal-box">
-                    <h3 className="usr-scheme-modal-heading">{t.schemes.eligibilityCriteria}</h3>
-                    <ul>
-                      {selectedScheme.eligibilityCriteria.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </Col>
-                <Col xs={12} md={6}>
-                  <div className="usr-scheme-modal-box">
-                    <h3 className="usr-scheme-modal-heading">{t.schemes.requiredDocs}</h3>
-                    <ul>
-                      {selectedScheme.documents.map((doc) => (
-                        <li key={doc}>{doc}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </Col>
-              </Row>
-            </Modal.Body>
-            <Modal.Footer>
-              <Button variant="light" className="border" onClick={() => setSelectedScheme(null)}>
-                {t.schemes.close}
-              </Button>
-              {!selectedScheme.applied && (
-                <Button
-                  className="usr-btn-primary"
-                  onClick={() => {
-                    markSchemeApplied(selectedScheme.id);
-                    setSelectedScheme(null);
-                  }}
-                >
-                  {t.schemes.markApplied}
-                </Button>
-              )}
-            </Modal.Footer>
-          </>
-        )}
+        <Modal.Header closeButton>
+          <Modal.Title className="h5">{selectedScheme?.schemeName}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <p>{selectedScheme?.description}</p>
+          <p><strong>Benefits:</strong> {selectedScheme?.benefits}</p>
+          {selectedScheme?.eligibility?.length > 0 && (
+            <>
+              <h6>Eligibility Notes</h6>
+              <ul>
+                {selectedScheme.eligibility.map((e, i) => <li key={i} className="small">{e}</li>)}
+              </ul>
+            </>
+          )}
+          {selectedScheme?.requiredDocuments?.length > 0 && (
+            <>
+              <h6>Required Documents</h6>
+              <ul>
+                {selectedScheme.requiredDocuments.map((d, i) => <li key={i} className="small">{d}</li>)}
+              </ul>
+            </>
+          )}
+          {selectedScheme?.eligibilityAssessment?.note && (
+            <Alert variant="warning" className="small mb-0">{selectedScheme.eligibilityAssessment.note}</Alert>
+          )}
+        </Modal.Body>
       </Modal>
     </div>
   );

@@ -1,154 +1,98 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Button, Col, Modal, Row } from 'react-bootstrap';
-import EmptyState from '../components/common/EmptyState';
 import PageHeader from '../components/common/PageHeader';
-import StatusBadge from '../components/common/StatusBadge';
 import { useCustomerData } from '../context/CustomerDataContext';
 import './BusinessResources.css';
 
-/**
- * Business Resources page: practical guides, checklists, and rural business playbooks
- * with reader modal and completion tracking.
- */
+const GUIDES = [
+  {
+    id: 'guide-onboarding',
+    category: 'Getting Started',
+    title: 'Choosing Your Onboarding Journey',
+    summary: 'How Existing Business, Have a Business Idea, and Need a Business Idea shape your dashboard.',
+    steps: [
+      'Open My Profile → Journey & Language Preferences anytime to switch your journey.',
+      'Aspiring entrepreneurs do not need to register a business to generate ideas, evaluate them, or check schemes.',
+      'Business Management and Financial Forecasting unlock automatically once you register an active business.',
+    ],
+  },
+  {
+    id: 'guide-finance',
+    category: 'Financial Management',
+    title: 'Recording Clean Daily Income & Expenses',
+    summary: 'Best practices for accurate IST monthly reports and deterministic forecasts.',
+    steps: [
+      'Record every sale and purchase under Financial Management with Cash, UPI, Bank Transfer, or Other.',
+      'Keep categories consistent (e.g., Sales, Stock, Rent) so expense breakdowns stay meaningful.',
+      'Deterministic forecasting requires at least 2 recorded months; missing months are never treated as zero.',
+    ],
+  },
+  {
+    id: 'guide-schemes',
+    category: 'Government Schemes',
+    title: 'Understanding Preliminary Eligibility & Documents',
+    summary: 'How Vyapaar Mitra matches businesses and ideas against scheme criteria.',
+    steps: [
+      'Check Eligibility evaluates state, business type, and category as a rule-based preliminary check.',
+      'Always verify final eligibility and required documents on the official government portal linked on each scheme card.',
+    ],
+  },
+  {
+    id: 'guide-ai',
+    category: 'AI Advisors',
+    title: 'Using Four Separate Advisors & Shared Memory',
+    summary: 'Keep advisor threads organized and control what the AI remembers about your goals.',
+    steps: [
+      'BusinessAdvisor, IdeaGenerator, IdeaEvaluator, and MarketAnalyst maintain separate conversation histories.',
+      'View, confirm, edit, or permanently delete shared memories inside AI Advisors → Shared Memories.',
+      'Financial figures always come from your Finance database records, never from AI memory.',
+    ],
+  },
+];
+
 function BusinessResources() {
-  const { resources, toggleResourceCompleted, toggleResourceBookmark, t } = useCustomerData();
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [activeResource, setActiveResource] = useState(null);
-
-  const categories = useMemo(
-    () => ['All', ...Array.from(new Set(resources.map((r) => r.category)))],
-    [resources]
-  );
-
-  const visibleResources = useMemo(() => {
-    if (selectedCategory === 'All') return resources;
-    return resources.filter((r) => r.category === selectedCategory);
-  }, [resources, selectedCategory]);
+  const { t } = useCustomerData();
+  const [active, setActive] = useState(null);
 
   return (
     <div className="usr-resources-page">
       <PageHeader
-        title={t.resources.title}
-        subtitle={t.resources.subtitle}
+        title={t.resources?.title || 'Business Resources'}
+        subtitle="Practical self-service guides for rural entrepreneurs using Vyapaar Mitra."
         icon="bi-journal-bookmark-fill"
       />
 
-      {resources.length === 0 ? (
-        <section className="usr-panel">
-          <EmptyState
-            icon="bi-journal-bookmark"
-            title={t.resources.emptyTitle}
-            message={t.resources.emptyMsg}
-          />
-        </section>
-      ) : (
-        <>
-          <div className="usr-filter-pills mb-4">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                className={`usr-filter-pill ${selectedCategory === cat ? 'usr-filter-pill--active' : ''}`}
-                onClick={() => setSelectedCategory(cat)}
-              >
-                {cat === 'All' ? t.growth.all : cat}
-              </button>
-            ))}
-          </div>
-
-          <Row className="g-3">
-            {visibleResources.map((res) => (
-              <Col key={res.id} xs={12} md={6}>
-                <article className="usr-res-card">
-                  <div className="usr-res-card__top">
-                    <div className="d-flex align-items-center gap-2 flex-wrap">
-                      <span className="usr-res-card__icon" aria-hidden="true">
-                        <i className="bi bi-journal-bookmark-fill" />
-                      </span>
-                      <StatusBadge
-                        status={res.completed ? t.resources.completed : res.format}
-                        tone={res.completed ? 'success' : 'navy'}
-                      />
-                    </div>
-
-                    <button
-                      type="button"
-                      className={`usr-bookmark-btn ${res.bookmarked ? 'usr-bookmark-btn--saved' : ''}`}
-                      onClick={() => toggleResourceBookmark(res.id)}
-                      aria-label={res.bookmarked ? 'Remove saved guide' : 'Save guide'}
-                    >
-                      <i className={`bi ${res.bookmarked ? 'bi-bookmark-fill' : 'bi-bookmark'}`} />
-                    </button>
-                  </div>
-
-                  <h2 className="usr-res-card__title">{res.title}</h2>
-                  <div className="usr-res-card__meta">
-                    <span>{res.category}</span>
-                    <span>·</span>
-                    <span>{res.duration}</span>
-                  </div>
-                  <p className="usr-res-card__summary">{res.summary}</p>
-
-                  <div className="usr-res-card__footer">
-                    <Button className="usr-btn-primary" size="sm" onClick={() => setActiveResource(res)}>
-                      <i className="bi bi-book" aria-hidden="true" />
-                      <span>{t.resources.readGuide}</span>
-                    </Button>
-
-                    <Button
-                      className="usr-btn-outline"
-                      size="sm"
-                      onClick={() => toggleResourceCompleted(res.id)}
-                    >
-                      <i className={`bi ${res.completed ? 'bi-check-circle-fill text-success' : 'bi-circle'}`} />
-                      <span>{res.completed ? t.resources.completed : t.resources.markCompleted}</span>
-                    </Button>
-                  </div>
-                </article>
-              </Col>
-            ))}
-          </Row>
-        </>
-      )}
-
-      <Modal show={Boolean(activeResource)} onHide={() => setActiveResource(null)} centered>
-        {activeResource && (
-          <>
-            <Modal.Header closeButton>
-              <Modal.Title className="fs-6 fw-bold">{activeResource.title}</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>
-              <div className="small text-muted mb-2">
-                {activeResource.category} · {activeResource.duration}
+      <Row className="g-3">
+        {GUIDES.map((g) => (
+          <Col key={g.id} xs={12} md={6}>
+            <section className="usr-panel h-100">
+              <div className="usr-panel-body d-flex flex-column h-100">
+                <span className="badge bg-secondary-subtle text-dark align-self-start mb-2">{g.category}</span>
+                <h2 className="h6 fw-semibold">{g.title}</h2>
+                <p className="small text-muted flex-grow-1">{g.summary}</p>
+                <div>
+                  <Button size="sm" className="usr-btn-outline" onClick={() => setActive(g)}>
+                    Read Guide
+                  </Button>
+                </div>
               </div>
-              <p className="small mb-3">{activeResource.summary}</p>
-              <div className="usr-res-modal-box">
-                <h3 className="usr-res-modal-box__title">{t.resources.keyChecklist}</h3>
-                <ul>
-                  {activeResource.keyTakeaways.map((point) => (
-                    <li key={point}>{point}</li>
-                  ))}
-                </ul>
-              </div>
-            </Modal.Body>
-            <Modal.Footer>
-              <Button variant="light" className="border" onClick={() => setActiveResource(null)}>
-                {t.resources.close}
-              </Button>
-              <Button
-                className="usr-btn-primary"
-                onClick={() => {
-                  if (!activeResource.completed) {
-                    toggleResourceCompleted(activeResource.id);
-                  }
-                  setActiveResource(null);
-                }}
-              >
-                {activeResource.completed ? t.resources.done : t.resources.completeClose}
-              </Button>
-            </Modal.Footer>
-          </>
-        )}
+            </section>
+          </Col>
+        ))}
+      </Row>
+
+      <Modal show={Boolean(active)} onHide={() => setActive(null)} centered>
+        <Modal.Header closeButton>
+          <Modal.Title className="h5">{active?.title}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <p className="small text-muted">{active?.summary}</p>
+          <ol className="small mb-0 ps-3">
+            {(active?.steps || []).map((step, i) => (
+              <li key={i} className="mb-2">{step}</li>
+            ))}
+          </ol>
+        </Modal.Body>
       </Modal>
     </div>
   );

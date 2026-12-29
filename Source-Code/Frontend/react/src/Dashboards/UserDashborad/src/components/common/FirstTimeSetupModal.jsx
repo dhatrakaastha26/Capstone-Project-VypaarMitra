@@ -1,45 +1,75 @@
 import { useState } from 'react';
-import { Button, Col, Form, Modal, Row } from 'react-bootstrap';
+import { Alert, Button, Col, Form, Modal, Row, Spinner } from 'react-bootstrap';
+import { SUPPORTED_LANGUAGES } from '../../../../../utils/languages';
 import customerLogo from '../../assets/customer-logo.jpg';
 import { useCustomerData } from '../../context/CustomerDataContext';
-import { DASHBOARD_LANGUAGES } from '../../data/dashboardTranslations';
 import './FirstTimeSetupModal.css';
 
+const JOURNEY_OPTIONS = [
+  {
+    value: 'ExistingBusiness',
+    icon: 'bi-shop',
+    title: 'I have an existing business',
+    description: 'Track income/expenses, forecast profit, check schemes, and get AI advice.',
+  },
+  {
+    value: 'HasIdea',
+    icon: 'bi-lightbulb-fill',
+    title: 'I have a business idea',
+    description: 'Save your idea, evaluate feasibility, explore market insights, and check schemes.',
+  },
+  {
+    value: 'NeedIdea',
+    icon: 'bi-stars',
+    title: 'I need a business idea',
+    description: 'Discover practical rural business ideas tailored to your skills and budget.',
+  },
+];
+
 /**
- * Option panel / setup window shown on 1st-time login.
- * Lets the entrepreneur choose language and register/verify business email & phone
- * without duplicate action buttons.
+ * 3-Journey Onboarding & 6-Language setup modal connected to PUT /api/users/onboarding.
  */
 function FirstTimeSetupModal() {
   const {
     showFirstTimeSetup,
-    completeFirstTimeSetup,
+    saveOnboarding,
+    dismissOnboardingModal,
     profile,
-    business,
-    settings,
+    language,
     setLanguage,
+    getApiErrorMessage,
     t,
   } = useCustomerData();
 
-  const [formState, setFormState] = useState(() => ({
-    language: settings.language || 'en',
-    fullName: profile.fullName || '',
-    businessName: business.name || '',
-    email: profile.email || business.email || '',
-    phone: profile.phone || business.phone || '',
-    emailVerified: Boolean(profile.emailVerified),
-    phoneVerified: Boolean(profile.phoneVerified),
-  }));
+  const [selectedJourney, setSelectedJourney] = useState(profile.onboardingJourney || 'NeedIdea');
+  const [selectedLang, setSelectedLang] = useState(language || 'en');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleLanguageChange = (langCode) => {
-    setFormState((prev) => ({ ...prev, language: langCode }));
-    setLanguage(langCode);
+  const handleLanguagePick = (code) => {
+    setSelectedLang(code);
+    setLanguage(code);
+  };
+
+  const handleSave = async () => {
+    setError('');
+    setSaving(true);
+    try {
+      await saveOnboarding({
+        onboardingJourney: selectedJourney,
+        preferredLanguage: selectedLang,
+      });
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Unable to save onboarding preferences.'));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
     <Modal
       show={showFirstTimeSetup}
-      onHide={() => completeFirstTimeSetup(null)}
+      onHide={dismissOnboardingModal}
       centered
       size="lg"
       backdrop="static"
@@ -48,7 +78,7 @@ function FirstTimeSetupModal() {
       <Modal.Header closeButton className="usr-setup-modal__header">
         <div className="d-flex align-items-center gap-3">
           <span className="usr-setup-modal__logo">
-            <img src={customerLogo} alt="Entrepreneur" />
+            <img src={customerLogo} alt="Vyapaar Mitra" />
           </span>
           <div>
             <span className="usr-setup-modal__badge">{t.firstTime.badge}</span>
@@ -60,134 +90,80 @@ function FirstTimeSetupModal() {
       <Modal.Body className="usr-setup-modal__body">
         <p className="small text-muted mb-3">{t.firstTime.subtitle}</p>
 
-        {/* Language Option Selection */}
-        <Form.Group className="mb-3" controlId="setup-language">
+        {error && (
+          <Alert variant="danger" className="small">
+            {error}
+          </Alert>
+        )}
+
+        <Form.Group className="mb-4">
+          <Form.Label className="small fw-semibold d-block">
+            <i className="bi bi-compass me-1" aria-hidden="true" />
+            Choose Your Starting Journey (you can change this anytime)
+          </Form.Label>
+          <Row className="g-2">
+            {JOURNEY_OPTIONS.map((opt) => {
+              const active = selectedJourney === opt.value;
+              return (
+                <Col key={opt.value} xs={12} md={4}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedJourney(opt.value)}
+                    className={`w-100 h-100 text-start p-3 rounded-3 border ${
+                      active
+                        ? 'border-primary bg-primary bg-opacity-10'
+                        : 'border-secondary-subtle bg-white'
+                    }`}
+                  >
+                    <div className="mb-2">
+                      <i className={`bi ${opt.icon} fs-5 ${active ? 'text-primary' : 'text-muted'}`} />
+                    </div>
+                    <div className="fw-semibold small text-dark">{opt.title}</div>
+                    <div className="text-muted mt-1" style={{ fontSize: '0.78rem' }}>
+                      {opt.description}
+                    </div>
+                  </button>
+                </Col>
+              );
+            })}
+          </Row>
+        </Form.Group>
+
+        <Form.Group className="mb-3">
           <Form.Label className="small fw-semibold">
             <i className="bi bi-translate me-1" aria-hidden="true" />
             {t.firstTime.languageLabel}
           </Form.Label>
           <div className="usr-setup-lang-grid">
-            {DASHBOARD_LANGUAGES.map((lang) => (
+            {SUPPORTED_LANGUAGES.map((lang) => (
               <button
                 key={lang.code}
                 type="button"
                 className={`usr-setup-lang-btn ${
-                  formState.language === lang.code ? 'usr-setup-lang-btn--active' : ''
+                  selectedLang === lang.code ? 'usr-setup-lang-btn--active' : ''
                 }`}
-                onClick={() => handleLanguageChange(lang.code)}
+                onClick={() => handleLanguagePick(lang.code)}
               >
                 {lang.label}
               </button>
             ))}
           </div>
         </Form.Group>
-
-        <Row className="g-3 mb-3">
-          <Col xs={12} md={6}>
-            <Form.Group controlId="setup-fullname">
-              <Form.Label className="small fw-semibold">
-                <i className="bi bi-person-fill me-1" aria-hidden="true" />
-                {t.firstTime.ownerNameLabel}
-              </Form.Label>
-              <Form.Control
-                type="text"
-                placeholder={t.firstTime.ownerNamePlaceholder}
-                value={formState.fullName}
-                onChange={(e) => setFormState((p) => ({ ...p, fullName: e.target.value }))}
-              />
-            </Form.Group>
-          </Col>
-
-          <Col xs={12} md={6}>
-            <Form.Group controlId="setup-bizname">
-              <Form.Label className="small fw-semibold">
-                <i className="bi bi-shop me-1" aria-hidden="true" />
-                {t.firstTime.businessNameLabel}
-              </Form.Label>
-              <Form.Control
-                type="text"
-                placeholder={t.firstTime.businessNamePlaceholder}
-                value={formState.businessName}
-                onChange={(e) => setFormState((p) => ({ ...p, businessName: e.target.value }))}
-              />
-            </Form.Group>
-          </Col>
-        </Row>
-
-        <Row className="g-3 mb-3">
-          <Col xs={12} md={6}>
-            <Form.Group controlId="setup-email">
-              <Form.Label className="small fw-semibold">
-                <i className="bi bi-envelope-check-fill me-1" aria-hidden="true" />
-                {t.firstTime.verifiedEmailLabel}
-              </Form.Label>
-              <Form.Control
-                type="email"
-                placeholder={t.firstTime.verifiedEmailPlaceholder}
-                value={formState.email}
-                onChange={(e) =>
-                  setFormState((p) => ({
-                    ...p,
-                    email: e.target.value,
-                    emailVerified: Boolean(e.target.value.trim()),
-                  }))
-                }
-              />
-            </Form.Group>
-          </Col>
-
-          <Col xs={12} md={6}>
-            <Form.Group controlId="setup-phone">
-              <Form.Label className="small fw-semibold">
-                <i className="bi bi-phone-fill me-1" aria-hidden="true" />
-                {t.firstTime.verifiedPhoneLabel}
-              </Form.Label>
-              <Form.Control
-                type="text"
-                placeholder={t.firstTime.verifiedPhonePlaceholder}
-                value={formState.phone}
-                onChange={(e) =>
-                  setFormState((p) => ({
-                    ...p,
-                    phone: e.target.value,
-                    phoneVerified: Boolean(e.target.value.trim()),
-                  }))
-                }
-              />
-            </Form.Group>
-          </Col>
-        </Row>
-
-        <div className="usr-setup-verify-box">
-          <div className="small fw-semibold text-dark mb-2">{t.firstTime.verifyMarkHint}</div>
-          <div className="d-flex flex-wrap gap-3">
-            <Form.Check
-              type="switch"
-              id="setup-verify-email"
-              label={t.firstTime.verifyEmailCheck}
-              checked={formState.emailVerified}
-              disabled={!formState.email.trim()}
-              onChange={(e) => setFormState((p) => ({ ...p, emailVerified: e.target.checked }))}
-            />
-            <Form.Check
-              type="switch"
-              id="setup-verify-phone"
-              label={t.firstTime.verifyPhoneCheck}
-              checked={formState.phoneVerified}
-              disabled={!formState.phone.trim()}
-              onChange={(e) => setFormState((p) => ({ ...p, phoneVerified: e.target.checked }))}
-            />
-          </div>
-        </div>
       </Modal.Body>
 
-      <Modal.Footer className="usr-setup-modal__footer">
-        <Button variant="link" className="text-muted text-decoration-none" onClick={() => completeFirstTimeSetup(null)}>
+      <Modal.Footer>
+        <Button variant="outline-secondary" onClick={dismissOnboardingModal} disabled={saving}>
           {t.firstTime.skipForNow}
         </Button>
-        <Button className="usr-btn-primary" onClick={() => completeFirstTimeSetup(formState)}>
-          <i className="bi bi-check2-circle" />
-          <span>{t.firstTime.saveContinue}</span>
+        <Button className="usr-btn-primary" onClick={handleSave} disabled={saving}>
+          {saving ? (
+            <>
+              <Spinner animation="border" size="sm" className="me-2" />
+              Saving…
+            </>
+          ) : (
+            t.firstTime.saveContinue
+          )}
         </Button>
       </Modal.Footer>
     </Modal>

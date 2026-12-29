@@ -5,9 +5,10 @@
 
 export const DASHBOARD_LANGUAGES = [
   { code: 'en', label: 'English' },
+  { code: 'mr', label: 'Marathi (मराठी)' },
   { code: 'hi', label: 'Hindi (हिन्दी)' },
   { code: 'gu', label: 'Gujarati (ગુજરાતી)' },
-  { code: 'mr', label: 'Marathi (मराठी)' },
+  { code: 'ta', label: 'Tamil (தமிழ்)' },
   { code: 'te', label: 'Telugu (తెలుగు)' },
 ];
 
@@ -1805,5 +1806,64 @@ export const dashboardTranslations = {
       emptyTitle: 'ఇంకా అభిప్రాయం సమర్పించబడలేదు',
       emptyMsg: 'సూచనలను పంచుకోవడానికి లేదా సమస్యను నివేదించడానికి ఫారమ్ ఉపయోగించండి.',
     },
+  },
+};
+
+// Complete 6th language (Tamil) extending English defaults for any secondary label
+dashboardTranslations.ta = {
+  ...dashboardTranslations.en,
+  brand: {
+    entrepreneur: 'தொழில்முனைவோர்',
+    portalSubtitle: 'வணிகப் போர்டல்',
+    footerLeft: 'AI கிராமப்புற வணிக ஆலோசனை அமைப்பு',
+    footerRight: 'தொழில்முனைவோர் போர்டல்',
+  },
+  nav: {
+    dashboard: 'டாஷ்போர்டு',
+    myBusiness: 'எனது வணிகம்',
+    aiAdvisor: 'AI வணிக ஆலோசகர்',
+    financialManagement: 'நிதி மேலாண்மை',
+    growthRecommendations: 'வணிக யோசனைகள்',
+    governmentSchemes: 'அரசுத் திட்டங்கள்',
+    localMarketInsights: 'சந்தைப் பகுப்பாய்வு',
+    businessResources: 'வணிக வளங்கள்',
+    notifications: 'அறிவிப்புகள்',
+    feedback: 'கருத்து',
+    myProfile: 'எனது சுயவிவரம்',
+    settings: 'அமைப்புகள்',
+    logout: 'வெளியேறு',
+  },
+  topbar: {
+    ...dashboardTranslations.en.topbar,
+    searchPlaceholder: 'பக்கங்கள், திட்டங்களைத் தேடுக...',
+    noMatches: 'பொருத்தங்கள் இல்லை:',
+    notificationsTitle: 'அறிவிப்புகள்',
+    markAllRead: 'அனைத்தையும் படித்ததாகக் குறி',
+    noNotifications: 'அறிவிப்புகள் இல்லை.',
+    viewAllNotifications: 'அனைத்தையும் காண்க',
+  },
+  auth: {
+    ...dashboardTranslations.en.auth,
+    logoutModalTitle: 'வெளியேறுதலை உறுதிப்படுத்தவும்',
+    logoutModalMessage: 'தொழில்முனைவோர் டாஷ்போர்டிலிருந்து வெளியேற விரும்புகிறீர்களா?',
+    cancel: 'ரத்து செய்',
+    confirmLogout: 'வெளியேறு',
+  },
+  firstTime: {
+    ...dashboardTranslations.en.firstTime,
+    badge: 'முதல் முறை அமைப்பு',
+    title: 'உங்கள் தொழில்முனைவோர் டாஷ்போர்டிற்கு வருக',
+    subtitle: 'உங்கள் தற்போதைய வணிகப் பயணம் மற்றும் விருப்ப மொழியைத் தேர்ந்தெடுக்கவும்.',
+    languageLabel: 'டாஷ்போர்டு மொழியைத் தேர்ந்தெடுக்கவும்',
+    saveContinue: 'சேமித்து தொடரவும்',
+    skipForNow: 'இப்போது தவிர்க்கவும்',
+  },
+  home: {
+    ...dashboardTranslations.en.home,
+    welcomePrefix: 'வருக,',
+    totalIncome: 'மொத்த வருமானம்',
+    totalExpenses: 'மொத்த செலவுகள்',
+    estimatedProfit: 'மதிப்பிடப்பட்ட லாபம்',
+    businessStatus: 'வணிக நிலை',
   },
 };

@@ -1,236 +1,116 @@
-import { useEffect, useState } from 'react';
-import { Alert, Button, Col, Form, Row } from 'react-bootstrap';
-import { useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import { Alert, Button, Col, Form, Row, Spinner } from 'react-bootstrap';
+import { useNavigate } from 'react-router-dom';
+import { SUPPORTED_LANGUAGES } from '../../../../utils/languages';
 import PageHeader from '../components/common/PageHeader';
 import { useAdminData } from '../context/AdminDataContext';
 import './AdminSettings.css';
 
-/**
- * Admin Profile page covering administrator contact details and password update.
- */
 function AdminSettings() {
-  const { adminProfile, updateAdminProfile, showToast } = useAdminData();
+  const navigate = useNavigate();
+  const { adminProfile, language, setLanguage, userApi, updateUserLocal, logout, getApiErrorMessage, showToast } =
+    useAdminData();
 
-  const location = useLocation();
-  const [activeTab, setActiveTab] = useState(
-    location.state?.tab === 'password' ? 'password' : 'profile'
-  );
+  const [name, setName] = useState(adminProfile.name || '');
+  const [phone, setPhone] = useState(adminProfile.phone || '');
+  const [savingProfile, setSavingProfile] = useState(false);
 
-  useEffect(() => {
-    if (location.state?.tab === 'password' || location.state?.tab === 'profile') {
-      setActiveTab(location.state.tab);
-    }
-  }, [location.state?.tab]);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [savingPwd, setSavingPwd] = useState(false);
+  const [error, setError] = useState('');
 
-  // Profile state
-  const [profileForm, setProfileForm] = useState({
-    name: adminProfile.name,
-    email: adminProfile.email,
-    phone: adminProfile.phone,
-  });
-
-  // Password state
-  const [pwdForm, setPwdForm] = useState({
-    currentPassword: '',
-    newPassword: '',
-    confirmPassword: '',
-  });
-  const [pwdError, setPwdError] = useState('');
-  const [pwdSuccess, setPwdSuccess] = useState('');
-
-  useEffect(() => {
-    setProfileForm({
-      name: adminProfile.name,
-      email: adminProfile.email,
-      phone: adminProfile.phone,
-    });
-  }, [adminProfile]);
-
-  const displayName = adminProfile.name?.trim() || 'Administrator';
-  const initials = profileForm.name?.trim()
-    ? profileForm.name
-        .trim()
-        .split(/\s+/)
-        .map((part) => part[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase()
-    : 'AD';
-
-  const handleSaveProfile = (e) => {
+  const handleProfileSave = async (e) => {
     e.preventDefault();
-    if (!profileForm.name.trim() || !profileForm.email.trim()) return;
-    updateAdminProfile(profileForm);
+    setError('');
+    setSavingProfile(true);
+    try {
+      const res = await userApi.updateProfile({ name: name.trim(), phone: phone.trim() });
+      if (res?.user) updateUserLocal(res.user);
+      showToast('Admin profile updated.');
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Unable to update profile.'));
+    } finally {
+      setSavingProfile(false);
+    }
   };
 
-  const handleChangePassword = (e) => {
+  const handlePwdSave = async (e) => {
     e.preventDefault();
-    setPwdSuccess('');
-    if (!pwdForm.currentPassword || !pwdForm.newPassword || !pwdForm.confirmPassword) {
-      setPwdError('All password fields are required.');
+    if (newPassword.length < 8) {
+      setError('New password must be at least 8 characters.');
       return;
     }
-    if (pwdForm.newPassword.length < 8) {
-      setPwdError('New password must be at least 8 characters long.');
-      return;
+    setError('');
+    setSavingPwd(true);
+    try {
+      await userApi.changePassword({ currentPassword, newPassword });
+      showToast('Password updated. Please sign in again.');
+      logout();
+      navigate('/admin/login', { replace: true });
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Unable to change password.'));
+    } finally {
+      setSavingPwd(false);
     }
-    if (pwdForm.newPassword !== pwdForm.confirmPassword) {
-      setPwdError('New password and confirmation do not match.');
-      return;
-    }
-    setPwdError('');
-    setPwdSuccess('Password updated successfully.');
-    setPwdForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
-    showToast('Password updated successfully.');
   };
 
   return (
     <div>
-      <PageHeader
-        title="Admin Profile"
-        subtitle="Manage your administrator profile details and account password."
-      />
+      <PageHeader title="Admin Profile & Settings" subtitle="Update your profile, language preference, and password." />
+      {error && <Alert variant="danger" className="small">{error}</Alert>}
 
-      <Row className="g-4">
-        {/* Side Tabs */}
-        <Col xs={12} lg={3}>
-          <div className="adm-panel p-2">
-            <div className="adm-settings-nav">
-              <button
-                type="button"
-                className={`adm-settings-tab ${activeTab === 'profile' ? 'adm-settings-tab--active' : ''}`}
-                onClick={() => setActiveTab('profile')}
-              >
-                <i className="bi bi-person-circle" />
-                <span>Admin Profile</span>
-              </button>
-              <button
-                type="button"
-                className={`adm-settings-tab ${activeTab === 'password' ? 'adm-settings-tab--active' : ''}`}
-                onClick={() => setActiveTab('password')}
-              >
-                <i className="bi bi-shield-lock" />
-                <span>Change Password</span>
-              </button>
+      <Row className="g-3">
+        <Col xs={12} lg={6}>
+          <section className="adm-panel h-100">
+            <div className="adm-panel-header"><h2 className="adm-panel-title mb-0">Profile Information</h2></div>
+            <div className="adm-panel-body">
+              <Form onSubmit={handleProfileSave}>
+                <Form.Group className="mb-3">
+                  <Form.Label className="small fw-semibold">Full Name</Form.Label>
+                  <Form.Control value={name} onChange={(e) => setName(e.target.value)} required />
+                </Form.Group>
+                <Form.Group className="mb-3">
+                  <Form.Label className="small fw-semibold">Email</Form.Label>
+                  <Form.Control value={adminProfile.email} disabled />
+                </Form.Group>
+                <Form.Group className="mb-3">
+                  <Form.Label className="small fw-semibold">Mobile</Form.Label>
+                  <Form.Control maxLength={10} value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} required />
+                </Form.Group>
+                <Form.Group className="mb-3">
+                  <Form.Label className="small fw-semibold">Preferred Language</Form.Label>
+                  <Form.Select value={language} onChange={(e) => setLanguage(e.target.value)}>
+                    {SUPPORTED_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+                  </Form.Select>
+                </Form.Group>
+                <Button type="submit" className="adm-btn-primary" disabled={savingProfile}>
+                  {savingProfile ? <Spinner animation="border" size="sm" /> : 'Save Profile'}
+                </Button>
+              </Form>
             </div>
-          </div>
+          </section>
         </Col>
 
-        {/* Active Panel */}
-        <Col xs={12} lg={9}>
-          {activeTab === 'profile' && (
-            <section className="adm-panel">
-              <div className="adm-panel-header">
-                <div>
-                  <h2 className="adm-panel-title">Admin Profile</h2>
-                  <p className="adm-panel-subtitle">Update your contact information</p>
-                </div>
-              </div>
-              <div className="adm-panel-body">
-                <div className="d-flex align-items-center gap-3 pb-4 mb-4 border-bottom">
-                  <span className="adm-avatar adm-avatar-gold" style={{ width: 58, height: 58, fontSize: '1.2rem' }}>
-                    {initials}
-                  </span>
-                  <div>
-                    <div className="fw-bold text-dark">{displayName}</div>
-                    <div className="small text-muted">
-                      {adminProfile.role} · Last login: {adminProfile.lastLogin || '—'}
-                    </div>
-                  </div>
-                </div>
-
-                <Form onSubmit={handleSaveProfile}>
-                  <Row className="g-3">
-                    <Col md={6}>
-                      <Form.Group controlId="prof-name">
-                        <Form.Label className="small fw-semibold">Full Name</Form.Label>
-                        <Form.Control
-                          value={profileForm.name}
-                          onChange={(e) => setProfileForm((prev) => ({ ...prev, name: e.target.value }))}
-                          required
-                        />
-                      </Form.Group>
-                    </Col>
-                    <Col md={6}>
-                      <Form.Group controlId="prof-email">
-                        <Form.Label className="small fw-semibold">Email Address</Form.Label>
-                        <Form.Control
-                          type="email"
-                          value={profileForm.email}
-                          onChange={(e) => setProfileForm((prev) => ({ ...prev, email: e.target.value }))}
-                          required
-                        />
-                      </Form.Group>
-                    </Col>
-                    <Col md={6}>
-                      <Form.Group controlId="prof-phone">
-                        <Form.Label className="small fw-semibold">Phone Number</Form.Label>
-                        <Form.Control
-                          value={profileForm.phone}
-                          onChange={(e) => setProfileForm((prev) => ({ ...prev, phone: e.target.value }))}
-                        />
-                      </Form.Group>
-                    </Col>
-                  </Row>
-
-                  <div className="mt-4 d-flex justify-content-end">
-                    <Button type="submit" className="adm-btn-primary">
-                      Save Profile
-                    </Button>
-                  </div>
-                </Form>
-              </div>
-            </section>
-          )}
-
-          {activeTab === 'password' && (
-            <section className="adm-panel">
-              <div className="adm-panel-header">
-                <div>
-                  <h2 className="adm-panel-title">Change Password</h2>
-                  <p className="adm-panel-subtitle">Use at least 8 characters with a mix of letters and numbers</p>
-                </div>
-              </div>
-              <div className="adm-panel-body">
-                {pwdError && <Alert variant="danger" className="py-2 small">{pwdError}</Alert>}
-                {pwdSuccess && <Alert variant="success" className="py-2 small">{pwdSuccess}</Alert>}
-
-                <Form onSubmit={handleChangePassword} style={{ maxWidth: 460 }}>
-                  <Form.Group className="mb-3" controlId="pwd-current">
-                    <Form.Label className="small fw-semibold">Current Password</Form.Label>
-                    <Form.Control
-                      type="password"
-                      value={pwdForm.currentPassword}
-                      onChange={(e) => setPwdForm((prev) => ({ ...prev, currentPassword: e.target.value }))}
-                      placeholder="Enter current password"
-                    />
-                  </Form.Group>
-                  <Form.Group className="mb-3" controlId="pwd-new">
-                    <Form.Label className="small fw-semibold">New Password</Form.Label>
-                    <Form.Control
-                      type="password"
-                      value={pwdForm.newPassword}
-                      onChange={(e) => setPwdForm((prev) => ({ ...prev, newPassword: e.target.value }))}
-                      placeholder="Minimum 8 characters"
-                    />
-                  </Form.Group>
-                  <Form.Group className="mb-4" controlId="pwd-confirm">
-                    <Form.Label className="small fw-semibold">Confirm New Password</Form.Label>
-                    <Form.Control
-                      type="password"
-                      value={pwdForm.confirmPassword}
-                      onChange={(e) => setPwdForm((prev) => ({ ...prev, confirmPassword: e.target.value }))}
-                      placeholder="Re-enter new password"
-                    />
-                  </Form.Group>
-
-                  <Button type="submit" className="adm-btn-primary">
-                    Update Password
-                  </Button>
-                </Form>
-              </div>
-            </section>
-          )}
+        <Col xs={12} lg={6}>
+          <section className="adm-panel h-100">
+            <div className="adm-panel-header"><h2 className="adm-panel-title mb-0">Change Password</h2></div>
+            <div className="adm-panel-body">
+              <Form onSubmit={handlePwdSave}>
+                <Form.Group className="mb-3">
+                  <Form.Label className="small fw-semibold">Current Password</Form.Label>
+                  <Form.Control type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
+                </Form.Group>
+                <Form.Group className="mb-3">
+                  <Form.Label className="small fw-semibold">New Password (min 8 chars)</Form.Label>
+                  <Form.Control type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required />
+                </Form.Group>
+                <Button type="submit" className="adm-btn-primary" disabled={savingPwd}>
+                  {savingPwd ? <Spinner animation="border" size="sm" /> : 'Update Password'}
+                </Button>
+              </Form>
+            </div>
+          </section>
         </Col>
       </Row>
     </div>

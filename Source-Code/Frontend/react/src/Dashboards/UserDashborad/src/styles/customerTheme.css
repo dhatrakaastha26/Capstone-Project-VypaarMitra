@@ -331,3 +331,138 @@
     padding: 1rem;
   }
 }
+
+/* ==========================================================================
+   Unified Interactive Colour System (Customer Dashboard only)
+   Primary/default buttons & unselected controls: #0f1e3f (Deep Navy)
+   Active / pressed / selected controls & tabs:   #cdaa80 (Champagne Gold)
+   ========================================================================== */
+.usr-app-root {
+  --vm-dash-navy: #0f1e3f;
+  --vm-dash-navy-hover: #1b315e;
+  --vm-dash-gold: #cdaa80;
+  --vm-dash-gold-hover: #be9768;
+}
+
+.usr-app-root .usr-btn-primary,
+.usr-app-root .btn-primary {
+  background-color: var(--vm-dash-navy);
+  border-color: var(--vm-dash-navy);
+  color: #ffffff;
+}
+
+.usr-app-root .usr-btn-primary:hover,
+.usr-app-root .btn-primary:hover {
+  background-color: var(--vm-dash-navy-hover);
+  border-color: var(--vm-dash-navy-hover);
+  color: #ffffff;
+}
+
+.usr-app-root .usr-btn-primary:active,
+.usr-app-root .usr-btn-primary.active,
+.usr-app-root .btn-primary:active,
+.usr-app-root .btn-primary.active,
+.usr-app-root .btn-check:checked + .btn,
+.usr-app-root .usr-filter-pill--active,
+.usr-app-root .nav-tabs .nav-link.active,
+.usr-app-root .dropdown-item.active,
+.usr-app-root .dropdown-item:active,
+.usr-app-root .page-item.active .page-link {
+  background-color: var(--vm-dash-gold) !important;
+  border-color: var(--vm-dash-gold) !important;
+  color: var(--vm-dash-navy) !important;
+  font-weight: 600;
+}
+
+.usr-app-root .nav-tabs .nav-link {
+  background-color: var(--vm-dash-navy);
+  color: #ffffff;
+  border: 1px solid var(--vm-dash-navy);
+  margin-right: 0.35rem;
+  border-radius: 8px 8px 0 0;
+  font-weight: 500;
+}
+
+.usr-app-root .nav-tabs .nav-link:hover {
+  background-color: var(--vm-dash-navy-hover);
+  color: #ffffff;
+}
+
+.usr-app-root .usr-btn-outline,
+.usr-app-root .btn-outline-secondary,
+.usr-app-root .btn-outline-primary {
+  border-color: var(--vm-dash-navy);
+  color: var(--vm-dash-navy);
+}
+
+.usr-app-root .usr-btn-outline:hover,
+.usr-app-root .btn-outline-secondary:hover,
+.usr-app-root .btn-outline-primary:hover {
+  background-color: var(--vm-dash-navy);
+  border-color: var(--vm-dash-navy);
+  color: #ffffff;
+}
+
+.usr-app-root .usr-btn-outline:active,
+.usr-app-root .btn-outline-secondary:active,
+.usr-app-root .btn-outline-primary:active {
+  background-color: var(--vm-dash-gold);
+  border-color: var(--vm-dash-gold);
+  color: var(--vm-dash-navy);
+}
+
+.usr-app-root .usr-sidebar__link--active {
+  background-color: var(--vm-dash-gold) !important;
+  color: var(--vm-dash-navy) !important;
+  font-weight: 600;
+}
+
+.usr-app-root .usr-sidebar__link--active .usr-sidebar__icon,
+.usr-app-root .usr-sidebar__link--active i {
+  color: var(--vm-dash-navy) !important;
+}
+
+.usr-app-root .btn:focus-visible,
+.usr-app-root .usr-btn-primary:focus-visible,
+.usr-app-root .usr-btn-outline:focus-visible,
+.usr-app-root .usr-sidebar__link:focus-visible,
+.usr-app-root .nav-link:focus-visible {
+  outline: 2px solid var(--vm-dash-gold);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgba(205, 170, 128, 0.35);
+}
+
+.usr-app-root .btn:disabled,
+.usr-app-root .usr-btn-primary:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+/* Preserve readable danger buttons */
+.usr-app-root .btn-outline-danger:hover,
+.usr-app-root .btn-outline-danger:active {
+  background-color: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
+}
+
+/* Clean wrapping for idea/business metadata */
+.usr-meta-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  font-size: 0.85rem;
+}
+
+.usr-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.usr-meta-label {
+  font-weight: 600;
+  color: var(--usr-text-secondary);
+}

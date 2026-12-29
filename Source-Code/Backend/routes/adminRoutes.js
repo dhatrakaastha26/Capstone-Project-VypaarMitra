@@ -9,8 +9,15 @@ import {
 
 import {
     getDashboardStats,
-    getAllUsers
+    getAllUsers,
+    updateUserStatus
 } from "../controllers/adminController.js";
+
+import {
+    getAllFeedbackAdmin,
+    updateFeedbackStatusAdmin,
+    updateFeedbackVisibilityAdmin
+} from "../controllers/feedbackController.js";
 
 import {
     protect,
@@ -33,6 +40,14 @@ router.get(
     protect,
     adminOnly,
     getAllUsers
+);
+
+// ACTIVATE OR DEACTIVATE A CUSTOMER ACCOUNT
+router.patch(
+    "/users/:id/status",
+    protect,
+    adminOnly,
+    updateUserStatus
 );
 
 // GET ALL BUSINESSES
@@ -58,5 +73,10 @@ router.put(
     adminOnly,
     updateBusinessVerification
 );
+
+// ADMIN FEEDBACK MODERATION
+router.get("/feedback", protect, adminOnly, getAllFeedbackAdmin);
+router.patch("/feedback/:id/status", protect, adminOnly, updateFeedbackStatusAdmin);
+router.patch("/feedback/:id/visibility", protect, adminOnly, updateFeedbackVisibilityAdmin);
 
 export default router;

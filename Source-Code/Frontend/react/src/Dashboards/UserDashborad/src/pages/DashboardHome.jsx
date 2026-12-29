@@ -1,272 +1,416 @@
-import { useMemo, useState } from 'react';
-import { Col, Row } from 'react-bootstrap';
-import { Link, useNavigate } from 'react-router-dom';
+import { Alert, Button, Col, Row, Spinner } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
 import IncomeExpenseChart from '../components/charts/IncomeExpenseChart';
-import ChatbotLogo from '../components/common/ChatbotLogo';
 import EmptyState from '../components/common/EmptyState';
 import StatCard from '../components/common/StatCard';
 import StatusBadge from '../components/common/StatusBadge';
 import { useCustomerData } from '../context/CustomerDataContext';
 import './DashboardHome.css';
 
-/**
- * Customer Dashboard Homepage following the exact 5-section layout order:
- * 1. Welcome message and profile section
- * 2. Four business summary cards (Total Income, Total Expenses, Estimated Profit, Business Status)
- * 3. Business Performance (Income vs Expenses chart)
- * 4. AI Business Advisor (Ask AI button + suggested questions)
- * 5. Recommended for You (maximum 3 recommendation cards)
- */
+const JOURNEY_META = {
+  ExistingBusiness: {
+    label: 'Existing Business',
+    icon: 'bi-shop',
+    nextTitle: 'Manage finances & growth',
+    nextText: 'Track daily income/expenses, view forecasts, and explore verified schemes.',
+    nextTo: '/dashboard/financial-management',
+    nextBtn: 'Open Finance',
+  },
+  HasIdea: {
+    label: 'Have a Business Idea',
+    icon: 'bi-lightbulb-fill',
+    nextTitle: 'Evaluate & validate your idea',
+    nextText: 'Run an AI evaluation, inspect market availability, and review matching schemes.',
+    nextTo: '/dashboard/growth-recommendations',
+    nextBtn: 'Review My Ideas',
+  },
+  NeedIdea: {
+    label: 'Need a Business Idea',
+    icon: 'bi-stars',
+    nextTitle: 'Generate tailored business ideas',
+    nextText: 'Discover rural micro-enterprise ideas suited to your skills, location, and budget.',
+    nextTo: '/dashboard/growth-recommendations',
+    nextBtn: 'Generate Ideas',
+  },
+};
+
 function DashboardHome() {
-  const navigate = useNavigate();
   const {
     profile,
-    business,
-    monthlyPerformance,
-    recommendations,
-    summary,
-    setPendingAiPrompt,
+    dashboardData,
+    dashboardLoading,
+    dashboardError,
+    fetchDashboard,
+    hasActiveBusiness,
     t,
   } = useCustomerData();
 
-  const [chartRange, setChartRange] = useState('6m');
+  if (dashboardLoading && !dashboardData) {
+    return (
+      <div className="text-center py-5">
+        <Spinner animation="border" variant="primary" />
+        <p className="text-muted small mt-2 mb-0">Loading your dashboard…</p>
+      </div>
+    );
+  }
 
-  const displayName = profile.fullName?.trim() || t.brand.entrepreneur;
-  const displayLocation = [business.village, business.district, business.state]
-    .filter(Boolean)
-    .join(', ');
+  if (dashboardError && !dashboardData) {
+    return (
+      <Alert variant="danger" className="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span>
+          <i className="bi bi-exclamation-circle-fill me-2" />
+          {dashboardError}
+        </span>
+        <Button size="sm" variant="outline-danger" onClick={() => fetchDashboard()}>
+          Retry
+        </Button>
+      </Alert>
+    );
+  }
 
-  const initials = useMemo(() => {
-    const name = profile.fullName?.trim();
-    if (!name) return 'EN';
-    return name
-      .split(/\s+/)
-      .map((p) => p[0])
-      .join('')
-      .slice(0, 2)
-      .toUpperCase();
-  }, [profile.fullName]);
-
-  const chartData = useMemo(() => {
-    if (chartRange === '3m') {
-      return monthlyPerformance.slice(-3);
-    }
-    return monthlyPerformance;
-  }, [monthlyPerformance, chartRange]);
-
-  const topRecommendations = useMemo(() => recommendations.slice(0, 3), [recommendations]);
-
-  const handleSuggestedQuestion = (question) => {
-    setPendingAiPrompt(question);
-    navigate('/ai-advisor');
+  const overview = dashboardData?.overview || {
+    totalSavedIdeas: 0,
+    totalEvaluations: 0,
+    totalRegisteredBusinesses: 0,
+    activeBusinesses: 0,
+    pendingBusinessVerifications: 0,
+    unreadNotifications: 0,
   };
+  const fin = dashboardData?.financialSummary;
+  const hasRealFinData = Boolean(fin && fin.status !== 'no_data' && typeof fin.totalIncome === 'number');
+  const journeyKey = dashboardData?.profile?.onboardingJourney || profile.onboardingJourney || 'NeedIdea';
+  const journeyMeta = JOURNEY_META[journeyKey] || JOURNEY_META.NeedIdea;
+
+  const recentIdeas = dashboardData?.ideas || [];
+  const recentBusinesses = dashboardData?.businesses || [];
+  const recentMarket = dashboardData?.marketAnalyses || [];
+  const savedSchemes = dashboardData?.governmentSchemes || [];
+  const recentChats = dashboardData?.recentAdvisorActivity || [];
+
+  const displayName = dashboardData?.profile?.name || profile.fullName || t.brand.entrepreneur;
+  const initials = displayName
+    .trim()
+    .split(/\s+/)
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  const monthlyChartData = Array.isArray(fin?.monthlyPerformance)
+    ? fin.monthlyPerformance.map((m) => ({
+        month: m.label || m.period || `M${m.month}`,
+        income: Number(m.totalIncome || 0),
+        expenses: Number(m.totalExpenses || 0),
+      }))
+    : [];
 
   return (
     <div className="usr-home">
-      {/* 1. Welcome Message & Profile Section */}
+      {/* 1. Welcome & Journey Context */}
       <section className="usr-welcome-card mb-4">
-        <div className="usr-welcome-card__profile">
-          <span className="usr-welcome-card__avatar" aria-hidden="true">
-            {initials}
-          </span>
-          <div className="min-w-0">
-            <h1 className="usr-welcome-card__title">
-              {t.home.welcomePrefix} {displayName}
-            </h1>
-            <p className="usr-welcome-card__subtitle mb-0">
-              Manage, Grow &amp; Succeed with Vyapar Mitra
-              {displayLocation && (
-                <span>
-                  {' '}
-                  · <i className="bi bi-geo-alt-fill text-danger me-1" aria-hidden="true" />
-                  {displayLocation}
-                </span>
-              )}
-            </p>
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 w-100">
+          <div className="usr-welcome-card__profile">
+            <span className="usr-welcome-card__avatar" aria-hidden="true">
+              {initials}
+            </span>
+            <div className="min-w-0">
+              <h1 className="usr-welcome-card__title">
+                {t.home.welcomePrefix} {displayName}
+              </h1>
+              <p className="usr-welcome-card__subtitle mb-0">
+                <i className={`bi ${journeyMeta.icon} me-1`} />
+                {journeyMeta.label}
+                {dashboardData?.profile?.preferredLanguage
+                  ? ` · ${dashboardData.profile.preferredLanguage}`
+                  : ''}
+              </p>
+            </div>
+          </div>
+          <div className="d-flex gap-2 flex-wrap">
+            <Button variant="outline-light" size="sm" onClick={() => fetchDashboard()}>
+              <i className="bi bi-arrow-clockwise me-1" />
+              Refresh
+            </Button>
+            <Link to={journeyMeta.nextTo} className="btn btn-sm btn-warning fw-semibold">
+              {journeyMeta.nextBtn}
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* 2. Three Business Summary Cards */}
-      <section className="mb-4" aria-label="Business Financial Summary">
+      {/* 2. Real Overview KPI Cards */}
+      <section className="mb-4" aria-label="Dashboard Overview">
         <Row className="g-3">
-          <Col xs={12} md={4}>
+          <Col xs={6} lg={3}>
             <StatCard
-              label={t.home.totalIncome}
-              value={`₹${summary.totalIncome.toLocaleString('en-IN')}`}
-              icon="bi-cash-stack"
-              tone="income"
-              helper={summary.totalIncome > 0 ? t.home.incomeHelperHasData : t.home.incomeHelperEmpty}
+              label="Active Businesses"
+              value={overview.activeBusinesses}
+              icon="bi-shop"
+              tone="navy"
+              helper={`${overview.pendingBusinessVerifications} pending verification`}
             />
           </Col>
-
-          <Col xs={12} md={4}>
+          <Col xs={6} lg={3}>
             <StatCard
-              label={t.home.totalExpenses}
-              value={`₹${summary.totalExpenses.toLocaleString('en-IN')}`}
-              icon="bi-receipt-cutoff"
-              tone="expense"
-              helper={summary.totalExpenses > 0 ? t.home.expenseHelperHasData : t.home.expenseHelperEmpty}
+              label="Saved Ideas"
+              value={overview.totalSavedIdeas}
+              icon="bi-lightbulb-fill"
+              tone="gold"
+              helper={`${overview.totalEvaluations} evaluations`}
             />
           </Col>
-
-          <Col xs={12} md={4}>
+          <Col xs={6} lg={3}>
             <StatCard
-              label={t.home.estimatedProfit}
-              value={`₹${summary.estimatedProfit.toLocaleString('en-IN')}`}
-              icon="bi-graph-up-arrow"
-              tone={summary.estimatedProfit >= 0 ? 'profit' : 'danger'}
-              helper={
-                summary.totalIncome > 0
-                  ? `${summary.profitMargin}% ${t.home.profitHelperMargin}`
-                  : t.home.profitHelperEmpty
-              }
+              label="Unread Alerts"
+              value={overview.unreadNotifications}
+              icon="bi-bell-fill"
+              tone="warning"
+              helper="In-app notifications"
+            />
+          </Col>
+          <Col xs={6} lg={3}>
+            <StatCard
+              label="Saved Schemes"
+              value={savedSchemes.length}
+              icon="bi-bank2"
+              tone="info"
+              helper="Recent bookmarks"
             />
           </Col>
         </Row>
       </section>
 
-      {/* 3. Business Performance — Simple Income vs Expenses Chart */}
-      <section className="usr-panel mb-4">
-        <div className="usr-panel-header">
-          <div className="usr-panel-heading-wrap">
-            <span className="usr-panel-icon" aria-hidden="true">
-              <i className="bi bi-bar-chart-line-fill" />
-            </span>
-            <div>
-              <h2 className="usr-panel-title">{t.home.businessPerformance}</h2>
-              <p className="usr-panel-subtitle">{t.home.performanceSub}</p>
+      {/* 3. Financial Summary (ONLY when customer has an active registered business) */}
+      {hasActiveBusiness && (
+        <section className="usr-panel mb-4">
+          <div className="usr-panel-header">
+            <div className="usr-panel-heading-wrap">
+              <span className="usr-panel-icon">
+                <i className="bi bi-wallet2" />
+              </span>
+              <div>
+                <h2 className="usr-panel-title">Financial Summary</h2>
+                <p className="usr-panel-subtitle">Actual recorded IST totals from your Finance ledger</p>
+              </div>
             </div>
+            <Link to="/dashboard/financial-management" className="btn btn-sm usr-btn-outline">
+              Manage Finances
+            </Link>
           </div>
+          <div className="usr-panel-body">
+            {!hasRealFinData ? (
+              <EmptyState
+                icon="bi-wallet2"
+                title="No financial records yet"
+                message="Add your first income or expense entry to view actual profit and monthly trends."
+                action={
+                  <Link to="/dashboard/financial-management" className="btn btn-sm usr-btn-primary">
+                    Add First Entry
+                  </Link>
+                }
+              />
+            ) : (
+              <>
+                <Row className="g-3 mb-3">
+                  <Col xs={12} md={4}>
+                    <StatCard
+                      label={t.home.totalIncome}
+                      value={`₹${fin.totalIncome.toLocaleString('en-IN')}`}
+                      icon="bi-cash-stack"
+                      tone="income"
+                    />
+                  </Col>
+                  <Col xs={12} md={4}>
+                    <StatCard
+                      label={t.home.totalExpenses}
+                      value={`₹${fin.totalExpenses.toLocaleString('en-IN')}`}
+                      icon="bi-receipt-cutoff"
+                      tone="expense"
+                    />
+                  </Col>
+                  <Col xs={12} md={4}>
+                    <StatCard
+                      label={t.home.estimatedProfit}
+                      value={`₹${fin.estimatedProfit.toLocaleString('en-IN')}`}
+                      icon="bi-graph-up-arrow"
+                      tone={fin.estimatedProfit >= 0 ? 'profit' : 'danger'}
+                    />
+                  </Col>
+                </Row>
+                {monthlyChartData.length > 0 && <IncomeExpenseChart data={monthlyChartData} />}
+              </>
+            )}
+          </div>
+        </section>
+      )}
 
-          {monthlyPerformance.length > 0 && (
-            <div className="usr-range-group" role="group" aria-label="Chart timeframe">
-              <button
-                type="button"
-                className={`usr-range-btn ${chartRange === '3m' ? 'usr-range-btn--active' : ''}`}
-                onClick={() => setChartRange('3m')}
-              >
-                {t.home.months3}
-              </button>
-              <button
-                type="button"
-                className={`usr-range-btn ${chartRange === '6m' ? 'usr-range-btn--active' : ''}`}
-                onClick={() => setChartRange('6m')}
-              >
-                {t.home.months6}
-              </button>
+      {/* 4. Journey Next Step + Ideas / Businesses */}
+      <Row className="g-3 mb-4">
+        <Col xs={12} lg={6}>
+          <section className="usr-panel h-100">
+            <div className="usr-panel-header">
+              <div className="usr-panel-heading-wrap">
+                <span className="usr-panel-icon">
+                  <i className="bi bi-lightbulb-fill" />
+                </span>
+                <div>
+                  <h2 className="usr-panel-title">Recent Business Ideas</h2>
+                  <p className="usr-panel-subtitle">Your saved concepts and latest evaluation scores</p>
+                </div>
+              </div>
+              <Link to="/dashboard/growth-recommendations" className="btn btn-sm usr-btn-outline">
+                View All
+              </Link>
             </div>
-          )}
-        </div>
-
-        <div className="usr-panel-body">
-          {chartData.length === 0 ? (
-            <EmptyState
-              icon="bi-bar-chart-line-fill"
-              title={t.home.noPerfTitle}
-              message={t.home.noPerfMsg}
-              action={
-                <Link to="/financial-management" className="btn usr-btn-primary btn-sm">
-                  <i className="bi bi-plus-circle-fill" aria-hidden="true" />
-                  <span>{t.home.addFinancialEntry}</span>
-                </Link>
-              }
-            />
-          ) : (
-            <IncomeExpenseChart data={chartData} height={275} />
-          )}
-        </div>
-      </section>
-
-      {/* 4. AI Business Advisor Section */}
-      <section className="usr-ai-spotlight mb-4">
-        <div className="usr-ai-spotlight__top">
-          <div className="usr-ai-spotlight__intro">
-            <span className="usr-ai-spotlight__icon" aria-hidden="true">
-              <ChatbotLogo size={56} />
-            </span>
-            <div>
-              <span className="usr-ai-spotlight__eyebrow">{t.home.smartAdvisory}</span>
-              <h2 className="usr-ai-spotlight__title">{t.home.aiAdvisorTitle}</h2>
-              <p className="usr-ai-spotlight__desc">{t.home.aiAdvisorDesc}</p>
-            </div>
-          </div>
-
-          <Link to="/ai-advisor" className="btn usr-btn-gold usr-ai-spotlight__cta">
-            <i className="bi bi-chat-dots-fill" aria-hidden="true" />
-            <span>{t.home.askAiBtn}</span>
-          </Link>
-        </div>
-
-        <div className="usr-ai-spotlight__prompts">
-          <p className="usr-ai-spotlight__prompts-label">{t.home.suggestedQuestionsLabel}</p>
-          <div className="usr-ai-spotlight__chips">
-            {t.aiSuggested.map((question) => (
-              <button
-                key={question}
-                type="button"
-                className="usr-ai-chip"
-                onClick={() => handleSuggestedQuestion(question)}
-              >
-                <i className="bi bi-chat-left-text-fill" aria-hidden="true" />
-                <span>{question}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Recommended for You — Maximum 3 Recommendation Cards */}
-      <section aria-label={t.home.recommendedTitle}>
-        <div className="usr-home-section-head">
-          <div className="usr-panel-heading-wrap">
-            <span className="usr-panel-icon" aria-hidden="true">
-              <i className="bi bi-graph-up-arrow" />
-            </span>
-            <div>
-              <h2 className="usr-panel-title">{t.home.recommendedTitle}</h2>
-              <p className="usr-panel-subtitle">{t.home.recommendedSub}</p>
-            </div>
-          </div>
-          <Link to="/growth-recommendations" className="small fw-semibold text-decoration-none">
-            {t.home.viewAll} <i className="bi bi-arrow-right" aria-hidden="true" />
-          </Link>
-        </div>
-
-        {topRecommendations.length === 0 ? (
-          <section className="usr-panel">
-            <EmptyState
-              icon="bi-graph-up-arrow"
-              title={t.home.noRecTitle}
-              message={t.home.noRecMsg}
-            />
-          </section>
-        ) : (
-          <Row className="g-3">
-            {topRecommendations.map((rec) => (
-              <Col key={rec.id} xs={12} md={4}>
-                <article className="usr-rec-card">
-                  <div className="usr-rec-card__top">
-                    <StatusBadge status={rec.priority} />
-                    <span className="usr-rec-card__gain">{rec.estimatedGain}</span>
-                  </div>
-                  <h3 className="usr-rec-card__title">{rec.title}</h3>
-                  <p className="usr-rec-card__summary">{rec.summary}</p>
-                  <div className="usr-rec-card__footer">
-                    <span className="usr-rec-card__cat">
-                      <i className="bi bi-graph-up-arrow me-1" aria-hidden="true" />
-                      {rec.category}
-                    </span>
-                    <Link to="/growth-recommendations" className="usr-rec-card__link">
-                      {t.home.viewSteps} <i className="bi bi-chevron-right" aria-hidden="true" />
+            <div className="usr-panel-body">
+              {recentIdeas.length === 0 ? (
+                <EmptyState
+                  icon="bi-lightbulb"
+                  title="No business ideas yet"
+                  message="Generate AI ideas or add your own concept to begin evaluating."
+                  action={
+                    <Link to="/dashboard/growth-recommendations" className="btn btn-sm usr-btn-primary">
+                      {journeyMeta.nextBtn}
                     </Link>
-                  </div>
-                </article>
-              </Col>
-            ))}
-          </Row>
-        )}
-      </section>
+                  }
+                />
+              ) : (
+                <div className="d-flex flex-column gap-2">
+                  {recentIdeas.map((idea) => (
+                    <div key={idea.id} className="p-3 rounded-3 border bg-light-subtle d-flex justify-content-between align-items-start gap-2">
+                      <div className="min-w-0">
+                        <div className="fw-semibold text-dark text-truncate">{idea.title}</div>
+                        <div className="small text-muted">
+                          {idea.category} · {idea.status}
+                        </div>
+                      </div>
+                      {idea.latestEvaluation?.overallScore != null && (
+                        <span className="badge bg-primary">{idea.latestEvaluation.overallScore}/100</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        </Col>
+
+        <Col xs={12} lg={6}>
+          <section className="usr-panel h-100">
+            <div className="usr-panel-header">
+              <div className="usr-panel-heading-wrap">
+                <span className="usr-panel-icon">
+                  <i className="bi bi-shop" />
+                </span>
+                <div>
+                  <h2 className="usr-panel-title">Registered Businesses</h2>
+                  <p className="usr-panel-subtitle">Verification status and operating state</p>
+                </div>
+              </div>
+              <Link to="/dashboard/my-business" className="btn btn-sm usr-btn-outline">
+                Manage
+              </Link>
+            </div>
+            <div className="usr-panel-body">
+              {recentBusinesses.length === 0 ? (
+                <EmptyState
+                  icon="bi-shop"
+                  title="No registered business yet"
+                  message="Aspiring entrepreneurs do not need a business to explore ideas, schemes, or AI guidance."
+                  action={
+                    <Link to="/dashboard/my-business" className="btn btn-sm usr-btn-outline">
+                      Register When Ready
+                    </Link>
+                  }
+                />
+              ) : (
+                <div className="d-flex flex-column gap-2">
+                  {recentBusinesses.map((biz) => (
+                    <div key={biz.id} className="p-3 rounded-3 border d-flex justify-content-between align-items-center gap-2">
+                      <div className="min-w-0">
+                        <div className="fw-semibold text-dark text-truncate">{biz.businessName}</div>
+                        <div className="small text-muted">
+                          {biz.category} · {biz.isActive === false ? 'Inactive' : 'Active'}
+                        </div>
+                      </div>
+                      <StatusBadge status={biz.verificationStatus || 'Pending'} />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        </Col>
+      </Row>
+
+      {/* 5. Recent Market Analyses & AI Advisor Activity */}
+      <Row className="g-3">
+        <Col xs={12} lg={6}>
+          <section className="usr-panel h-100">
+            <div className="usr-panel-header">
+              <h2 className="usr-panel-title mb-0">
+                <i className="bi bi-geo-alt-fill me-2" />
+                Recent Market Analyses
+              </h2>
+              <Link to="/dashboard/local-market-insights" className="btn btn-sm usr-btn-outline">
+                Open
+              </Link>
+            </div>
+            <div className="usr-panel-body">
+              {recentMarket.length === 0 ? (
+                <p className="small text-muted mb-0">No market analyses recorded yet.</p>
+              ) : (
+                <div className="d-flex flex-column gap-2">
+                  {recentMarket.map((m) => (
+                    <div key={m.id} className="p-2 px-3 rounded border d-flex justify-content-between align-items-center">
+                      <div>
+                        <div className="small fw-semibold text-dark">{m.targetName || m.category}</div>
+                        <div className="text-muted" style={{ fontSize: '0.75rem' }}>
+                          {m.targetType} · {m.district}, {m.state}
+                        </div>
+                      </div>
+                      <span className="badge bg-secondary-subtle text-dark">{m.dataAvailability}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        </Col>
+
+        <Col xs={12} lg={6}>
+          <section className="usr-panel h-100">
+            <div className="usr-panel-header">
+              <h2 className="usr-panel-title mb-0">
+                <i className="bi bi-robot me-2" />
+                Recent Advisor Activity
+              </h2>
+              <Link to="/dashboard/ai-advisor" className="btn btn-sm usr-btn-outline">
+                Open AI
+              </Link>
+            </div>
+            <div className="usr-panel-body">
+              {recentChats.length === 0 ? (
+                <p className="small text-muted mb-0">No advisor conversations yet.</p>
+              ) : (
+                <div className="d-flex flex-column gap-2">
+                  {recentChats.map((c) => (
+                    <div key={c.id} className="p-2 px-3 rounded border d-flex justify-content-between align-items-center">
+                      <div className="min-w-0">
+                        <div className="small fw-semibold text-dark text-truncate">{c.title}</div>
+                        <div className="text-muted" style={{ fontSize: '0.75rem' }}>{c.advisorType}</div>
+                      </div>
+                      <span className="text-muted small">
+                        {c.lastMessageAt ? new Date(c.lastMessageAt).toLocaleDateString('en-IN') : ''}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        </Col>
+      </Row>
     </div>
   );
 }

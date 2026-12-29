@@ -8,21 +8,19 @@ import './SchemeModal.css';
  * required documents checklist, turnaround timeline, and authenticated bookmark action.
  */
 function SchemeModal({ scheme, show, onHide }) {
-  const { isAuthenticated, isSchemeSaved, toggleSaveScheme } = useAppData();
+  const { isAuthenticated, user } = useAppData();
   const { t } = useLanguage();
   const navigate = useNavigate();
 
   if (!scheme) return null;
 
-  const saved = isSchemeSaved(scheme.id);
-
   const handleSaveClick = () => {
+    onHide();
     if (!isAuthenticated) {
-      onHide();
-      navigate('/login', { state: { from: { pathname: '/schemes' }, authRequired: true } });
+      navigate('/login', { state: { from: { pathname: '/dashboard/government-schemes' }, authRequired: true } });
       return;
     }
-    toggleSaveScheme(scheme.id);
+    navigate(user?.role === 'admin' ? '/admin/categories' : '/dashboard/government-schemes');
   };
 
   return (
@@ -98,16 +96,16 @@ function SchemeModal({ scheme, show, onHide }) {
       <Modal.Footer className="vm-scheme-modal__footer justify-content-between flex-wrap gap-2">
         <Button
           type="button"
-          className={saved ? 'btn-vm-gold' : 'btn-vm-outline-dark'}
+          className="btn-vm-outline-dark"
           onClick={handleSaveClick}
         >
-          <i className={`bi ${saved ? 'bi-bookmark-check-fill' : 'bi-bookmark-plus'}`}></i>
+          <i className="bi bi-bookmark-plus"></i>
           <span>
             {!isAuthenticated
               ? t.schemes.modal.loginToSave
-              : saved
-                ? t.schemes.modal.savedBtn
-                : t.schemes.modal.saveBtn}
+              : user?.role === 'admin'
+                ? 'Manage Schemes'
+                : 'Open in Dashboard'}
           </span>
         </Button>
 

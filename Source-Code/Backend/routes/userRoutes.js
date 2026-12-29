@@ -4,7 +4,10 @@ import express from "express";
 import {
     getMyProfile,
     updateProfile,
-    changePassword
+    changePassword,
+    updateOnboarding,
+    getWorkspaceSummary,
+    getCustomerDashboard
 } from "../controllers/userController.js";
 
 import {
@@ -22,6 +25,11 @@ router.put("/profile", protect, updateProfile);
 
 // CUSTOMER AND ADMIN: Change password
 router.put("/change-password", protect, changePassword);
+
+// CUSTOMER AND ADMIN: Onboarding preferences, workspace summary & dashboard
+router.put("/onboarding", protect, updateOnboarding);
+router.get("/workspace", protect, getWorkspaceSummary);
+router.get("/dashboard", protect, getCustomerDashboard);
 
 // ADMIN ONLY: Test admin access
 router.get("/admin-test", protect, adminOnly, (req, res) => {

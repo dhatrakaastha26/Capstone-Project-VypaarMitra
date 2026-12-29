@@ -1,0 +1,509 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================
+// EXISTING ENUMS (UNCHANGED)
+// ============================================================
+
+// USER ROLE
+enum UserRole {
+  customer
+  admin
+}
+
+// BUSINESS TYPE
+enum BusinessType {
+  Retail
+  Wholesale
+  Manufacturing
+  Service
+  Other
+}
+
+// BUSINESS VERIFICATION STATUS
+enum VerificationStatus {
+  Pending
+  Verified
+  Rejected
+}
+
+// FINANCE ENTRY TYPE
+enum EntryType {
+  Individual
+  DailySummary
+}
+
+// FINANCE TRANSACTION TYPE
+enum TransactionType {
+  Income
+  Expense
+}
+
+// PAYMENT METHOD
+enum PaymentMethod {
+  Cash
+  UPI
+  BankTransfer @map("Bank Transfer")
+  Other
+}
+
+// ============================================================
+// NEW ENUMS (12)
+// ============================================================
+
+enum SupportedLanguage {
+  English
+  Marathi
+  Hindi
+  Gujarati
+  Tamil
+  Telugu
+}
+
+enum OnboardingJourney {
+  ExistingBusiness
+  HasIdea
+  NeedIdea
+}
+
+enum BusinessIdeaSource {
+  Manual
+  AIGenerated
+}
+
+enum BusinessIdeaStatus {
+  Draft
+  Saved
+  Evaluated
+  Refined
+  ReadyToStart
+  Converted
+  Archived
+}
+
+enum AdvisorType {
+  BusinessAdvisor
+  IdeaGenerator
+  IdeaEvaluator
+  MarketAnalyst
+}
+
+enum AIMessageRole {
+  user
+  assistant
+}
+
+enum MemoryCategory {
+  UserProfile           @map("User Profile Memory")
+  GoalsAndPlanning      @map("Goals and Planning Memory")
+  Conversation          @map("Conversation Memory")
+  DecisionAndPreference @map("Decision and Preference Memory")
+  ProgressAndTask       @map("Progress and Task Memory")
+  BusinessContext       @map("Business Context Memory")
+}
+
+enum MemorySource {
+  UserConfirmed
+  UserEdited
+  AIInferred
+}
+
+enum MemoryConfidence {
+  High
+  Medium
+  Low
+}
+
+enum MarketTargetType {
+  Business
+  Idea
+}
+
+enum MarketDataAvailability {
+  LiveData
+  CachedData
+  PartialData
+  Unavailable
+}
+
+enum NotificationType {
+  BusinessVerified
+  BusinessRejected
+  IdeaEvaluated
+  MarketAnalysisReady
+  SchemeAlert
+  System
+}
+
+enum FeedbackStatus {
+  Pending
+  Reviewed
+  Resolved
+  Rejected
+}
+
+// ============================================================
+// EXISTING MODELS (PRESERVED + MINIMAL ADDITIVE FIELDS)
+// ============================================================
+
+// USER MODEL
+model User {
+  id       String @id @default(uuid()) @db.Uuid
+  name     String @db.VarChar(50)
+  email    String @unique @db.VarChar(254)
+  password String @db.VarChar(128)
+  phone    String @db.VarChar(10)
+
+  role     UserRole @default(customer)
+  isActive Boolean  @default(true)
+
+  // Additive fields (safe nullable / defaulted for existing records)
+  onboardingJourney     OnboardingJourney?
+  preferredLanguage     SupportedLanguage  @default(English)
+  onboardingCompletedAt DateTime?
+  tokenVersion          Int                @default(0)
+
+  // Existing relations
+  businesses     Business[]
+  financeRecords Finance[]
+  savedSchemes   Scheme[]   @relation("SavedSchemes")
+
+  // New relations
+  passwordResetTokens PasswordResetToken[]
+  businessIdeas       BusinessIdea[]
+  ideaEvaluations     IdeaEvaluation[]
+  marketAnalyses      MarketAnalysis[]
+  aiConversations     AIConversation[]
+  aiMemories          UserMemory[]
+  notifications       Notification[]
+  feedbacks           Feedback[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// BUSINESS MODEL
+model Business {
+  id      String @id @default(uuid()) @db.Uuid
+  ownerId String @db.Uuid
+
+  businessName String  @db.VarChar(100)
+  category     String
+  description  String? @db.VarChar(500)
+
+  businessType BusinessType
+
+  // Address fields
+  village  String
+  taluka   String
+  district String
+  state    String @default("Maharashtra")
+  pincode  String @db.VarChar(6)
+
+  contactNumber String @db.VarChar(10)
+
+  verificationStatus VerificationStatus @default(Pending)
+  isActive           Boolean            @default(true)
+
+  // Existing relations
+  owner          User      @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  financeRecords Finance[]
+
+  // Reverse Prisma relations only (zero SQL column changes on Business)
+  convertedFromIdea BusinessIdea?    @relation("IdeaToConvertedBusiness")
+  marketAnalyses    MarketAnalysis[]
+  aiConversations   AIConversation[]
+  aiMemories        UserMemory[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId])
+}
+
+// FINANCE MODEL
+model Finance {
+  id         String @id @default(uuid()) @db.Uuid
+  businessId String @db.Uuid
+  ownerId    String @db.Uuid
+
+  entryType       EntryType       @default(Individual)
+  transactionType TransactionType
+
+  category    String
+  amount      Decimal @db.Decimal(12, 2)
+  description String? @db.VarChar(300)
+
+  transactionDate DateTime      @default(now())
+  paymentMethod   PaymentMethod @default(Cash)
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  owner    User     @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId, transactionDate(sort: Desc)])
+  @@index([businessId, transactionDate(sort: Desc)])
+}
+
+// GOVERNMENT SCHEME MODEL
+model Scheme {
+  id String @id @default(uuid()) @db.Uuid
+
+  schemeName  String
+  description String
+  benefits    String
+
+  eligibility             String[] @default([])
+  requiredDocuments       String[] @default([]) // Additive (safe default [])
+  applicableBusinessTypes String[] @default([])
+  applicableCategories    String[] @default([])
+  applicableStates        String[] @default(["All"])
+
+  officialWebsite String
+  applicationUrl  String @default("")
+
+  isActive Boolean @default(true)
+
+  savedBy User[] @relation("SavedSchemes")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ============================================================
+// NEW MODELS (8)
+// ============================================================
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique @db.VarChar(128) // SHA-256 hash only, never raw token
+  expiresAt DateTime
+  usedAt    DateTime? // NULL = unused; set once consumed (single-use tracking)
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model BusinessIdea {
+  id      String @id @default(uuid()) @db.Uuid
+  ownerId String @db.Uuid
+
+  title           String             @db.VarChar(120)
+  category        String
+  businessType    BusinessType?
+  description     String?            @db.VarChar(2000)
+  estimatedBudget Decimal?           @db.Decimal(12, 2)
+
+  // Optional location for hyperlocal market analysis
+  village  String?
+  taluka   String?
+  district String?
+  state    String?
+  pincode  String? @db.VarChar(6)
+
+  source BusinessIdeaSource
+  status BusinessIdeaStatus @default(Draft) // Single archive strategy: status = Archived
+
+  // 1:0..1 conversion link; preserves original idea & history after conversion
+  convertedBusinessId String? @unique @db.Uuid
+
+  owner             User             @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  convertedBusiness Business?        @relation("IdeaToConvertedBusiness", fields: [convertedBusinessId], references: [id], onDelete: SetNull)
+  evaluations       IdeaEvaluation[]
+  marketAnalyses    MarketAnalysis[]
+  aiConversations   AIConversation[]
+  aiMemories        UserMemory[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId, status, updatedAt(sort: Desc)])
+}
+
+model IdeaEvaluation {
+  id             String  @id @default(uuid()) @db.Uuid
+  ideaId         String  @db.Uuid
+  ownerId        String  @db.Uuid
+  conversationId String? @db.Uuid
+
+  language               SupportedLanguage
+  overallScore           Int? // 0-100 (SQL CHECK constraint)
+  strengths              String[]          @default([])
+  weaknesses             String[]          @default([])
+  risks                  String[]          @default([])
+  improvementSuggestions String[]          @default([])
+  summary                String
+  modelName              String?           @db.VarChar(100)
+
+  idea         BusinessIdea    @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  owner        User            @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  conversation AIConversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([ideaId, createdAt(sort: Desc)])
+  @@index([ownerId, createdAt(sort: Desc)])
+}
+
+model MarketAnalysis {
+  id         String           @id @default(uuid()) @db.Uuid
+  ownerId    String           @db.Uuid
+  targetType MarketTargetType
+  businessId String?          @db.Uuid
+  ideaId     String?          @db.Uuid
+
+  category String
+  village  String?
+  taluka   String?
+  district String
+  state    String
+  pincode  String? @db.VarChar(6)
+
+  language         SupportedLanguage
+  dataAvailability MarketDataAvailability
+
+  // Provider-agnostic source attribution (real data separate from AI text)
+  providerName    String?   @db.VarChar(100)
+  sourceUrl       String?   @db.VarChar(2000)
+  sourceFetchedAt DateTime?
+  marketMetrics   Json? // Sourced structured data only; NULL when unavailable
+  aiSummary       String? // Optional AI interpretation, clearly separate
+  limitations     String? // Explains missing, partial, or stale data
+
+  owner    User          @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  business Business?     @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  idea     BusinessIdea? @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([businessId, createdAt(sort: Desc)])
+  @@index([ideaId, createdAt(sort: Desc)])
+  @@index([ownerId, createdAt(sort: Desc)])
+}
+
+model AIConversation {
+  id          String      @id @default(uuid()) @db.Uuid
+  ownerId     String      @db.Uuid
+  advisorType AdvisorType
+
+  businessId String? @db.Uuid
+  ideaId     String? @db.Uuid
+
+  title      String            @db.VarChar(120)
+  language   SupportedLanguage @default(English)
+  isArchived Boolean           @default(false)
+
+  // Compact rolling summary fields directly on conversation
+  summary              String?   @db.VarChar(1500)
+  summaryUpToMessageId String?   @unique @db.Uuid
+  summaryUpdatedAt     DateTime?
+
+  lastMessageAt DateTime @default(now())
+
+  owner              User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  business           Business?        @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  idea               BusinessIdea?    @relation(fields: [ideaId], references: [id], onDelete: SetNull)
+  messages           AIMessage[]      @relation("ConversationMessages")
+  summaryUpToMessage AIMessage?       @relation("ConversationSummaryCursor", fields: [summaryUpToMessageId], references: [id], onDelete: SetNull)
+  ideaEvaluations    IdeaEvaluation[]
+  derivedMemories    UserMemory[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId, advisorType, isArchived, lastMessageAt(sort: Desc)])
+}
+
+model AIMessage {
+  id             String        @id @default(uuid()) @db.Uuid
+  conversationId String        @db.Uuid
+  role           AIMessageRole
+  content        String
+
+  language    SupportedLanguage?
+  tokenCount  Int?
+  contextMeta Json? // Lightweight metadata (memoryIds, snapshot timestamps), never secrets
+
+  conversation          AIConversation  @relation("ConversationMessages", fields: [conversationId], references: [id], onDelete: Cascade)
+  summaryOfConversation AIConversation? @relation("ConversationSummaryCursor")
+
+  createdAt DateTime @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+model UserMemory {
+  id      String @id @default(uuid()) @db.Uuid
+  ownerId String @db.Uuid
+
+  category   MemoryCategory
+  label      String           @db.VarChar(80)
+  content    String           @db.VarChar(500)
+  source     MemorySource
+  confidence MemoryConfidence @default(Medium) // Always High when UserConfirmed or UserEdited
+
+  sourceAdvisor        AdvisorType?
+  sourceConversationId String?      @db.Uuid
+  businessId           String?      @db.Uuid
+  ideaId               String?      @db.Uuid
+
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  owner              User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  sourceConversation AIConversation? @relation(fields: [sourceConversationId], references: [id], onDelete: SetNull)
+  business           Business?       @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  idea               BusinessIdea?   @relation(fields: [ideaId], references: [id], onDelete: SetNull)
+
+  @@index([ownerId, category, updatedAt(sort: Desc)])
+}
+
+model Notification {
+  id                String           @id @default(uuid()) @db.Uuid
+  userId            String           @db.Uuid
+  type              NotificationType
+  title             String           @db.VarChar(120)
+  message           String           @db.VarChar(500)
+  isRead            Boolean          @default(false)
+  readAt            DateTime?
+  relatedEntityType String?          @db.VarChar(40)
+  relatedEntityId   String?          @db.Uuid
+  createdAt         DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt(sort: Desc)])
+}
+
+model Feedback {
+  id         String         @id @default(uuid()) @db.Uuid
+  userId     String         @db.Uuid
+  rating     Int // 1-5 (SQL CHECK constraint)
+  category   String         @db.VarChar(80)
+  subject    String         @db.VarChar(120)
+  message    String         @db.VarChar(1000)
+  status     FeedbackStatus @default(Pending)
+  isPublic   Boolean        @default(false)
+  adminNotes String?        @db.VarChar(500)
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([isPublic, status, createdAt(sort: Desc)])
+  @@index([category, rating])
+}
