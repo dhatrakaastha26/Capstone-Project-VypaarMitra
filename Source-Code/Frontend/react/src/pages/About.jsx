@@ -29,7 +29,7 @@ function About() {
       <section className="vm-section vm-about__mission">
         <Container>
           <Row className="align-items-center gy-4 gx-lg-5">
-            <Col lg={7} className="vm-about__mission-content">
+            <Col lg={6} className="vm-about__mission-content">
               <span className="vm-eyebrow">{t.about.missionEyebrow}</span>
               <h2 className="vm-section-title">{t.about.missionTitle}</h2>
               <p className="vm-about__body mb-0">{t.about.missionBody}</p>
@@ -44,7 +44,7 @@ function About() {
               </div>
             </Col>
 
-            <Col lg={5}>
+            <Col lg={6}>
               <div className="vm-about__img-wrap">
                 <AboutAiIllustration />
               </div>
