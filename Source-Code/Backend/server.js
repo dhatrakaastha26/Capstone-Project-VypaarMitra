@@ -14,6 +14,7 @@ import ideaRoutes from "./routes/ideaRoutes.js";
 import marketRoutes from "./routes/marketRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import feedbackRoutes from "./routes/feedbackRoutes.js";
+import knowledgeBaseRoutes from "./routes/knowledgeBaseRoutes.js";
 
 const app = express();
 
@@ -90,6 +91,8 @@ app.use("/api/market", marketRoutes);
 app.use("/api/notifications", notificationRoutes);
 // Customer feedback & public approved testimonials
 app.use("/api/feedback", feedbackRoutes);
+// Admin Knowledge Base & RAG ingestion routes
+app.use("/api/admin/knowledge-base", knowledgeBaseRoutes);
 
 // 404 handler for unmatched routes
 app.use((req, res) => {

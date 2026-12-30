@@ -4,6 +4,11 @@ import generateAIResponse, {
 } from "../services/geminiService.js";
 import { translateTexts } from "../services/translationService.js";
 import {
+    buildSourceReferences,
+    formatRagContextBlock,
+    searchVerifiedKnowledgeChunks
+} from "../services/ragService.js";
+import {
     createConversationRecord,
     prepareAdvisorConversation,
     saveConversationTurn,
@@ -183,6 +188,22 @@ export const askBusinessAdvisor = async (req, res) => {
             console.error("Optional memory retrieval skipped:", memErr.message);
         }
 
+        // 5b. Retrieve verified, active RAG knowledge chunks (failure or empty must NOT break advice)
+        let ragChunks = [];
+        let ragSources = [];
+        try {
+            const ragResult = await searchVerifiedKnowledgeChunks({
+                query: `${trimmedQuestion} ${business.category} ${business.state}`,
+                userId: req.user.id,
+                limit: 3
+            });
+            ragChunks = ragResult.chunks || [];
+            ragSources = buildSourceReferences(ragChunks);
+        } catch (ragErr) {
+            console.error("Optional RAG retrieval skipped:", ragErr.message);
+        }
+        const ragContextBlock = formatRagContextBlock(ragChunks);
+
         // 6. Build compact user prompt (no duplicate system/language rules)
         const prompt = `
 BUSINESS INFORMATION (authoritative):
@@ -197,7 +218,7 @@ Total Expenses: Rs. ${totalExpenses}
 Net Profit: Rs. ${netProfit}
 Expense Ratio: ${expenseRatio}%
 Expense Breakdown: ${JSON.stringify(expenseByCategory)}
-
+${ragContextBlock ? `\n${ragContextBlock}\n` : ""}
 USER QUESTION:
 ${trimmedQuestion}
 
@@ -231,7 +252,8 @@ OUTPUT REQUIREMENTS:
                     tokenCount: aiResult.tokenCount,
                     contextMeta: {
                         memoryIds: memories.map((m) => m.id),
-                        businessId: business.id
+                        businessId: business.id,
+                        ragSourceIds: ragSources.map((s) => s.documentId)
                     }
                 });
             } catch (saveErr) {
@@ -265,6 +287,7 @@ OUTPUT REQUIREMENTS:
                 netProfit
             },
             ...(convContext && { conversationId: convContext.conversation.id }),
+            ragSources,
             answer
         });
 
@@ -1023,7 +1046,25 @@ export const sendConversationMessage = async (req, res) => {
             console.error("Optional memory retrieval skipped:", memErr.message);
         }
 
-        const prompt = `${contextHeader}${marketGuard}USER MESSAGE:\n${trimmedMessage}`;
+        // Optional RAG retrieval for BusinessAdvisor conversations (keeps IdeaGenerator/IdeaEvaluator/MarketAnalyst untouched)
+        let ragChunks = [];
+        let ragSources = [];
+        if (conv.advisorType === "BusinessAdvisor") {
+            try {
+                const ragResult = await searchVerifiedKnowledgeChunks({
+                    query: trimmedMessage,
+                    userId: req.user.id,
+                    limit: 3
+                });
+                ragChunks = ragResult.chunks || [];
+                ragSources = buildSourceReferences(ragChunks);
+            } catch (ragErr) {
+                console.error("Optional conversation RAG retrieval skipped:", ragErr.message);
+            }
+        }
+        const ragContextBlock = formatRagContextBlock(ragChunks);
+
+        const prompt = `${contextHeader}${marketGuard}${ragContextBlock ? `${ragContextBlock}\n\n` : ""}USER MESSAGE:\n${trimmedMessage}`;
         const aiResult = await generateAIResponse(prompt, selectedLanguage, {
             advisorType: conv.advisorType,
             summary: convContext.conversation.summary || "",
@@ -1040,7 +1081,10 @@ export const sendConversationMessage = async (req, res) => {
             assistantContent: aiResult.content,
             language: selectedLanguage,
             tokenCount: aiResult.tokenCount,
-            contextMeta: { memoryIds: memories.map((m) => m.id) }
+            contextMeta: {
+                memoryIds: memories.map((m) => m.id),
+                ragSourceIds: ragSources.map((s) => s.documentId)
+            }
         });
 
         await maybeUpdateConversationSummarySafely({
@@ -1065,6 +1109,7 @@ export const sendConversationMessage = async (req, res) => {
             advisorType: conv.advisorType,
             language: selectedLanguage,
             answer: aiResult.content,
+            ragSources,
             messages: saved
         });
     } catch (error) {

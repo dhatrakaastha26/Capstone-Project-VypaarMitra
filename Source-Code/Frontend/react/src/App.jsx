@@ -46,6 +46,7 @@ import BusinessCategories from './Dashboards/Admin/src/pages/BusinessCategories'
 import AdminBusinessManagement from './Dashboards/Admin/src/pages/BusinessManagement';
 import DashboardOverview from './Dashboards/Admin/src/pages/DashboardOverview';
 import FeedbackComplaints from './Dashboards/Admin/src/pages/FeedbackComplaints';
+import KnowledgeBase from './Dashboards/Admin/src/pages/KnowledgeBase';
 import ReportsAnalytics from './Dashboards/Admin/src/pages/ReportsAnalytics';
 import UserManagement from './Dashboards/Admin/src/pages/UserManagement';
 import './Dashboards/Admin/src/styles/adminTheme.css';
@@ -143,6 +144,7 @@ function App() {
               <Route path="users" element={<UserManagement />} />
               <Route path="businesses" element={<AdminBusinessManagement />} />
               <Route path="categories" element={<BusinessCategories />} />
+              <Route path="knowledge-base" element={<KnowledgeBase />} />
               <Route path="ai-monitoring" element={<AiAdvisoryMonitoring />} />
               <Route path="reports" element={<ReportsAnalytics />} />
               <Route path="notifications" element={<AnnouncementsNotifications />} />

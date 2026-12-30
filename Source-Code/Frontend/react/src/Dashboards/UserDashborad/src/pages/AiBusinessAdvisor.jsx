@@ -56,6 +56,7 @@ function AiBusinessAdvisor() {
   const [loadingMsgs, setLoadingMsgs] = useState(false);
   const [chatError, setChatError] = useState('');
   const [lastFailedMessage, setLastFailedMessage] = useState('');
+  const [latestRagSources, setLatestRagSources] = useState([]);
 
   // Shared memories
   const [memories, setMemories] = useState([]);
@@ -214,10 +215,11 @@ function AiBusinessAdvisor() {
         setActiveConv(created?.conversation || null);
       }
 
-      await aiApi.sendMessage(convId, {
+      const sendRes = await aiApi.sendMessage(convId, {
         message: cleanText,
         language: apiLanguage,
       });
+      setLatestRagSources(Array.isArray(sendRes?.ragSources) ? sendRes.ragSources : []);
 
       setQuestion('');
       const msgRes = await aiApi.getMessages(convId, { limit: 100 });
@@ -423,6 +425,24 @@ function AiBusinessAdvisor() {
                           {m.content}
                         </div>
                       ))}
+                      {advisorType === 'BusinessAdvisor' && latestRagSources.length > 0 && (
+                        <div className="p-2 rounded border bg-white small align-self-start" style={{ maxWidth: '85%' }}>
+                          <div className="fw-semibold text-primary mb-1">
+                            <i className="bi bi-journal-check me-1" /> Verified Knowledge Base Sources
+                          </div>
+                          <ul className="mb-0 ps-3">
+                            {latestRagSources.map((src, idx) => (
+                              <li key={`${src.documentId}-${idx}`}>
+                                <strong>[{src.index}] {src.title}</strong>
+                                {src.pageNumber ? ` (Page ${src.pageNumber})` : ''}
+                                {src.officialSourceUrl && (
+                                  <> · <a href={src.officialSourceUrl} target="_blank" rel="noopener noreferrer">Official Link</a></>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

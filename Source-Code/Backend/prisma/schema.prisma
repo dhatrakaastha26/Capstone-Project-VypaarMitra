@@ -149,6 +149,79 @@ enum FeedbackStatus {
 }
 
 // ============================================================
+// RAG KNOWLEDGE BASE & SCHEME ELIGIBILITY ENUMS
+// ============================================================
+
+enum DocumentCategory {
+  GovernmentSchemes     @map("Government Schemes")
+  GovernmentPolicies    @map("Government Policies")
+  BusinessRegistration  @map("Business Registration")
+  RuralEntrepreneurship @map("Rural Entrepreneurship")
+  AgricultureAndDairy   @map("Agriculture and Dairy")
+  SmallScaleManufacturing @map("Small-Scale Manufacturing")
+  FinancialGuidance     @map("Financial Guidance")
+  BusinessOperations    @map("Business Operations")
+  Other
+}
+
+enum DocumentProcessingStatus {
+  Pending
+  Processing
+  Processed
+  Failed
+}
+
+enum DocumentVerificationStatus {
+  Pending
+  Verified
+  Rejected
+}
+
+enum DocumentLifecycleStatus {
+  Active
+  Expired
+  Inactive
+}
+
+enum SchemeStatus {
+  Draft
+  Verified
+  Active
+  Inactive
+  Expired
+}
+
+enum SchemeLevel {
+  Central
+  State
+  District
+}
+
+enum EligibilityStatus {
+  PotentiallyEligible          @map("Potentially Eligible")
+  NotEligible                  @map("Not Eligible")
+  MoreInformationRequired      @map("More Information Required")
+  SchemeInformationUnverified  @map("Scheme Information Unverified")
+  SchemeExpiredOrInactive      @map("Scheme Expired or Inactive")
+}
+
+enum EligibilityRuleOperator {
+  EQ
+  NEQ
+  GT
+  GTE
+  LT
+  LTE
+  BETWEEN
+  IN
+  NOT_IN
+  CONTAINS
+  IS_TRUE
+  IS_FALSE
+  EXISTS
+}
+
+// ============================================================
 // EXISTING MODELS (PRESERVED + MINIMAL ADDITIVE FIELDS)
 // ============================================================
 
@@ -184,6 +257,15 @@ model User {
   notifications       Notification[]
   feedbacks           Feedback[]
 
+  // RAG Knowledge Base & Eligibility relations
+  createdDocuments    KnowledgeDocument[]     @relation("DocumentCreatedBy")
+  updatedDocuments    KnowledgeDocument[]     @relation("DocumentUpdatedBy")
+  verifiedDocuments   KnowledgeDocument[]     @relation("DocumentVerifiedBy")
+  ownedDocuments      KnowledgeDocument[]     @relation("DocumentOwner")
+  uploadedVersions    DocumentVersion[]       @relation("VersionUploadedBy")
+  documentAuditLogs   DocumentAuditLog[]      @relation("DocumentAuditActor")
+  eligibilityAssessments EligibilityAssessment[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -216,10 +298,11 @@ model Business {
   financeRecords Finance[]
 
   // Reverse Prisma relations only (zero SQL column changes on Business)
-  convertedFromIdea BusinessIdea?    @relation("IdeaToConvertedBusiness")
-  marketAnalyses    MarketAnalysis[]
-  aiConversations   AIConversation[]
-  aiMemories        UserMemory[]
+  convertedFromIdea      BusinessIdea?           @relation("IdeaToConvertedBusiness")
+  marketAnalyses         MarketAnalysis[]
+  aiConversations        AIConversation[]
+  aiMemories             UserMemory[]
+  eligibilityAssessments EligibilityAssessment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -272,7 +355,34 @@ model Scheme {
 
   isActive Boolean @default(true)
 
-  savedBy User[] @relation("SavedSchemes")
+  // Additive structured scheme & verification fields
+  department              String?      @db.VarChar(180)
+  schemeLevel             SchemeLevel  @default(Central)
+  applicableDistricts     String[]     @default([])
+  targetBeneficiaries     String[]     @default([])
+  financialAssistance     String?
+  applicationProcedure    String?
+  minAge                  Int?
+  maxAge                  Int?
+  maxAnnualIncome         Decimal?     @db.Decimal(14, 2)
+  minInvestment           Decimal?     @db.Decimal(14, 2)
+  maxInvestment           Decimal?     @db.Decimal(14, 2)
+  allowedSocialCategories String[]     @default([])
+  allowedGenders          String[]     @default([])
+  requiresRegistration    Boolean?
+  requiredBusinessStages  String[]     @default([])
+  publicationDate         DateTime?
+  lastVerifiedDate        DateTime?
+  validFrom               DateTime?
+  validUntil              DateTime?
+  status                  SchemeStatus @default(Active)
+  schemeVersion           Int          @default(1)
+  ruleVersion             Int          @default(1)
+
+  savedBy     User[]                       @relation("SavedSchemes")
+  conditions  SchemeEligibilityCondition[]
+  documents   SchemeDocument[]
+  assessments EligibilityAssessment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -320,10 +430,11 @@ model BusinessIdea {
 
   owner             User             @relation(fields: [ownerId], references: [id], onDelete: Restrict)
   convertedBusiness Business?        @relation("IdeaToConvertedBusiness", fields: [convertedBusinessId], references: [id], onDelete: SetNull)
-  evaluations       IdeaEvaluation[]
-  marketAnalyses    MarketAnalysis[]
-  aiConversations   AIConversation[]
-  aiMemories        UserMemory[]
+  evaluations            IdeaEvaluation[]
+  marketAnalyses         MarketAnalysis[]
+  aiConversations        AIConversation[]
+  aiMemories             UserMemory[]
+  eligibilityAssessments EligibilityAssessment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -506,4 +617,177 @@ model Feedback {
   @@index([status, createdAt(sort: Desc)])
   @@index([isPublic, status, createdAt(sort: Desc)])
   @@index([category, rating])
+}
+
+// ============================================================
+// RAG KNOWLEDGE BASE & ELIGIBILITY MODELS
+// ============================================================
+
+model KnowledgeDocument {
+  id                   String                     @id @default(uuid()) @db.Uuid
+  title                String                     @db.VarChar(200)
+  description          String?                    @db.VarChar(1000)
+  category             DocumentCategory           @default(GovernmentSchemes)
+  language             SupportedLanguage          @default(English)
+  officialSourceUrl    String?                    @db.VarChar(2000)
+  publicationDate      DateTime?
+  expiresAt            DateTime?
+
+  processingStatus     DocumentProcessingStatus   @default(Pending)
+  verificationStatus   DocumentVerificationStatus @default(Pending)
+  lifecycleStatus      DocumentLifecycleStatus    @default(Active)
+
+  ocrRequired          Boolean                    @default(false)
+  processingError      String?                    @db.VarChar(1000)
+  currentVersionNumber Int                        @default(1)
+  contentHash          String?                    @db.VarChar(64)
+
+  verifiedById         String?                    @db.Uuid
+  verifiedAt           DateTime?
+  verificationNotes    String?                    @db.VarChar(1000)
+
+  createdById          String                     @db.Uuid
+  updatedById          String?                    @db.Uuid
+
+  isPrivate            Boolean                    @default(false)
+  ownerId              String?                    @db.Uuid
+
+  createdBy            User                       @relation("DocumentCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy            User?                      @relation("DocumentUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  verifiedBy           User?                      @relation("DocumentVerifiedBy", fields: [verifiedById], references: [id], onDelete: SetNull)
+  owner                User?                      @relation("DocumentOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+
+  versions             DocumentVersion[]
+  chunks               DocumentChunk[]
+  auditLogs            DocumentAuditLog[]
+  schemes              SchemeDocument[]
+
+  createdAt            DateTime                   @default(now())
+  updatedAt            DateTime                   @updatedAt
+
+  @@index([processingStatus, verificationStatus, lifecycleStatus])
+  @@index([category, language, lifecycleStatus])
+  @@index([isPrivate, ownerId])
+  @@index([createdAt(sort: Desc)])
+}
+
+model DocumentVersion {
+  id                 String            @id @default(uuid()) @db.Uuid
+  documentId         String            @db.Uuid
+  versionNumber      Int
+  originalFilename   String            @db.VarChar(255)
+  mimeType           String            @db.VarChar(120)
+  fileSizeBytes      Int
+  storageKey         String            @db.VarChar(500)
+  fileChecksum       String            @db.VarChar(64)
+  extractedText      String?
+  pageCount          Int?
+  ocrRequired        Boolean           @default(false)
+  embeddingModel     String?           @db.VarChar(100)
+  embeddingDimension Int?
+  uploadedById       String            @db.Uuid
+  createdAt          DateTime          @default(now())
+
+  document           KnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  uploadedBy         User              @relation("VersionUploadedBy", fields: [uploadedById], references: [id], onDelete: Restrict)
+  chunks             DocumentChunk[]
+
+  @@unique([documentId, versionNumber])
+  @@index([fileChecksum])
+}
+
+model DocumentChunk {
+  id                 String                     @id @default(uuid()) @db.Uuid
+  documentId         String                     @db.Uuid
+  versionId          String                     @db.Uuid
+  chunkIndex         Int
+  pageNumber         Int?
+  sectionTitle       String?                    @db.VarChar(200)
+  content            String
+  tokenEstimate      Int?
+  metadata           Json?
+  embeddingModel     String                     @db.VarChar(100)
+  embeddingVersion   String?                    @db.VarChar(40)
+  embeddingDimension Int                        @default(768)
+  embedding          Unsupported("vector(768)")?
+  isActive           Boolean                    @default(true)
+  createdAt          DateTime                   @default(now())
+
+  document           KnowledgeDocument          @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  version            DocumentVersion            @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  @@index([documentId, isActive])
+  @@index([versionId])
+}
+
+model DocumentAuditLog {
+  id         String            @id @default(uuid()) @db.Uuid
+  documentId String            @db.Uuid
+  actorId    String            @db.Uuid
+  action     String            @db.VarChar(60)
+  details    Json?
+  createdAt  DateTime          @default(now())
+
+  document   KnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  actor      User              @relation("DocumentAuditActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([documentId, createdAt(sort: Desc)])
+}
+
+model SchemeDocument {
+  id         String            @id @default(uuid()) @db.Uuid
+  schemeId   String            @db.Uuid
+  documentId String            @db.Uuid
+  createdAt  DateTime          @default(now())
+
+  scheme     Scheme            @relation(fields: [schemeId], references: [id], onDelete: Cascade)
+  document   KnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([schemeId, documentId])
+}
+
+model SchemeEligibilityCondition {
+  id               String                  @id @default(uuid()) @db.Uuid
+  schemeId         String                  @db.Uuid
+  ruleVersion      Int                     @default(1)
+  field            String                  @db.VarChar(60)
+  operator         EligibilityRuleOperator
+  valueJson        Json
+  isMandatory      Boolean                 @default(true)
+  alternativeGroup String?                 @db.VarChar(60)
+  label            String                  @db.VarChar(250)
+  orderIndex       Int                     @default(0)
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+
+  scheme           Scheme                  @relation(fields: [schemeId], references: [id], onDelete: Cascade)
+
+  @@index([schemeId, ruleVersion, orderIndex])
+}
+
+model EligibilityAssessment {
+  id                String            @id @default(uuid()) @db.Uuid
+  userId            String            @db.Uuid
+  schemeId          String            @db.Uuid
+  businessId        String?           @db.Uuid
+  ideaId            String?           @db.Uuid
+  schemeVersion     Int
+  ruleVersion       Int
+  status            EligibilityStatus
+  profileSnapshot   Json
+  matchedConditions Json
+  unmetConditions   Json
+  missingFields     Json
+  explanation       String
+  aiExplanation     String?
+  language          SupportedLanguage @default(English)
+  createdAt         DateTime          @default(now())
+
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scheme            Scheme            @relation(fields: [schemeId], references: [id], onDelete: Cascade)
+  business          Business?         @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  idea              BusinessIdea?     @relation(fields: [ideaId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([schemeId, createdAt(sort: Desc)])
 }

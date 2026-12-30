@@ -213,6 +213,54 @@ export const schemeApi = {
   create: (payload) => api.post('/api/schemes', payload).then((r) => r.data),
   update: (id, payload) => api.put(`/api/schemes/${id}`, payload).then((r) => r.data),
   remove: (id) => api.delete(`/api/schemes/${id}`).then((r) => r.data),
+  adminList: (config) => api.get('/api/schemes/admin/all', config).then((r) => r.data),
+  updateStatus: (id, status) => api.patch(`/api/schemes/${id}/status`, { status }).then((r) => r.data),
+  updateConditions: (id, conditions) =>
+    api.put(`/api/schemes/${id}/conditions`, { conditions }).then((r) => r.data),
+  linkDocuments: (id, documentIds) =>
+    api.put(`/api/schemes/${id}/documents`, { documentIds }).then((r) => r.data),
+  checkEligibility: (id, payload) =>
+    api.post(`/api/schemes/${id}/check-eligibility`, payload, { timeout: 60000 }).then((r) => r.data),
+  eligibilityHistory: (config) =>
+    api.get('/api/schemes/eligibility/history', config).then((r) => r.data),
+  askRag: (payload) =>
+    api.post('/api/schemes/rag/ask', payload, { timeout: 60000 }).then((r) => r.data),
+};
+
+/* ==========================================================================
+   6b. ADMIN KNOWLEDGE BASE (/api/admin/knowledge-base)
+   ========================================================================== */
+export const knowledgeBaseApi = {
+  getOverview: (config) =>
+    api.get('/api/admin/knowledge-base/overview', config).then((r) => r.data),
+  listDocuments: (params, config) =>
+    api.get('/api/admin/knowledge-base/documents', { ...config, params: cleanParams(params) }).then((r) => r.data),
+  getDocument: (id, config) =>
+    api.get(`/api/admin/knowledge-base/documents/${id}`, config).then((r) => r.data),
+  uploadDocument: (formData) =>
+    api
+      .post('/api/admin/knowledge-base/documents', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        timeout: 60000,
+      })
+      .then((r) => r.data),
+  updateMetadata: (id, payload) =>
+    api.put(`/api/admin/knowledge-base/documents/${id}`, payload).then((r) => r.data),
+  replaceFile: (id, formData) =>
+    api
+      .post(`/api/admin/knowledge-base/documents/${id}/replace`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        timeout: 60000,
+      })
+      .then((r) => r.data),
+  retryProcessing: (id) =>
+    api.post(`/api/admin/knowledge-base/documents/${id}/retry`, {}, { timeout: 60000 }).then((r) => r.data),
+  verifyDocument: (id, payload) =>
+    api.patch(`/api/admin/knowledge-base/documents/${id}/verify`, payload).then((r) => r.data),
+  updateLifecycle: (id, lifecycleStatus) =>
+    api.patch(`/api/admin/knowledge-base/documents/${id}/lifecycle`, { lifecycleStatus }).then((r) => r.data),
+  deleteDocument: (id) =>
+    api.delete(`/api/admin/knowledge-base/documents/${id}`).then((r) => r.data),
 };
 
 /* ==========================================================================

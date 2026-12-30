@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { to: '/admin/users', labelKey: 'users', icon: 'bi-people-fill' },
   { to: '/admin/businesses', labelKey: 'businesses', icon: 'bi-shop' },
   { to: '/admin/categories', labelKey: 'schemes', icon: 'bi-bank2' },
+  { to: '/admin/knowledge-base', labelKey: 'knowledgeBase', icon: 'bi-journal-richtext' },
   { to: '/admin/ai-monitoring', labelKey: 'aiMonitoring', materialIcon: 'smart_toy' },
   { to: '/admin/reports', labelKey: 'reports', icon: 'bi-bar-chart-line-fill' },
   { to: '/admin/notifications', labelKey: 'notifications', icon: 'bi-bell-fill', badgeKey: 'unreadNotifications' },
