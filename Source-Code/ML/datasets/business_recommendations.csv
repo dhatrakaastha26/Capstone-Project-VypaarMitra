@@ -1,0 +1,11 @@
+entrepreneur_type,budget,skills,interests,location_type,business_category,monthly_sales,monthly_expenses,main_challenge,recommendation
+New,50000,Cooking,Food,Rural,Food Business,,,,
+New,30000,Tailoring,Fashion,Rural,Tailoring Shop,,,,
+New,80000,Repairing,Technology,Rural,Mobile Repair Shop,,,,
+New,40000,Retail,Shopping,Rural,Grocery Shop,,,,
+New,60000,Beauty,Personal Care,Rural,Beauty Parlour,,,,
+Existing,0,Retail,Shopping,Rural,Grocery Shop,30000,22000,Low customer growth,Home Delivery Service
+Existing,0,Cooking,Food,Rural,Food Stall,25000,18000,Low sales,Online and Local Food Promotion
+Existing,0,Tailoring,Fashion,Rural,Tailoring Shop,20000,12000,Few customers,Clothing Alteration Service
+Existing,0,Repairing,Technology,Rural,Mobile Repair Shop,35000,25000,Low profit,Mobile Accessories Sales
+Existing,0,Beauty,Personal Care,Rural,Beauty Parlour,28000,20000,Low customer retention,Loyalty Discount Program
