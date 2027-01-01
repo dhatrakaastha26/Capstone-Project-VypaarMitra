@@ -1,5 +1,13 @@
 
 import "dotenv/config";
+console.log("[SUPABASE DEBUG]", {
+    urlLoaded: Boolean(process.env.SUPABASE_URL?.trim()),
+    secretLoaded: Boolean(process.env.SUPABASE_SECRET_KEY?.trim()),
+    configured: Boolean(
+        process.env.SUPABASE_URL?.trim() &&
+        process.env.SUPABASE_SECRET_KEY?.trim()
+    )
+});
 import express from "express";
 import cors from "cors";
 import { disconnectPrisma } from "./config/prisma.js";
