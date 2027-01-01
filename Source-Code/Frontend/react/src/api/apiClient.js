@@ -191,6 +191,22 @@ export const financeApi = {
     api.get('/api/finance/monthly-report', { ...config, params: { businessId, year } }).then((r) => r.data),
   getForecast: (businessId, months = 3, config) =>
     api.get('/api/finance/forecast', { ...config, params: { businessId, months } }).then((r) => r.data),
+  getSalesPrediction: (businessId, { days = 7, retrain = false } = {}, config) =>
+    api
+      .get('/api/finance/sales-prediction', {
+        ...config,
+        params: cleanParams({
+          businessId,
+          days,
+          retrain: retrain ? 'true' : undefined,
+        }),
+        timeout: 60000,
+      })
+      .then((r) => r.data),
+  trainSalesPrediction: (businessId, days = 7) =>
+    api
+      .post('/api/finance/sales-prediction/train', { businessId, days }, { timeout: 60000 })
+      .then((r) => r.data),
   update: (id, payload) => api.put(`/api/finance/${id}`, payload).then((r) => r.data),
   remove: (id) => api.delete(`/api/finance/${id}`).then((r) => r.data),
 };

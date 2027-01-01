@@ -1,0 +1,21 @@
+Area_Type,Budget,Skill_Interest,Local_Demand,Competition,Available_Resource,Recommended_Business
+Village,Low,Cooking,High,Low,Kitchen,Food Stall
+Village,Medium,Farming,High,Medium,Land,Organic Farming
+Town,Low,Tailoring,High,Medium,Sewing Machine,Tailoring Shop
+Village,Medium,Dairy,High,Low,Cattle,Dairy Business
+Town,High,Technology,High,High,Computer,Computer Service Center
+Village,Low,Handicraft,Medium,Low,Craft Skills,Handicraft Business
+Town,Medium,Cooking,High,High,Kitchen,Tiffin Service
+Village,Low,Retail,High,Medium,Shop Space,Grocery Shop
+Town,Medium,Beauty,High,Medium,Beauty Skills,Beauty Parlour
+Village,High,Farming,High,Medium,Land,Vegetable Farming
+Town,Low,Repairing,High,Medium,Repair Tools,Mobile Repair Shop
+Village,Medium,Cooking,Medium,Low,Kitchen,Snacks Business
+Town,High,Education,High,High,Teaching Skills,Coaching Classes
+Village,Low,Dairy,Medium,Low,Cattle,Milk Collection Center
+Town,Medium,Retail,High,High,Shop Space,Clothing Shop
+Village,Medium,Handicraft,Medium,Low,Craft Skills,Handmade Products
+Town,Low,Technology,High,Medium,Laptop,Online Services Center
+Village,High,Farming,High,High,Land,Poultry Farming
+Town,Medium,Beauty,High,High,Beauty Skills,Cosmetics Shop
+Village,Low,Cooking,High,Medium,Kitchen,Tea and Snacks Stall

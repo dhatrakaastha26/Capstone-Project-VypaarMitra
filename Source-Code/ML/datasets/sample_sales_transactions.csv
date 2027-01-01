@@ -1,0 +1,101 @@
+id,businessId,entryType,transactionType,category,amount,paymentMethod,transactionDate,description
+sample-tx-001,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1007.56,Cash,2026-11-16T11:30:00+05:30,Morning retail counter sales
+sample-tx-002,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1539.44,Bank Transfer,2026-11-16T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-003,11111111-1111-4111-8111-111111111111,Individual,Expense,Inventory Purchase,2229,Bank Transfer,2026-11-16T15:00:00+05:30,Weekly wholesale stock purchase
+sample-tx-004,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,989.31,Cash,2026-11-17T11:30:00+05:30,Morning retail counter sales
+sample-tx-005,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1398.69,UPI,2026-11-17T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-006,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1133.85,Cash,2026-11-18T11:30:00+05:30,Morning retail counter sales
+sample-tx-007,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1213.15,UPI,2026-11-18T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-008,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1281.79,Cash,2026-11-19T11:30:00+05:30,Morning retail counter sales
+sample-tx-009,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1368.21,Bank Transfer,2026-11-19T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-010,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1149.45,Cash,2026-11-20T11:30:00+05:30,Morning retail counter sales
+sample-tx-011,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1781.55,UPI,2026-11-20T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-012,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1290.21,Cash,2026-11-21T11:30:00+05:30,Morning retail counter sales
+sample-tx-013,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,2065.79,UPI,2026-11-21T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-014,11111111-1111-4111-8111-111111111111,Individual,Income,Commission,350.0,UPI,2026-11-21T16:15:00+05:30,Mobile recharge commission (non-Sales income)
+sample-tx-015,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1320.11,Cash,2026-11-22T11:30:00+05:30,Morning retail counter sales
+sample-tx-016,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1894.89,Bank Transfer,2026-11-22T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-017,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1241.49,Cash,2026-11-23T11:30:00+05:30,Morning retail counter sales
+sample-tx-018,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1432.51,UPI,2026-11-23T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-019,11111111-1111-4111-8111-111111111111,Individual,Expense,Inventory Purchase,2137,Bank Transfer,2026-11-23T15:00:00+05:30,Weekly wholesale stock purchase
+sample-tx-020,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1222.22,Cash,2026-11-24T11:30:00+05:30,Morning retail counter sales
+sample-tx-021,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1322.78,UPI,2026-11-24T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-022,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1291.76,Cash,2026-11-25T11:30:00+05:30,Morning retail counter sales
+sample-tx-023,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1539.24,Bank Transfer,2026-11-25T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-024,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1156.83,Cash,2026-11-26T11:30:00+05:30,Morning retail counter sales
+sample-tx-025,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1455.17,UPI,2026-11-26T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-026,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1475.03,Cash,2026-11-27T11:30:00+05:30,Morning retail counter sales
+sample-tx-027,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1514.97,UPI,2026-11-27T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-028,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1623.53,Cash,2026-11-28T11:30:00+05:30,Morning retail counter sales
+sample-tx-029,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1715.47,Bank Transfer,2026-11-28T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-030,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1645.81,Cash,2026-11-29T11:30:00+05:30,Morning retail counter sales
+sample-tx-031,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1799.19,UPI,2026-11-29T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-032,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1167.06,Cash,2026-11-30T11:30:00+05:30,Morning retail counter sales
+sample-tx-033,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1618.94,UPI,2026-11-30T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-034,11111111-1111-4111-8111-111111111111,Individual,Expense,Inventory Purchase,1960,Bank Transfer,2026-11-30T15:00:00+05:30,Weekly wholesale stock purchase
+sample-tx-035,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1294.18,Cash,2026-12-01T11:30:00+05:30,Morning retail counter sales
+sample-tx-036,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1735.82,Bank Transfer,2026-12-01T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-037,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1176.11,Cash,2026-12-02T11:30:00+05:30,Morning retail counter sales
+sample-tx-038,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1538.89,UPI,2026-12-02T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-039,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1435.61,Cash,2026-12-03T11:30:00+05:30,Morning retail counter sales
+sample-tx-040,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1443.39,UPI,2026-12-03T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-041,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1398.31,Cash,2026-12-04T11:30:00+05:30,Morning retail counter sales
+sample-tx-042,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1954.69,Bank Transfer,2026-12-04T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-043,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1713.61,Cash,2026-12-05T11:30:00+05:30,Morning retail counter sales
+sample-tx-044,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1840.39,UPI,2026-12-05T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-045,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1523.92,Cash,2026-12-06T11:30:00+05:30,Morning retail counter sales
+sample-tx-046,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,2310.08,UPI,2026-12-06T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-047,11111111-1111-4111-8111-111111111111,Individual,Income,Commission,350.0,UPI,2026-12-06T16:15:00+05:30,Mobile recharge commission (non-Sales income)
+sample-tx-048,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1173.49,Cash,2026-12-07T11:30:00+05:30,Morning retail counter sales
+sample-tx-049,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1827.51,Bank Transfer,2026-12-07T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-050,11111111-1111-4111-8111-111111111111,Individual,Expense,Inventory Purchase,2000,Bank Transfer,2026-12-07T15:00:00+05:30,Weekly wholesale stock purchase
+sample-tx-051,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1473.03,Cash,2026-12-08T11:30:00+05:30,Morning retail counter sales
+sample-tx-052,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1683.97,UPI,2026-12-08T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-053,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1405.07,Cash,2026-12-09T11:30:00+05:30,Morning retail counter sales
+sample-tx-054,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1643.93,UPI,2026-12-09T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-055,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1267.43,Cash,2026-12-10T11:30:00+05:30,Morning retail counter sales
+sample-tx-056,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1984.57,Bank Transfer,2026-12-10T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-057,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1473.8,Cash,2026-12-11T11:30:00+05:30,Morning retail counter sales
+sample-tx-058,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,2104.2,UPI,2026-12-11T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-059,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,2007.5,Cash,2026-12-12T11:30:00+05:30,Morning retail counter sales
+sample-tx-060,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1868.5,UPI,2026-12-12T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-061,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1942.57,Cash,2026-12-13T11:30:00+05:30,Morning retail counter sales
+sample-tx-062,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1932.43,Bank Transfer,2026-12-13T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-063,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1339.69,Cash,2026-12-14T11:30:00+05:30,Morning retail counter sales
+sample-tx-064,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1858.31,UPI,2026-12-14T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-065,11111111-1111-4111-8111-111111111111,Individual,Expense,Inventory Purchase,2175,Bank Transfer,2026-12-14T15:00:00+05:30,Weekly wholesale stock purchase
+sample-tx-066,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1296.12,Cash,2026-12-15T11:30:00+05:30,Morning retail counter sales
+sample-tx-067,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1921.88,UPI,2026-12-15T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-068,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1326.64,Cash,2026-12-16T11:30:00+05:30,Morning retail counter sales
+sample-tx-069,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1914.36,Bank Transfer,2026-12-16T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-070,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1541.89,Cash,2026-12-17T11:30:00+05:30,Morning retail counter sales
+sample-tx-071,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1682.11,UPI,2026-12-17T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-072,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1781.69,Cash,2026-12-18T11:30:00+05:30,Morning retail counter sales
+sample-tx-073,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,2003.31,UPI,2026-12-18T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-074,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1985.78,Cash,2026-12-19T11:30:00+05:30,Morning retail counter sales
+sample-tx-075,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,2249.22,Bank Transfer,2026-12-19T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-076,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,2036.78,Cash,2026-12-20T11:30:00+05:30,Morning retail counter sales
+sample-tx-077,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,2188.22,UPI,2026-12-20T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-078,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1460.0,Cash,2026-12-21T11:30:00+05:30,Morning retail counter sales
+sample-tx-079,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1823.0,UPI,2026-12-21T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-080,11111111-1111-4111-8111-111111111111,Individual,Expense,Inventory Purchase,1988,Bank Transfer,2026-12-21T15:00:00+05:30,Weekly wholesale stock purchase
+sample-tx-081,11111111-1111-4111-8111-111111111111,Individual,Income,Commission,350.0,UPI,2026-12-21T16:15:00+05:30,Mobile recharge commission (non-Sales income)
+sample-tx-082,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1693.4,Cash,2026-12-22T11:30:00+05:30,Morning retail counter sales
+sample-tx-083,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1861.6,Bank Transfer,2026-12-22T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-084,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1602.65,Cash,2026-12-23T11:30:00+05:30,Morning retail counter sales
+sample-tx-085,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1765.35,UPI,2026-12-23T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-086,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1796.73,Cash,2026-12-24T11:30:00+05:30,Morning retail counter sales
+sample-tx-087,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1880.27,UPI,2026-12-24T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-088,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1855.95,Cash,2026-12-25T11:30:00+05:30,Morning retail counter sales
+sample-tx-089,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1893.05,Bank Transfer,2026-12-25T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-090,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1867.21,Cash,2026-12-26T11:30:00+05:30,Morning retail counter sales
+sample-tx-091,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,2413.79,UPI,2026-12-26T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-092,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1712.28,Cash,2026-12-27T11:30:00+05:30,Morning retail counter sales
+sample-tx-093,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,2468.72,UPI,2026-12-27T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-094,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1852.92,Cash,2026-12-28T11:30:00+05:30,Morning retail counter sales
+sample-tx-095,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1833.08,Bank Transfer,2026-12-28T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-096,11111111-1111-4111-8111-111111111111,Individual,Expense,Inventory Purchase,2011,Bank Transfer,2026-12-28T15:00:00+05:30,Weekly wholesale stock purchase
+sample-tx-097,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1666.26,Cash,2026-12-29T11:30:00+05:30,Morning retail counter sales
+sample-tx-098,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1865.74,UPI,2026-12-29T19:45:00+05:30,Evening shop & UPI sales
+sample-tx-099,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1841.09,Cash,2026-12-30T11:30:00+05:30,Morning retail counter sales
+sample-tx-100,11111111-1111-4111-8111-111111111111,Individual,Income,Sales,1812.91,UPI,2026-12-30T19:45:00+05:30,Evening shop & UPI sales

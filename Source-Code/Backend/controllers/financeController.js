@@ -1,5 +1,6 @@
 import prisma from "../config/prisma.js";
 import { getBusinessForecast } from "../services/forecastService.js";
+import { getBusinessSalesPrediction } from "../services/salesPredictionService.js";
 import {
     isValidUUID,
     TRANSACTION_TYPES,
@@ -512,6 +513,74 @@ export const getFinanceForecast = async (req, res) => {
         );
     }
 };
+
+// Shared handler for ML-based 7-day sales prediction (GET /sales-prediction & POST /sales-prediction/train)
+const handleSalesPrediction = async (req, res, { defaultForceRetrain = false } = {}) => {
+    try {
+        const businessId = req.query?.businessId || req.body?.businessId;
+        const rawDays = req.query?.days ?? req.body?.days ?? "7";
+        const forceRetrain =
+            defaultForceRetrain ||
+            req.query?.retrain === "true" ||
+            req.body?.retrain === true;
+
+        if (!businessId) {
+            return res.status(400).json({
+                success: false,
+                message: "Business ID is required."
+            });
+        }
+
+        if (!isValidUUID(businessId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid business ID."
+            });
+        }
+
+        const horizonDays = Number(rawDays);
+        if (!Number.isInteger(horizonDays) || horizonDays < 1 || horizonDays > 14) {
+            return res.status(400).json({
+                success: false,
+                message: "Prediction days must be an integer between 1 and 14."
+            });
+        }
+
+        const business = await findOwnedActiveBusiness(businessId, req.user.id);
+        if (!business) {
+            return res.status(404).json({
+                success: false,
+                message: "Business not found or access denied."
+            });
+        }
+
+        const prediction = await getBusinessSalesPrediction(business.id, req.user.id, {
+            forceRetrain,
+            horizonDays
+        });
+
+        return res.status(200).json({
+            success: true,
+            ...prediction
+        });
+
+    } catch (error) {
+        return handlePrismaError(
+            res,
+            error,
+            "Unable to generate ML sales prediction.",
+            "Sales Prediction Error"
+        );
+    }
+};
+
+// GET ML-BASED 7-DAY SALES PREDICTION
+export const getSalesPrediction = (req, res) =>
+    handleSalesPrediction(req, res, { defaultForceRetrain: false });
+
+// FORCE RETRAIN & PREDICT 7-DAY SALES
+export const trainSalesPrediction = (req, res) =>
+    handleSalesPrediction(req, res, { defaultForceRetrain: true });
 
 // UPDATE INDIVIDUAL FINANCE RECORD
 export const updateFinanceRecord = async (req, res) => {
