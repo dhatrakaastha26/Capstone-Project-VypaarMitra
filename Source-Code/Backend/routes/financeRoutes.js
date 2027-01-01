@@ -8,6 +8,8 @@ import {
     getFinanceSummary,
     getMonthlyReport,
     getFinanceForecast,
+    getSalesPrediction,
+    trainSalesPrediction,
     updateFinanceRecord,
     deleteFinanceRecord
 } from "../controllers/financeController.js";
@@ -33,6 +35,12 @@ router.get("/monthly-report", protect, getMonthlyReport);
 
 // Get deterministic financial forecast (must stay above /:id)
 router.get("/forecast", protect, getFinanceForecast);
+
+// Get ML-based 7-day sales prediction (must stay above /:id)
+router.get("/sales-prediction", protect, getSalesPrediction);
+
+// Force retrain ML sales prediction model and return 7-day forecast (must stay above /:id)
+router.post("/sales-prediction/train", protect, trainSalesPrediction);
 
 // Update individual finance record
 router.put("/:id", protect, updateFinanceRecord);

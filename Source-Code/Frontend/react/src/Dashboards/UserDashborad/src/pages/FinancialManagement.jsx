@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Button, Col, Form, Modal, Row, Spinner, Table } from 'react-bootstrap';
+import { Alert, Badge, Button, Col, Form, Modal, Row, Spinner, Table } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import IncomeExpenseChart from '../components/charts/IncomeExpenseChart';
+import SalesPredictionChart from '../components/charts/SalesPredictionChart';
 import EmptyState from '../components/common/EmptyState';
 import PageHeader from '../components/common/PageHeader';
 import StatCard from '../components/common/StatCard';
@@ -10,6 +11,14 @@ import './FinancialManagement.css';
 
 const PAYMENT_METHODS = ['Cash', 'UPI', 'Bank Transfer', 'Other'];
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const RELIABILITY_META = {
+  good: { label: 'Good Reliability', bg: 'success' },
+  moderate: { label: 'Moderate Reliability', bg: 'primary' },
+  low: { label: 'Low Reliability (Limited Data)', bg: 'warning' },
+  insufficient: { label: 'Insufficient Data', bg: 'secondary' },
+  unavailable: { label: 'No Sales Data', bg: 'secondary' },
+};
 
 function FinancialManagement() {
   const {
@@ -31,6 +40,10 @@ function FinancialManagement() {
   const [monthlyData, setMonthlyData] = useState([]);
   const [forecast, setForecast] = useState(null);
   const [forecastMonths, setForecastMonths] = useState(3);
+  const [salesPrediction, setSalesPrediction] = useState(null);
+  const [salesPredictionLoading, setSalesPredictionLoading] = useState(false);
+  const [salesPredictionError, setSalesPredictionError] = useState('');
+  const [retrainingModel, setRetrainingModel] = useState(false);
   const [year, setYear] = useState(new Date().getFullYear());
 
   const [showAddModal, setShowAddModal] = useState(false);
@@ -73,10 +86,24 @@ function FinancialManagement() {
           }))
         );
         setForecast(fcRes || null);
+
+        setSalesPredictionLoading(true);
+        setSalesPredictionError('');
+        try {
+          const spRes = await financeApi.getSalesPrediction(targetId, { days: 7 });
+          setSalesPrediction(spRes || null);
+        } catch (spErr) {
+          setSalesPrediction(null);
+          setSalesPredictionError(getApiErrorMessage(spErr, 'Unable to load ML sales prediction.'));
+        } finally {
+          setSalesPredictionLoading(false);
+        }
       } else {
         setFinSummary(null);
         setMonthlyData([]);
         setForecast(null);
+        setSalesPrediction(null);
+        setSalesPredictionError('');
       }
     } catch (err) {
       setError(getApiErrorMessage(err, 'Unable to load financial data.'));
@@ -172,6 +199,27 @@ function FinancialManagement() {
       fetchDashboard();
     } catch (err) {
       showToast(getApiErrorMessage(err, 'Unable to delete transaction.'), 'danger');
+    }
+  };
+
+  const handleRetrainSalesModel = async () => {
+    if (!currentBusinessId) return;
+    setRetrainingModel(true);
+    setSalesPredictionError('');
+    try {
+      const res = await financeApi.trainSalesPrediction(currentBusinessId, 7);
+      setSalesPrediction(res || null);
+      showToast(
+        res?.canPredict
+          ? `Sales prediction model trained (${res.modelUsed}).`
+          : 'Checked sales records; more Sales days are needed to train.'
+      );
+    } catch (err) {
+      const msg = getApiErrorMessage(err, 'Unable to retrain sales prediction model.');
+      setSalesPredictionError(msg);
+      showToast(msg, 'danger');
+    } finally {
+      setRetrainingModel(false);
     }
   };
 
@@ -342,6 +390,237 @@ function FinancialManagement() {
                 </>
               ) : (
                 <p className="small text-muted mb-0">Forecast unavailable.</p>
+              )}
+            </div>
+          </section>
+
+          {/* ML Sales Prediction (Next 7 Days) */}
+          <section className="usr-panel mb-4" aria-label="ML Sales Prediction">
+            <div className="usr-panel-header flex-wrap gap-2">
+              <div>
+                <h2 className="usr-panel-title mb-0">
+                  <i className="bi bi-graph-up-arrow me-2 text-primary" />
+                  Sales Prediction (Next 7 Days · ML Model)
+                </h2>
+                <p className="usr-panel-subtitle mb-0">
+                  {salesPrediction?.canPredict
+                    ? `Model: ${salesPrediction.modelUsed} · Sales Days: ${salesPrediction.dataQuality?.activeSalesDays ?? 0} · ${salesPrediction.modelLoadedFromCache ? 'Loaded from Joblib cache' : 'Freshly trained & saved'}`
+                    : 'Trained on daily aggregated Income transactions categorized as Sales'}
+                </p>
+              </div>
+              <div className="d-flex align-items-center gap-2 flex-wrap">
+                {salesPrediction?.reliability && (
+                  <Badge
+                    bg={RELIABILITY_META[salesPrediction.reliability]?.bg || 'secondary'}
+                    text={salesPrediction.reliability === 'low' ? 'dark' : undefined}
+                  >
+                    {RELIABILITY_META[salesPrediction.reliability]?.label || salesPrediction.reliability}
+                  </Badge>
+                )}
+                <Button
+                  size="sm"
+                  variant="outline-primary"
+                  onClick={handleRetrainSalesModel}
+                  disabled={salesPredictionLoading || retrainingModel || !currentBusinessId}
+                >
+                  {retrainingModel ? (
+                    <>
+                      <Spinner animation="border" size="sm" className="me-1" />
+                      Training…
+                    </>
+                  ) : (
+                    <>
+                      <i className="bi bi-arrow-repeat me-1" />
+                      Retrain Model
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+            <div className="usr-panel-body">
+              {salesPredictionLoading ? (
+                <div className="text-center py-4">
+                  <Spinner animation="border" size="sm" variant="primary" />
+                  <span className="ms-2 small text-muted">Analyzing Sales history &amp; running ML prediction…</span>
+                </div>
+              ) : salesPredictionError ? (
+                <Alert variant="warning" className="mb-0 small d-flex justify-content-between align-items-center flex-wrap gap-2">
+                  <span>
+                    <i className="bi bi-exclamation-triangle-fill me-2" />
+                    {salesPredictionError}
+                  </span>
+                  <Button size="sm" variant="outline-warning" onClick={handleRetrainSalesModel}>
+                    Retry
+                  </Button>
+                </Alert>
+              ) : !salesPrediction ? (
+                <p className="small text-muted mb-0">Sales prediction unavailable.</p>
+              ) : !salesPrediction.canPredict ? (
+                <div>
+                  <Alert variant="warning" className="mb-3 small">
+                    <i className="bi bi-info-circle-fill me-2" />
+                    <strong>Insufficient historical Sales data for reliable ML prediction.</strong>{' '}
+                    At least {salesPrediction.minimumDaysRequired ?? 7} distinct days of{' '}
+                    <code>Income</code> transactions categorized as <code>Sales</code> are required (
+                    {salesPrediction.recommendedDays ?? 14}+ days recommended for model comparison).
+                    Currently recorded:{' '}
+                    <strong>{salesPrediction.dataQuality?.activeSalesDays ?? 0}</strong> day(s).
+                  </Alert>
+                  {(salesPrediction.dataQuality?.activeSalesDays ?? 0) > 0 && (
+                    <Row className="g-2 mb-2">
+                      <Col xs={6} md={4}>
+                        <div className="usr-ml-metric-box">
+                          <span className="usr-ml-metric-label">Sales Days Recorded</span>
+                          <strong className="usr-ml-metric-value">
+                            {salesPrediction.dataQuality.activeSalesDays} / {salesPrediction.minimumDaysRequired ?? 7}
+                          </strong>
+                        </div>
+                      </Col>
+                      <Col xs={6} md={4}>
+                        <div className="usr-ml-metric-box">
+                          <span className="usr-ml-metric-label">Recorded Sales Total</span>
+                          <strong className="usr-ml-metric-value">
+                            ₹{Number(salesPrediction.historicalSummary?.totalSales ?? 0).toLocaleString('en-IN')}
+                          </strong>
+                        </div>
+                      </Col>
+                      <Col xs={12} md={4}>
+                        <div className="usr-ml-metric-box">
+                          <span className="usr-ml-metric-label">Observed Daily Avg</span>
+                          <strong className="usr-ml-metric-value">
+                            ₹{Number(salesPrediction.historicalSummary?.averageDailySales ?? 0).toLocaleString('en-IN')}
+                          </strong>
+                        </div>
+                      </Col>
+                    </Row>
+                  )}
+                  {salesPrediction.disclaimer && (
+                    <p className="text-muted small fst-italic mb-0">{salesPrediction.disclaimer}</p>
+                  )}
+                </div>
+              ) : (
+                <>
+                  {salesPrediction.reliability === 'low' && (
+                    <Alert variant="info" className="small mb-3">
+                      <i className="bi bi-exclamation-circle me-2" />
+                      <strong>Limited Training Data:</strong> Only{' '}
+                      {salesPrediction.dataQuality?.activeSalesDays ?? 0} distinct Sales days are available,
+                      so predictions use baseline <code>LinearRegression</code> with low reliability.
+                      Record at least {salesPrediction.recommendedDays ?? 14} days of Sales transactions to unlock model comparison.
+                    </Alert>
+                  )}
+
+                  <Row className="g-3 mb-3">
+                    <Col xs={12} md={4}>
+                      <div className="usr-ml-metric-box">
+                        <span className="usr-ml-metric-label">Predicted 7-Day Sales Total</span>
+                        <strong className="usr-ml-metric-value text-primary">
+                          ₹{Number(salesPrediction.predictedTotal7Days ?? 0).toLocaleString('en-IN')}
+                        </strong>
+                      </div>
+                    </Col>
+                    <Col xs={12} md={4}>
+                      <div className="usr-ml-metric-box">
+                        <span className="usr-ml-metric-label">Predicted Daily Average</span>
+                        <strong className="usr-ml-metric-value text-success">
+                          ₹{Number(salesPrediction.predictedAverageDailySales ?? 0).toLocaleString('en-IN')}
+                        </strong>
+                      </div>
+                    </Col>
+                    <Col xs={12} md={4}>
+                      <div className="usr-ml-metric-box">
+                        <span className="usr-ml-metric-label">Validation Metrics (Holdout)</span>
+                        <div className="small fw-semibold">
+                          MAE: ₹{Number(salesPrediction.metrics?.mae ?? 0).toLocaleString('en-IN')} · RMSE: ₹
+                          {Number(salesPrediction.metrics?.rmse ?? 0).toLocaleString('en-IN')} · R²:{' '}
+                          {salesPrediction.metrics?.r2 !== null && salesPrediction.metrics?.r2 !== undefined
+                            ? salesPrediction.metrics.r2
+                            : 'N/A'}
+                        </div>
+                      </div>
+                    </Col>
+                  </Row>
+
+                  <div className="mb-3">
+                    <SalesPredictionChart
+                      historicalDailySales={salesPrediction.historicalDailySales || []}
+                      predictions={salesPrediction.predictions || []}
+                    />
+                  </div>
+
+                  <Row className="g-3">
+                    <Col xs={12} lg={salesPrediction.modelComparison?.length > 1 ? 6 : 12}>
+                      <h3 className="h6 fw-semibold mb-2">Next 7 Days Daily Sales Forecast</h3>
+                      <div className="table-responsive">
+                        <Table hover size="sm" className="mb-2">
+                          <thead>
+                            <tr>
+                              <th>Date</th>
+                              <th>Day</th>
+                              <th className="text-end">Predicted Sales (₹)</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {(salesPrediction.predictions || []).map((p) => (
+                              <tr key={p.date}>
+                                <td className="fw-semibold">{p.date}</td>
+                                <td className="small text-muted">{p.dayOfWeek}</td>
+                                <td className="text-end fw-semibold text-primary">
+                                  ₹{Number(p.predictedSales).toLocaleString('en-IN')}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </Table>
+                      </div>
+                    </Col>
+
+                    {salesPrediction.modelComparison?.length > 1 && (
+                      <Col xs={12} lg={6}>
+                        <h3 className="h6 fw-semibold mb-2">Model Comparison (Validation Split)</h3>
+                        <div className="table-responsive">
+                          <Table hover size="sm" className="mb-2">
+                            <thead>
+                              <tr>
+                                <th>Model</th>
+                                <th className="text-end">MAE (₹)</th>
+                                <th className="text-end">RMSE (₹)</th>
+                                <th className="text-end">R²</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {salesPrediction.modelComparison.map((m) => {
+                                const isBest = m.modelName === salesPrediction.modelUsed;
+                                return (
+                                  <tr key={m.modelName} className={isBest ? 'table-primary' : undefined}>
+                                    <td className="small fw-semibold">
+                                      {m.modelName}{' '}
+                                      {isBest && <Badge bg="primary" className="ms-1">Selected</Badge>}
+                                    </td>
+                                    <td className="text-end small">₹{Number(m.mae).toLocaleString('en-IN')}</td>
+                                    <td className="text-end small">₹{Number(m.rmse).toLocaleString('en-IN')}</td>
+                                    <td className="text-end small">{m.r2 ?? 'N/A'}</td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </Table>
+                        </div>
+                      </Col>
+                    )}
+                  </Row>
+
+                  {Array.isArray(salesPrediction.limitations) && salesPrediction.limitations.length > 0 && (
+                    <ul className="text-muted small ps-3 mb-2">
+                      {salesPrediction.limitations.map((lim, idx) => (
+                        <li key={idx}>{lim}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {salesPrediction.disclaimer && (
+                    <p className="text-muted small fst-italic mb-0">{salesPrediction.disclaimer}</p>
+                  )}
+                </>
               )}
             </div>
           </section>

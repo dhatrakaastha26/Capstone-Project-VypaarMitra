@@ -155,5 +155,32 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+<<<<<<< HEAD
 # Python virtual environment
 Source-Code/ML/.venv/
+=======
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Machine Learning
+*.pkl
+*.joblib
+*.h5
+*.keras
+.ipynb_checkpoints/
+
+# IDE
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
+>>>>>>> ebabf9e48dd7fec42ca9d0eb5f2de11d0e5ef1da
